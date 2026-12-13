@@ -1,0 +1,13 @@
+# Applied on top of the DPI project's docker-compose.prod.yml so its nginx
+# stops publishing 80/443 and sits behind the edge proxy:
+#   docker compose -f docker-compose.prod.yml -f /srv/edge/dpi-override.yml up -d nginx
+services:
+  nginx:
+    ports: !reset []
+    networks: [default, edge]
+    volumes:
+      - /srv/edge/dpi-realip.conf:/etc/nginx/conf.d/00-edge-realip.conf:ro
+
+networks:
+  edge:
+    external: true

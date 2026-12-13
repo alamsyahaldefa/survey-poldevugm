@@ -1,0 +1,29 @@
+# Edge proxy: the only container publishing 80/443 on the VPS.
+#   docker network create --subnet 172.30.0.0/24 edge   (once)
+#   docker compose up -d
+name: edge
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports: ['80:80', '443:443', '443:443/udp']
+    env_file: .env   # ACME_EMAIL, CLOUDFLARE_IPS (space-separated)
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /etc/ssl/dpi-origin:/certs/dpi:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    mem_limit: 256m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '5' }
+
+networks:
+  edge:
+    external: true
+
+volumes:
+  caddy_data:
+  caddy_config:

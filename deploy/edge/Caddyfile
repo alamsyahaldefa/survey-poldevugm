@@ -1,0 +1,46 @@
+# Shared edge proxy for this VPS: survey-poldevugm.com (Let's Encrypt, DNS
+# not proxied) and dpiindonesia.id (behind Cloudflare, Full strict, Cloudflare
+# Origin Certificate). Real visitor IP: trusted only from Cloudflare ranges.
+{
+	email {$ACME_EMAIL}
+	servers {
+		trusted_proxies static {$CLOUDFLARE_IPS}
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+(security) {
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+survey-poldevugm.com {
+	import security
+	encode zstd gzip
+	reverse_proxy survei-kementrans-app-1:3000
+}
+
+www.survey-poldevugm.com {
+	redir https://survey-poldevugm.com{uri} permanent
+}
+
+dpiindonesia.id, *.dpiindonesia.id {
+	tls /certs/dpi/origin.pem /certs/dpi/origin.key
+	reverse_proxy https://dpi-symposium-nginx-1:443 {
+		header_up CF-Connecting-IP {client_ip}
+		transport http {
+			tls_server_name dpiindonesia.id
+			tls_insecure_skip_verify
+		}
+	}
+}
+
+# DPI deploy.sh health checks call https://127.0.0.1/up and /health.
+https://127.0.0.1 {
+	tls internal
+	reverse_proxy https://dpi-symposium-nginx-1:443 {
+		transport http {
+			tls_server_name dpiindonesia.id
+			tls_insecure_skip_verify
+		}
+	}
+}
