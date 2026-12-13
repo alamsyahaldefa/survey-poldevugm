@@ -11,7 +11,7 @@ test('homepage shows V4 purpose and scope text verbatim, logo and status', async
   await expect(
     page.getByRole('banner').getByRole('link', { name: ui.portal.homeLinkLabel }),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3, name: ui.portal.surveyTitle })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: ui.portal.surveyTitle })).toBeVisible();
   await expect(page.getByRole('contentinfo')).toContainText(ui.portal.title);
   expect(await page.locator('[data-v4="intro-1"]').textContent()).toBe(v4.intro[1]);
   expect(await page.locator('[data-v4="intro-4"]').textContent()).toBe(v4.intro[4]);

@@ -1,0 +1,35 @@
+/* Tailwind v4. Preflight is left out while the old globals.css still styles the survey and
+   admin screens; it comes in when the last screen has moved to utilities. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+/* Old screen styles sit in the base layer so utilities always win over them. */
+@import './globals.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../';
+
+/* Poldev UGM palette (PRD §5.4). valid/error kept from V3. */
+@theme {
+  --color-brand: #2f4e9d;
+  --color-brand-dark: #1f3570;
+  --color-brand-light: #576ead; /* lines, icons, progress; never small text */
+  --color-brand-tint: #e8ecf6;
+  --color-ivory: #efeaeb;
+  --color-surface: #f4f5f9;
+  --color-ink: #1a2433;
+  --color-muted: #4a5468;
+  --color-line: #c9d0e4; /* decorative only */
+  --color-valid: #18714e;
+  --color-error: #a62f25;
+
+  --font-sans: var(--font-atkinson), system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Signature shape from the Poldev logo: rounded top-left and bottom-right only. */
+  --radius-leaf: 28px;
+}
+
+@utility shape-leaf {
+  border-radius: var(--radius-leaf) 4px var(--radius-leaf) 4px;
+}
+@utility shape-leaf-top {
+  border-radius: var(--radius-leaf) 4px 0 0;
+}
