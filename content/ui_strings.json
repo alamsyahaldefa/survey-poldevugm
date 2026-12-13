@@ -42,7 +42,13 @@
     "versionChanged": "Kuesioner telah diperbarui, sehingga jawaban yang tersimpan sebelumnya tidak dapat dilanjutkan. Silakan mulai kembali.",
     "body": "Jawaban Bapak/Ibu masih tersimpan di perangkat ini, terakhir pada {date}.",
     "where": "Pengisian terakhir: {section}.",
-    "restartNote": "Mulai dari awal akan menghapus jawaban yang tersimpan."
+    "restartNote": "Mulai dari awal akan menghapus jawaban yang tersimpan.",
+    "progressTitle": "Kemajuan pengisian Bapak/Ibu",
+    "status": {
+      "done": "Selesai",
+      "current": "Terakhir diisi",
+      "todo": "Belum diisi"
+    }
   },
   "storage": {
     "unavailable": "Penyimpanan otomatis tidak tersedia di browser ini. Jawaban akan hilang jika halaman ditutup."

@@ -36,7 +36,7 @@ export function Matrix({ item, answers, errorText, onAnswer }: Props) {
         {item.scale.map((o) => `${o.code} = ${o.label}`).join('; ')}
       </p>
       <div
-        className={`matrix-head sticky top-[4.25rem] z-10 hidden rounded-t-lg bg-brand-tint px-1 py-2 text-center text-brand-dark shadow-[0_1px_0_var(--color-line)] sm:ml-[50%] sm:grid ${cols}`}
+        className={`matrix-head hidden rounded-t-lg bg-brand-tint px-1 py-2 text-center text-brand-dark shadow-[0_1px_0_var(--color-line)] sm:ml-[50%] sm:grid ${cols}`}
         aria-hidden="true"
         style={{ '--cols': item.scale.length } as React.CSSProperties}
       >

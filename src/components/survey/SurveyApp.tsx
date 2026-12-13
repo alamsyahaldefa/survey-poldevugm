@@ -431,6 +431,39 @@ export function SurveyApp({
           </button>
           <p className="m-0 text-sm text-muted">{t.resume.restartNote}</p>
         </div>
+        <div className="border-t border-line pt-6 lg:col-span-2">
+          <h3 className="m-0 mb-1 text-base font-bold text-ink">{t.resume.progressTitle}</h3>
+          <p className="m-0 mb-4 text-sm text-muted">
+            {format(t.progress.stepOf, { n: d.step + 1, total: state.steps.length })}
+          </p>
+          <ol className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4">
+            {t.progress.parts.map((part, i) => {
+              const cur = state.steps[d.step]?.section ?? 0;
+              const st = i < cur ? 'done' : i === cur ? 'current' : 'todo';
+              return (
+                <li
+                  key={part}
+                  className={`rounded-xl border p-3 ${
+                    st === 'current' ? 'border-brand bg-brand-tint' : 'border-line bg-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 font-bold text-ink">
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-7 shrink-0 place-items-center rounded-full text-sm ${
+                        st === 'todo' ? 'border border-line text-muted' : 'bg-brand text-white'
+                      }`}
+                    >
+                      {st === 'done' ? <Icon name="check" className="size-4" /> : i + 1}
+                    </span>
+                    {part.replace(/^\d+\.\s*/, '')}
+                  </span>
+                  <span className="mt-1 block text-sm text-muted">{t.resume.status[st]}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </section>
     );
   }

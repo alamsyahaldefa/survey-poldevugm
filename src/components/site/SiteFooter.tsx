@@ -25,7 +25,7 @@ export function SiteFooter() {
           <span className="block font-bold">{t.portal.contact}</span>
         </p>
       </div>
-      <div className="bg-brand-dark">
+      <div className="border-t border-white/20">
         <div
           className={`${container} flex flex-col-reverse gap-x-8 gap-y-1 py-2 text-sm md:flex-row md:items-center md:justify-between`}
         >
