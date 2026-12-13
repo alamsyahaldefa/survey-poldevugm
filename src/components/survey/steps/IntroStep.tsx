@@ -16,17 +16,19 @@ export function IntroStep({ consent, error, onConsent }: Props) {
       {content.intro.map((p) => (
         <p key={p}>{p}</p>
       ))}
-      <h3>{content.consentHeading}</h3>
-      <ChoiceGroup
-        type="radio"
-        name="consent"
-        legend={content.consent}
-        options={consentOptions}
-        value={consent ?? undefined}
-        onChange={onConsent}
-        error={error}
-      />
-      <p>{content.consentAfter}</p>
+      <div className="mt-8 rounded-2xl bg-surface p-4 ring-1 ring-line sm:p-6">
+        <h3 className="m-0 mb-4 text-xl font-bold text-brand-dark">{content.consentHeading}</h3>
+        <ChoiceGroup
+          type="radio"
+          name="consent"
+          legend={content.consent}
+          options={consentOptions}
+          value={consent ?? undefined}
+          onChange={onConsent}
+          error={error}
+        />
+        <p className="mt-5 mb-0 text-muted">{content.consentAfter}</p>
+      </div>
     </>
   );
 }

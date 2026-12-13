@@ -8,6 +8,7 @@ import { orderedOptions } from '@/lib/survey/optionOrder';
 import type { ErrorCode } from '@/lib/validation';
 import { ChoiceGroup, fieldId } from './ChoiceGroup';
 import { ErrorText } from './ErrorText';
+import * as ui from './ui';
 
 interface Props {
   item: MultiItem;
@@ -52,7 +53,7 @@ export function MultiChoice({
       description={
         <>
           <p>{item.prompt}</p>
-          <p className="instruction">{item.instruction}</p>
+          <p className="instruction italic">{item.instruction}</p>
         </>
       }
       options={orderedOptions(item, order)}
@@ -61,8 +62,14 @@ export function MultiChoice({
       error={errorText(item.key)}
     >
       {selected.includes(item.otherCode) && (
-        <div className="other-box" id={otherId} data-invalid={otherError ? 'true' : undefined}>
-          <label htmlFor={`${otherId}-input`}>{t.other.label}</label>
+        <div
+          className="other-box mt-3 sm:ml-8"
+          id={otherId}
+          data-invalid={otherError ? 'true' : undefined}
+        >
+          <label htmlFor={`${otherId}-input`} className="mb-1.5 block font-bold">
+            {t.other.label}
+          </label>
           <ErrorText id={otherErrId} message={otherError} />
           <textarea
             id={`${otherId}-input`}
@@ -72,8 +79,9 @@ export function MultiChoice({
             onChange={(e) => onAnswer(otherKey, e.target.value)}
             aria-describedby={[otherErrId, counterId].filter(Boolean).join(' ')}
             aria-invalid={otherError ? true : undefined}
+            className={`${ui.textInput} min-h-20`}
           />
-          <p id={counterId} className="counter">
+          <p id={counterId} className="counter mt-1 mb-0 text-sm text-muted">
             {format(t.other.counter, { n: otherText.length, max: OTHER_MAX_LENGTH })}
           </p>
         </div>

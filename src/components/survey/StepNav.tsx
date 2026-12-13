@@ -1,5 +1,6 @@
 // "Kembali" (secondary) and "Lanjutkan" (primary) below the card (R-03).
 import { t } from '@/lib/instrument/ui';
+import { btnPrimary, btnSecondary } from './ui';
 
 interface Props {
   onBack?: () => void;
@@ -18,16 +19,22 @@ export function StepNav({
   nextDisabled = false,
 }: Props) {
   return (
-    <nav className="step-nav">
+    <nav className="step-nav mt-5 flex gap-3">
       {onBack ? (
-        <button type="button" className="secondary" onClick={onBack} disabled={busy}>
+        <button
+          type="button"
+          className={`${btnSecondary} flex-1 sm:flex-none sm:min-w-36`}
+          onClick={onBack}
+          disabled={busy}
+        >
           {t.nav.back}
         </button>
       ) : (
-        <span />
+        <span className="hidden" />
       )}
       <button
         type="button"
+        className={`${btnPrimary} ml-auto flex-1 sm:flex-none sm:min-w-44`}
         onClick={onNext}
         disabled={busy || nextDisabled}
         aria-busy={busy || undefined}

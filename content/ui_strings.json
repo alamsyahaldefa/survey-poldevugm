@@ -211,7 +211,8 @@
       "notOpen": "Survei belum dibuka.",
       "notOpenFrom": "Survei dibuka mulai {date}.",
       "closed": "Survei telah ditutup."
-    }
+    },
+    "backHome": "Kembali ke beranda"
   },
   "admin": {
     "navLabel": "Menu admin",

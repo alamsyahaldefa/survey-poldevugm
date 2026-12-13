@@ -6,6 +6,7 @@ import { FV_NOTE_MAX_LENGTH } from '@/lib/validation';
 import { ChoiceGroup } from '../ChoiceGroup';
 import { ErrorText } from '../ErrorText';
 import { fieldId } from '../ChoiceGroup';
+import * as ui from '../ui';
 
 interface Props {
   answers: Answers;
@@ -37,8 +38,10 @@ export function FvStep({ answers, errorText, onAnswer }: Props) {
         id={fieldId('FV_NOTE')}
         data-invalid={noteError ? 'true' : undefined}
       >
-        <label htmlFor="fv-note">{content.pilot.noteLabel}</label>
-        <p id="fv-note-hint" className="item-desc">
+        <label htmlFor="fv-note" className="mb-1 block text-lg font-bold">
+          {content.pilot.noteLabel}
+        </label>
+        <p id="fv-note-hint" className={ui.desc}>
           {content.pilot.noteHint}
         </p>
         <ErrorText id={noteError ? 'fv-note-error' : undefined} message={noteError} />
@@ -51,6 +54,8 @@ export function FvStep({ answers, errorText, onAnswer }: Props) {
           aria-describedby={['fv-note-hint', noteError && 'fv-note-error']
             .filter(Boolean)
             .join(' ')}
+          aria-invalid={noteError ? true : undefined}
+          className={`${ui.textInput} min-h-28`}
         />
       </div>
     </>

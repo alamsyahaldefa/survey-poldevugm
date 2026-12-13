@@ -3,6 +3,7 @@
 // fieldset + legend; error text is linked to every input via aria-describedby.
 import type { ReactNode } from 'react';
 import { ErrorText } from './ErrorText';
+import * as ui from './ui';
 
 export interface ChoiceOption {
   code: number;
@@ -53,17 +54,17 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     props.type === 'radio' ? props.onChange(code) : props.onToggle(code);
 
   return (
-    <fieldset id={id} className="item" data-invalid={error ? 'true' : undefined}>
-      <legend className="item-legend">{legend}</legend>
+    <fieldset id={id} className={ui.item} data-invalid={error ? 'true' : undefined}>
+      <legend className={ui.legend}>{legend}</legend>
       {description && (
-        <div id={descId} className="item-desc">
+        <div id={descId} className={ui.desc}>
           {description}
         </div>
       )}
       <ErrorText id={errId} message={error} />
-      <div className="choices">
+      <div className="choices grid gap-2.5">
         {options.map((o) => (
-          <label key={o.code} className="choice">
+          <label key={o.code} className={ui.choice}>
             <input
               type={props.type}
               name={name}
@@ -71,8 +72,9 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
               checked={isChecked(o.code)}
               onChange={() => toggle(o.code)}
               aria-describedby={describedBy}
+              className={ui.choiceInput}
             />
-            <span>{o.label}</span>
+            <span className="[overflow-wrap:anywhere]">{o.label}</span>
           </label>
         ))}
       </div>

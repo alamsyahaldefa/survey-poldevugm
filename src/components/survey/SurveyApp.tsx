@@ -42,6 +42,7 @@ import {
   writeDraft,
   type DraftRead,
 } from '@/lib/survey/draft';
+import * as ui from './ui';
 import { ErrorSummary, type ErrorEntry } from './ErrorSummary';
 import { ProgressSteps } from './ProgressSteps';
 import { StepNav } from './StepNav';
@@ -374,11 +375,11 @@ export function SurveyApp({
 
   if (state.phase === 'DONE') {
     return (
-      <div className="card" data-status="done">
-        <h2 ref={headingRef} tabIndex={-1}>
+      <div className={ui.panel} data-status="done">
+        <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.done.title}
         </h2>
-        <p>{t.done.body}</p>
+        <p className="m-0 text-lg">{t.done.body}</p>
       </div>
     );
   }
@@ -387,26 +388,30 @@ export function SurveyApp({
 
   if (state.phase === 'STOPPED') {
     return (
-      <div className="card" data-status="stopped">
-        <h2 ref={headingRef} tabIndex={-1}>
+      <div className={ui.panel} data-status="stopped">
+        <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.stopped.title}
         </h2>
-        <p>{t.stopped.body}</p>
+        <p className="m-0 text-lg">{t.stopped.body}</p>
       </div>
     );
   }
 
   if (pendingResume) {
     return (
-      <section className="card" aria-labelledby="resume-title" data-ready={hydrated || undefined}>
-        <h2 id="resume-title" ref={headingRef} tabIndex={-1}>
+      <section
+        className={ui.panel}
+        aria-labelledby="resume-title"
+        data-ready={hydrated || undefined}
+      >
+        <h2 id="resume-title" ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.resume.title}
         </h2>
-        <div className="dialog-actions">
-          <button type="button" className="secondary" onClick={restart}>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button type="button" className={ui.btnSecondary} onClick={restart}>
             {t.resume.restart}
           </button>
-          <button type="button" onClick={resume}>
+          <button type="button" className={ui.btnPrimary} onClick={resume}>
             {t.resume.continue}
           </button>
         </div>
@@ -416,11 +421,11 @@ export function SurveyApp({
 
   if (state.phase === 'DECLINED') {
     return (
-      <div className="card">
-        <h2 ref={headingRef} tabIndex={-1}>
+      <div className={ui.panel}>
+        <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.declined.title}
         </h2>
-        <p>{t.declined.body}</p>
+        <p className="m-0 text-lg">{t.declined.body}</p>
       </div>
     );
   }
@@ -453,43 +458,45 @@ export function SurveyApp({
     <>
       <ProgressSteps section={current.section} step={state.step} total={state.steps.length} />
       <form
-        className="card"
+        className={ui.panel}
         noValidate
         data-ready={hydrated || undefined}
         onSubmit={(e) => e.preventDefault()}
       >
-        <h2 ref={headingRef} tabIndex={-1}>
+        <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {content.sections[current.section]}
         </h2>
         {!canStore && (
-          <p className="notice" role="status">
+          <p className={ui.notice} role="status">
             {t.storage.unavailable}
           </p>
         )}
         {found.kind === 'stale' && state.step === 0 && (
-          <p className="notice" role="status">
+          <p className={ui.notice} role="status">
             {t.resume.versionChanged}
           </p>
         )}
         <ErrorSummary entries={errorEntries} />
-        <StepBody
-          state={state}
-          errorText={errorText}
-          onConsent={(v) => dispatch({ type: 'consent', value: v })}
-          onAnswer={(key, value) => dispatch({ type: 'answer', key, value })}
-          onUnset={(key) => dispatch({ type: 'unset', key })}
-          onFieldError={(key, code) => dispatch({ type: 'fieldError', key, code })}
-          ocai={ocai}
-          review={<ReviewStep rows={reviewRows} onEdit={goTo} />}
-        />
+        <div className={ui.stepBody}>
+          <StepBody
+            state={state}
+            errorText={errorText}
+            onConsent={(v) => dispatch({ type: 'consent', value: v })}
+            onAnswer={(key, value) => dispatch({ type: 'answer', key, value })}
+            onUnset={(key) => dispatch({ type: 'unset', key })}
+            onFieldError={(key, code) => dispatch({ type: 'fieldError', key, code })}
+            ocai={ocai}
+            review={<ReviewStep rows={reviewRows} onEdit={goTo} />}
+          />
+        </div>
         {/* Honeypot (arch §10): invisible to people and assistive tech; bots fill it. */}
-        <div className="hp" aria-hidden="true">
+        <div className="hp absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
           <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" />
         </div>
         {isReview && send.status === 'failed' && (
-          <div className="notice" role="alert">
-            <p>{send.message}</p>
-            <button type="button" onClick={submit}>
+          <div className={`${ui.notice} border-error`} role="alert">
+            <p className="mt-0 mb-3">{send.message}</p>
+            <button type="button" className={ui.btnPrimary} onClick={submit}>
               {t.nav.retry}
             </button>
           </div>
@@ -594,8 +601,12 @@ function StopControl({
   }, [open]);
   if (!open) {
     return (
-      <p className="stop-link">
-        <button type="button" className="link-button" onClick={onOpen}>
+      <p className="stop-link mt-4 mb-0 text-center">
+        <button
+          type="button"
+          className={`${ui.linkButton} font-normal text-muted`}
+          onClick={onOpen}
+        >
           {t.nav.stopAndDelete}
         </button>
       </p>
@@ -603,20 +614,31 @@ function StopControl({
   }
   return (
     <section
-      className="card notice"
+      className="card mt-6 rounded-2xl border-l-4 border-error bg-white p-5 ring-1 ring-line sm:p-7"
       role="alertdialog"
       aria-labelledby="stop-title"
       aria-describedby="stop-body"
     >
-      <h3 id="stop-title" ref={titleRef} tabIndex={-1}>
+      <h3
+        id="stop-title"
+        ref={titleRef}
+        tabIndex={-1}
+        className="m-0 text-xl font-bold outline-none"
+      >
         {t.stopConfirm.title}
       </h3>
-      <p id="stop-body">{t.stopConfirm.body}</p>
-      <div className="dialog-actions">
-        <button type="button" className="secondary" onClick={onCancel}>
+      <p id="stop-body" className="mt-2 mb-5">
+        {t.stopConfirm.body}
+      </p>
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button type="button" className={ui.btnSecondary} onClick={onCancel}>
           {t.stopConfirm.cancel}
         </button>
-        <button type="button" onClick={onConfirm}>
+        <button
+          type="button"
+          className={`${ui.btnPrimary} bg-error enabled:hover:bg-[#8a271f]`}
+          onClick={onConfirm}
+        >
           {t.stopConfirm.confirm}
         </button>
       </div>
@@ -627,16 +649,16 @@ function StopControl({
 function LazyStatus({ status, onRetry }: { status: OcaiStatus; onRetry: () => void }) {
   if (status === 'error') {
     return (
-      <div className="notice" role="alert">
-        <p>{t.lazy.error}</p>
-        <button type="button" onClick={onRetry}>
+      <div className={`${ui.notice} border-error`} role="alert">
+        <p className="mt-0 mb-3">{t.lazy.error}</p>
+        <button type="button" className={ui.btnPrimary} onClick={onRetry}>
           {t.nav.retry}
         </button>
       </div>
     );
   }
   return (
-    <p role="status" className="item-desc">
+    <p role="status" className="item-desc m-0 text-muted">
       {t.lazy.loading}
     </p>
   );
