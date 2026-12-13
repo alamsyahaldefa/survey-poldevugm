@@ -1,0 +1,214 @@
+# TODO — Website Survei Budaya Organisasi Kementrans 2026
+
+Acuan: `docs/PRD.md` (R-xx), `docs/architecture.md` (§x).
+Tanda: `[ ]` belum · `[x]` selesai · **P0** wajib saat peluncuran · **P1** sebelum pilot bila mungkin · **P2** boleh menyusul.
+Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
+
+---
+
+## 0. Non-teknis: keputusan tim kajian (paralel, tidak memblokir minggu 1–3)
+
+- [ ] Pengacakan opsi A8–A10: aktif atau tidak (PRD §13 #1)
+- [ ] Kalimat pemberitahuan pencatatan IP di Bagian I (§13 #2)
+- [ ] Konfirmasi nomenklatur D8–D9, unit berpopulasi nol, dan status PPPK dengan OSDM (§13 #3)
+- [ ] Data populasi per unit dari OSDM (belum ada; default N = 746, ditimpa unggahan per unit) (§13 #4)
+- [ ] Izin penggunaan OCAI dan hasil *expert review* (§13 #5)
+- [ ] Istilah kolom OCAI: "Aktual" atau "Saat ini" (§13 #10)
+- [ ] Ambang durasi "terlalu cepat" (§13 #7, default 5 menit)
+- [ ] Persetujuan platform dan tata kelola data (§13 #12)
+- [ ] Daftar peserta pilot (±20–30 pegawai lintas D8/D6)
+- [ ] Tanggal buka dan tutup survei resmi (1 bulan)
+- [ ] Review `content/ui_strings.json` (teks antarmuka: tombol, pesan kesalahan, dialog, halaman status) oleh tim kajian
+
+## Minggu 1: Fondasi dan alur responden langkah 0–6
+
+### Infrastruktur (P0)
+- [ ] Sewa VPS region Indonesia (2 vCPU/4 GB), domain, dan DNS untuk `survei.` dan `staging.`
+- [ ] Hardening VPS: user non-root, SSH key saja, `ufw` (22/80/443), `fail2ban`, auto security updates
+- [ ] Siapkan object storage untuk backup
+- [x] Inisialisasi repo Next.js + TypeScript strict + ESLint + Prettier
+- [x] Taruh `docs/PRD.md`, `docs/architecture.md`, `docs/reference/` (PDF V4, HTML V3), `content/kuesioner_v4.json`
+- [ ] `docker-compose.yml`: `caddy`, `app`, `db` (image `postgres:19`, sama dengan lokal), `cron`; `Caddyfile` dengan HSTS dan kompresi (arch §3)
+- [ ] Compose: `TZ=UTC` di container `app` dan `db` (arch §3); jalankan migrasi `db_timezone_utc` di produksi
+- [ ] `.env.example` sesuai arch §13
+- [ ] GitHub Actions: lint, typecheck, Vitest, build (arch §14)
+- [ ] Deploy pertama ke staging (halaman "hello")
+
+### Data (P0)
+- [x] Skema Prisma sesuai arch §6.1 + migrasi awal
+- [x] Seed `SurveySettings` (id = 1)
+- [x] Script `npm run admin:create`
+
+### Konten dan validasi (P0)
+- [x] `content/ui_strings.json` untuk pesan UI non-instrumen
+- [x] Instrument loader + tipe TS dari `kuesioner_v4.json` (arch §4)
+- [x] Turunan: daftar langkah, kode opsi, kode D9 bilangan bulat (101–404), peta D8→D9, daftar kolom ekspor
+- [x] Tes: jumlah opsi/baris sesuai V4 (D9 15/7/7/4, A8 12, A9 14, A10 14, A1 3, A2 4, A3–A6 5)
+- [x] `stepSchemas` dan `responseSchema` Zod (arch §8)
+- [x] Tes validasi: kosong ditolak, D9 tidak cocok D8, A8–A10 (0/4 pilihan, eksklusif + lainnya, Lainnya tanpa teks), kunci asing ditolak
+
+### UI responden (P0)
+- [x] Layout dan tema dari V3 (PRD §5.4): header, kartu, warna, tipografi, fokus
+- [x] Komponen: `ChoiceGroup` (radio/checkbox berbentuk kartu), `Matrix` (tabel desktop / kartu HP), `StepNav`, `ProgressSteps`, `ErrorSummary`
+- [x] State machine langkah (arch §5.2) + pencatatan waktu per langkah (R-14)
+- [x] Langkah 0: pengantar + persetujuan + teks penutup V4 (R-01, R-02a)
+- [x] Alur "Tidak": `POST /api/consent-decline` + halaman terima kasih
+- [x] Langkah 1: D1–D9, D9 bertingkat + reset saat D8 berubah (R-05)
+- [x] Langkah 2–6: A1–A10, keterangan skala, petunjuk pilihan jamak V4 (R-06–R-08)
+- [x] Logika A8–A10: maks. 3, opsi eksklusif, isian Lainnya ≤ 300 karakter
+- [x] Pesan error per butir + fokus ke butir pertama yang salah (R-04)
+- [x] Chunk Bagian IV gagal diunduh (offline): pesan + *Coba lagi*, jawaban tetap; e2e `setOffline`
+- [x] DB e2e dikosongkan (responses, response_meta, consent_declines) di awal setiap run
+- [x] Anggaran JS halaman survei: batas 250 KB gzip (PRD §8), Bagian IV via dynamic import + prefetch, `npm run check:bundle`
+- [x] Database e2e terpisah `survei_kementrans_test` (dibuat, dimigrasi, dan di-seed otomatis oleh `scripts/e2e-server.mjs`)
+
+## Minggu 2: OCAI, kirim, autosave, pilot
+
+### OCAI (P0)
+- [x] Layar pembuka Bagian IV: tujuan, 5 petunjuk, tabel contoh lengkap, penjelasan, kalimat bantuan (R-09)
+- [x] Langkah 7–12: tabel OCAI desktop / kartu HP dengan total menempel di bawah
+- [x] Input bilangan bulat 0–100; kosong ≠ 0; tidak ada isi otomatis
+- [x] Total berjalan dengan teks + ikon ("85 / 100 — kurang 15") + `aria-live`
+- [x] Tidak ada peringatan untuk Aktual = Harapan; urutan A–D tetap
+- [x] Tautan "Lihat petunjuk" di aspek 2–6
+- [x] Tes Zod OCAI: Σ ≠ 100, desimal, negatif, > 100, string kosong, 0 sah, CUR = PREF sah
+
+### Ringkasan dan kirim (P0)
+- [x] Langkah 13: ringkasan per bagian + tautan "ubah" + teks penutup V4 (R-10)
+- [x] `POST /api/responses`: Zod penuh, honeypot, cek status survei, rate limit in-memory, `ON CONFLICT DO NOTHING` (R-12, arch §7)
+- [x] Simpan `ResponseMeta` (IP/UA) + `dupFingerprint` HMAC (arch §10)
+- [x] Penanganan gagal jaringan + *Coba lagi* dengan `submissionId` sama
+- [x] Halaman terima kasih; set penanda selesai (R-13)
+- [x] Halaman status: belum dibuka / ditutup / sudah mengisi (R-15)
+- [x] `GET /api/config`, `GET /api/health`
+
+### Draf lokal (P0)
+- [x] Autosave `localStorage` dengan debounce, format arch §5.3 (R-11)
+- [x] Dialog "Lanjutkan pengisian sebelumnya?" + *Mulai ulang*
+- [x] Buang draf jika `instrumentVersion` berbeda
+- [x] Tautan "Berhenti dan hapus jawaban saya" (R-11a)
+- [x] Fallback jika `localStorage` tidak tersedia
+
+### Mode pilot (P1)
+- [x] Rute `/pilot` aktif hanya jika `pilotEnabled` (R-16, R-18)
+- [x] Tambah teks FV1–FV3 + catatan ke `kuesioner_v4.json` (bagian pilot)
+- [x] Halaman FV1–FV3 + catatan sebelum ringkasan (ikut satu POST)
+- [x] `mode = PILOT` disimpan; draf/penanda lokal terpisah dari mode resmi
+
+### Opsional terkonfigurasi (P1)
+- [x] Pengacakan opsi substantif A8–A10 (Tidak ada/Lainnya tetap di akhir) + simpan `optionOrder` (R-08)
+
+### Tes e2e (P0)
+- [x] Playwright: isi survei lengkap di 360×740 dan 1280×800
+- [x] Lanjutkan draf setelah reload
+- [x] Klik Kirim dua kali → satu baris di DB
+- [x] Tolak persetujuan → tidak ada baris `Response`
+
+## Minggu 3: Panel admin dan ekspor
+
+### Autentikasi (P0)
+- [x] Login email + kata sandi (Argon2id), sesi DB, cookie `HttpOnly; Secure; SameSite=Lax` (R-20)
+- [x] Rate limit login + jeda progresif
+- [x] Middleware proteksi `/admin/*` dan `/api/admin/*` + token CSRF
+- [x] Logout + pembersihan sesi kedaluwarsa
+
+### Pengaturan (P0)
+- [x] Halaman pengaturan: buka/tutup manual, `openAt`/`closeAt`, pilot, pengacakan, ambang n, ambang durasi (R-21)
+- [ ] Job terjadwal per jam hapus `AdminSession` kedaluwarsa (arch §12); sementara dibersihkan saat login/logout
+
+### Pemantauan (P0)
+- [x] Kartu ringkas: total, menolak, hari ini, median durasi, tingkat respons (R-22)
+- [x] Grafik respons harian (per hari kalender WIB)
+- [x] Tabel jumlah respons per D8/D9 (tanpa persentase per unit)
+
+- [x] Unggah CSV populasi `d8,d9,populasi` → `UnitPopulation`; persentase per unit; populasi efektif = Σ unit jika ada, selain itu `totalPopulation` (R-22) + tes
+### Hasil agregat (P0 untuk OCAI dan partisipasi; P1 untuk sisanya)
+- [x] Filter D1–D9 + mode; tampilkan *n* dan peringatan n < ambang (R-23)
+- [x] Skor OCAI (Clan/Adhocracy/Market/Hierarchy) Aktual/Harapan/Gap: radar/bar + tabel + per aspek, dengan label "penekanan relatif"
+- [x] Tes skor: fixture yang dihitung manual + invarian Σ tipe = 100
+- [x] A1–A6: stacked bar + persentase sesuai aturan analisis V4
+- [x] A7: menghambat/netral/mendukung
+- [x] A8–A10: peringkat % responden valid + daftar isian Lainnya
+- [x] Tidak ada indeks gabungan Bagian III; butir negatif tidak dibalik
+
+### Daftar respons (P0)
+- [x] Tabel paginasi: waktu, durasi, mode, flag DUP/SPEED/STRAIGHT (R-24, arch §9)
+- [x] Kecualikan/batalkan pengecualian + alasan
+
+### Ekspor (P0 CSV, P1 XLSX)
+- [x] Builder kolom dari instrument loader sesuai PRD §7.2 (R-25)
+- [x] CSV: BOM, CRLF, quote, anti formula injection
+- [x] Codebook (variabel, label, nilai → label)
+- [x] XLSX: sheet `data` + `codebook`
+- [x] Filter mode dan excluded
+- [x] Kolom `WAKTU` dalam WIB via `wibIso` (`+07:00`) + tes respons 23.30 WIB
+- [x] Tes: urutan kolom, dummy `_OPT_n`, tidak ada kolom IP/UA, karakter "–" tampil benar di Excel
+
+### Audit (P1)
+- [x] `AuditLog` untuk login, ekspor, perubahan pengaturan, pengecualian (R-26)
+
+## Minggu 4: Pengerasan dan pilot
+
+### Aksesibilitas (P0)
+- [ ] Tes axe di Playwright untuk semua langkah survei (0 serius/kritis)
+- [ ] Lighthouse Accessibility ≥ 95
+- [ ] Uji keyboard penuh (tanpa mouse)
+- [ ] Uji TalkBack (Android) dan NVDA atau VoiceOver
+- [ ] Cek kontras palet V3 (oranye `#d87932`, bilah progres)
+- [ ] Reflow 320 px dan zoom 200% tanpa scroll horizontal; target sentuh ≥ 44 px
+
+### Kinerja dan kompatibilitas (P0)
+- [ ] Bundle JS awal survei ≤ 250 KB gzip dan OCAI tetap chunk terpisah (`check:bundle` di CI setelah build) — dicek ulang setelah semua langkah selesai
+- [ ] Uji di throttling 3G lambat
+- [ ] Uji di WebView WhatsApp (Android), Safari iOS, Chrome Android, browser desktop
+- [ ] Uji beban ringan: ±300 submit dalam 10 menit
+
+### Operasional (P0)
+- [ ] Container `cron`: backup harian terenkripsi ke object storage (arch §11)
+- [ ] **Uji restore backup** ke staging
+- [ ] Job retensi IP/UA (30 hari setelah `closeAt`)
+- [ ] Uptime monitor ke `/api/health` + notifikasi
+- [ ] Error tracking dengan scrubbing body
+- [ ] Rotasi log 14 hari; pastikan log tanpa IP dan jawaban
+- [ ] Header keamanan: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`
+- [ ] Pipeline deploy tag → produksi (arch §14)
+- [ ] `docs/runbook.md`: deploy, rollback, restore, buka/tutup survei, ekspor, buat admin
+
+### Pilot (P1)
+- [ ] Deploy produksi; aktifkan `/pilot`; bagikan ke peserta pilot
+- [ ] Pantau 3–5 hari: durasi (target 16–25 menit), tingkat putus, error
+- [ ] Analisis FV1–FV3 + catatan
+- [ ] Evaluasi *anchoring bias*: % aspek dengan Aktual = Harapan
+- [ ] Rekap temuan untuk tim kajian
+
+## Minggu 5: Revisi dan peluncuran
+
+- [ ] Terapkan revisi konten dari pilot (jika ada) → naikkan `INSTRUMENT_VERSION`
+- [ ] Terapkan keputusan §0 yang tersisa (pengacakan, teks IP, istilah kolom)
+- [ ] Pastikan populasi sesuai rekap terbaru (unggah per unit atau `totalPopulation`)
+- [ ] Nonaktifkan mode pilot; pastikan data pilot tidak masuk ke tampilan resmi
+- [ ] Atur `openAt`/`closeAt` (1 bulan)
+- [ ] Uji asap di produksi: satu respons uji → kecualikan setelahnya
+- [ ] **Freeze** konten dan validasi
+- [ ] Bagikan tautan resmi
+
+## Selama survei (minggu 5–9)
+
+- [ ] Cek dashboard harian; laporkan tingkat respons per unit ke tim kajian
+- [ ] Tinjau flag DUP/SPEED/STRAIGHT mingguan
+- [ ] Verifikasi backup mingguan
+- [ ] Bantu tim kajian menyusun pengingat partisipasi untuk unit dengan respons rendah
+
+## Setelah ditutup
+
+- [ ] Pastikan survei tertutup otomatis di `closeAt`
+- [ ] Ekspor final CSV/XLSX + codebook → serahkan ke tim analisis
+- [ ] Verifikasi job retensi menghapus IP/UA pada hari ke-30
+- [ ] Arsipkan backup final; putuskan masa simpan data dengan tim kajian
+- [ ] Putuskan nasib VPS (matikan atau pertahankan read-only)
+
+## Backlog (P2)
+
+- [ ] TOTP 2FA untuk admin
+- [ ] Ekspor ZIP (CSV data + codebook sekaligus)
+- [ ] Unduhan grafik dashboard sebagai PNG untuk laporan

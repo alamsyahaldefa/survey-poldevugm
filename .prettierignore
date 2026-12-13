@@ -1,0 +1,6 @@
+docs/
+content/
+.next/
+node_modules/
+coverage/
+src/generated/

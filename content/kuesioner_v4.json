@@ -1,0 +1,478 @@
+{
+  "version": "V4",
+  "sections": [
+    "BAGIAN I — Pengantar dan persetujuan",
+    "BAGIAN II — Profil responden",
+    "BAGIAN III — Identifikasi dan diagnosis budaya",
+    "BAGIAN IV — Profil budaya organisasi (OCAI)"
+  ],
+  "intro": [
+    "Yth. Bapak/Ibu Pegawai Kementerian Transmigrasi,",
+    "Survei ini merupakan bagian dari kajian budaya organisasi Kementerian Transmigrasi yang dilaksanakan oleh tim kajian UGM bekerja sama dengan Biro OSDM. Survei bertujuan memperoleh gambaran mengenai budaya organisasi yang berkembang saat ini dan budaya yang diharapkan untuk mendukung pelaksanaan tugas serta pencapaian sasaran organisasi.",
+    "Kami mengharapkan Bapak/Ibu memberikan jawaban berdasarkan pengalaman dan pengamatan sendiri. Tidak ada jawaban benar atau salah. Survei ini bukan penilaian kinerja individu maupun unit kerja.",
+    "Partisipasi bersifat sukarela. Bapak/Ibu dapat memilih untuk tidak berpartisipasi atau menghentikan pengisian sebelum mengirim jawaban. Kuesioner tidak meminta nama, NIP, atau alamat surel. Data akan digunakan untuk kepentingan kajian dan dilaporkan secara agregat; kelompok dengan jumlah responden terlalu kecil tidak akan disajikan secara terpisah.",
+    "Selain profil budaya aktual dan harapan, survei menggali pemahaman pegawai mengenai arah dan nilai organisasi, praktik kerja, hambatan, serta prioritas penguatan budaya. Kuesioner terdiri atas empat bagian dengan perkiraan waktu pengisian 16–25 menit (estimasi awal)."
+  ],
+  "consentHeading": "Persetujuan partisipasi",
+  "consent": "Saya telah membaca penjelasan di atas, memahami tujuan survei, dan bersedia berpartisipasi secara sukarela.",
+  "consentOptions": [
+    "Ya, saya bersedia melanjutkan.",
+    "Tidak, saya tidak bersedia berpartisipasi."
+  ],
+  "consentAfter": "Jika bersedia, silakan lanjutkan ke bagian berikutnya. Jika tidak bersedia, survei berakhir. Terima kasih atas kontribusi Bapak/Ibu.",
+  "demoIntro": "Pilih satu jawaban pada setiap pertanyaan sesuai kondisi Bapak/Ibu. Informasi digunakan untuk analisis kelompok, bukan penilaian individu.",
+  "qs": {
+    "D1": {
+      "title": "D1. Jenis kelamin",
+      "options": [
+        "Laki-laki",
+        "Perempuan"
+      ]
+    },
+    "D2": {
+      "title": "D2. Usia",
+      "options": [
+        "18–24 tahun",
+        "25–34 tahun",
+        "35–44 tahun",
+        "45–54 tahun",
+        "55–65 tahun"
+      ]
+    },
+    "D3": {
+      "title": "D3. Pendidikan terakhir",
+      "options": [
+        "SMA atau di bawahnya",
+        "D3",
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    "D4": {
+      "title": "D4. Status kepegawaian",
+      "options": [
+        "PNS",
+        "PPPK penuh waktu",
+        "PPPK paruh waktu"
+      ]
+    },
+    "D5": {
+      "title": "D5. Kelompok jabatan saat ini",
+      "options": [
+        "Struktural Eselon I",
+        "Struktural Eselon II",
+        "Struktural Eselon III",
+        "Struktural Eselon IV",
+        "Jabatan fungsional tertentu",
+        "Jabatan pelaksana/fungsional umum",
+        "PPPK paruh waktu (apabila belum terakomodasi dalam kategori jabatan di atas)"
+      ]
+    },
+    "D6": {
+      "title": "D6. Lokasi penempatan",
+      "options": [
+        "Kantor pusat",
+        "Balai/Balai Besar",
+        "Penempatan lainnya"
+      ]
+    },
+    "D7": {
+      "title": "D7. Pengalaman bekerja di bidang transmigrasi",
+      "options": [
+        "Kurang dari 1 tahun",
+        "1–kurang dari 2 tahun",
+        "2–kurang dari 5 tahun",
+        "5–kurang dari 10 tahun",
+        "10 tahun atau lebih"
+      ]
+    },
+    "D8": {
+      "title": "D8. Kelompok unit organisasi",
+      "options": [
+        "Sekretariat Jenderal (termasuk pusat, balai/balai besar, dan staf ahli)",
+        "Direktorat Jenderal Pembangunan dan Pengembangan Kawasan Transmigrasi",
+        "Direktorat Jenderal Pengembangan Ekonomi dan Pemberdayaan Masyarakat Transmigrasi",
+        "Inspektorat Jenderal"
+      ]
+    },
+    "A7": {
+      "title": "A7. Persepsi kontribusi budaya terhadap kinerja",
+      "options": [
+        "Sangat menghambat pencapaian target kinerja",
+        "Cenderung menghambat pencapaian target kinerja",
+        "Tidak menghambat maupun mendukung",
+        "Cenderung mendukung pencapaian target kinerja",
+        "Sangat mendukung pencapaian target kinerja"
+      ],
+      "prompt": "Secara keseluruhan, menurut Bapak/Ibu, bagaimana kebiasaan, perilaku, dan pola kerja yang berkembang saat ini di lingkungan kerja Bapak/Ibu memengaruhi pencapaian target kinerja?"
+    },
+    "A8": {
+      "title": "A8. Praktik positif yang mendukung kinerja",
+      "options": [
+        "Kebiasaan saling membantu dan gotong royong",
+        "Komitmen menyelesaikan pekerjaan sesuai target",
+        "Arahan dan dukungan pimpinan yang jelas",
+        "Keterbukaan dalam komunikasi dan diskusi",
+        "Kemandirian serta inisiatif pegawai",
+        "Kesediaan berbagi pengetahuan dan pengalaman",
+        "Koordinasi dan dukungan lintas unit kerja",
+        "Kemampuan menyesuaikan diri dengan perubahan",
+        "Orientasi pada penyelesaian masalah dan pelayanan",
+        "Kepatuhan terhadap prosedur dan ketentuan",
+        "Tidak ada praktik yang secara khusus menonjol (pilihan tunggal)",
+        "Lainnya:"
+      ],
+      "prompt": "Berdasarkan pengalaman Bapak/Ibu, praktik kerja apa saja yang selama ini paling membantu penyelesaian pekerjaan dan pencapaian target kinerja?",
+      "instruction": "Pilih maksimal tiga jawaban. Tidak perlu mengurutkan pilihan.",
+      "maxSelect": 3
+    },
+    "A9": {
+      "title": "A9. Hambatan utama pencapaian kinerja",
+      "options": [
+        "Prosedur atau proses kerja yang belum jelas",
+        "Batas peran dan kewenangan yang belum jelas",
+        "Proses arahan atau persetujuan yang memerlukan waktu lama",
+        "Koordinasi dan pertukaran informasi lintas unit yang kurang lancar",
+        "Keterbatasan jumlah pegawai dibandingkan beban pekerjaan",
+        "Kompetensi atau pengalaman kerja yang belum merata",
+        "Pembagian tugas dan kontribusi pegawai yang tidak seimbang",
+        "Kurangnya inisiatif atau kebiasaan menunggu arahan",
+        "Kedisiplinan dan tanggung jawab individual yang belum konsisten",
+        "Perubahan kebijakan atau prioritas kerja yang memerlukan penyesuaian",
+        "Terbatasnya waktu untuk belajar dan mengembangkan cara kerja baru",
+        "Ketidakjelasan nilai dan perilaku kerja yang diharapkan",
+        "Tidak mengalami hambatan yang berarti (pilihan tunggal)",
+        "Lainnya:"
+      ],
+      "prompt": "Berdasarkan pengalaman Bapak/Ibu selama tiga bulan terakhir, faktor apa saja yang paling menghambat penyelesaian pekerjaan dan pencapaian target kinerja?",
+      "instruction": "Pilih maksimal tiga jawaban. Tidak perlu mengurutkan pilihan.",
+      "maxSelect": 3
+    },
+    "A10": {
+      "title": "A10. Prioritas penguatan budaya dan sistem kerja",
+      "options": [
+        "Memperjelas nilai budaya dan perilaku kerja yang diharapkan",
+        "Memperkuat keteladanan dan konsistensi pimpinan",
+        "Memperbaiki SOP, proses bisnis, dan mekanisme kerja",
+        "Memperjelas pembagian peran dan kewenangan",
+        "Memperkuat koordinasi serta kolaborasi lintas unit",
+        "Mendorong inisiatif, inovasi, dan penyelesaian masalah",
+        "Memperkuat tanggung jawab dan akuntabilitas individual",
+        "Menyesuaikan pembagian beban kerja dengan kapasitas pegawai",
+        "Memperkuat pengembangan kompetensi dan transfer pengetahuan",
+        "Memperjelas kesempatan pengembangan karier",
+        "Memperkuat apresiasi dan umpan balik terhadap kontribusi pegawai",
+        "Memperkuat keterlibatan dan rasa memiliki terhadap organisasi",
+        "Tidak ada prioritas tambahan (pilihan tunggal)",
+        "Lainnya:"
+      ],
+      "prompt": "Menurut Bapak/Ibu, langkah apa saja yang paling perlu diprioritaskan oleh Kementerian Transmigrasi untuk membangun budaya organisasi yang mendukung percepatan pencapaian kinerja?",
+      "instruction": "Pilih maksimal tiga jawaban. Tidak perlu mengurutkan pilihan.",
+      "maxSelect": 3
+    }
+  },
+  "d9Instruction": "Pilih unit kerja tempat Bapak/Ibu melaksanakan tugas saat ini.",
+  "org": [
+    [
+      "Unsur pimpinan Sekretariat Jenderal",
+      "Biro Perencanaan, Kerja Sama, dan Hubungan Masyarakat",
+      "Biro Keuangan dan Barang Milik Negara",
+      "Biro Organisasi, Sumber Daya Manusia, dan Reformasi Birokrasi",
+      "Biro Hukum",
+      "Biro Umum dan Layanan Pengadaan",
+      "Pusat Strategi Kebijakan Transmigrasi",
+      "Pusat Data dan Informasi Transmigrasi",
+      "Pusat Pengembangan Sumber Daya Manusia",
+      "Balai Besar Pelatihan dan Pemberdayaan Masyarakat Transmigrasi Yogyakarta",
+      "Balai Pelatihan dan Pemberdayaan Masyarakat Transmigrasi Pekanbaru",
+      "Balai Pelatihan dan Pemberdayaan Masyarakat Transmigrasi Banjarmasin",
+      "Balai Pelatihan dan Pemberdayaan Masyarakat Transmigrasi Denpasar",
+      "Staf Ahli Bidang Pembangunan, Kemasyarakatan, dan Lingkungan Hidup",
+      "Staf Ahli Bidang Politik dan Hukum Kementerian Transmigrasi"
+    ],
+    [
+      "Unsur pimpinan Ditjen",
+      "Sekretariat Direktorat Jenderal Pembangunan dan Pengembangan Kawasan Transmigrasi",
+      "Direktorat Perencanaan Perwujudan Kawasan Transmigrasi",
+      "Direktorat Pembangunan Kawasan Transmigrasi",
+      "Direktorat Fasilitasi Penataan Persebaran Penduduk Di Kawasan Transmigrasi",
+      "Direktorat Pengembangan Satuan Permukiman dan Pusat Satuan Kawasan Pengembangan",
+      "Direktorat Pengembangan Kawasan Transmigrasi"
+    ],
+    [
+      "Unsur pimpinan Ditjen",
+      "Sekretariat Direktorat Jenderal Pengembangan Ekonomi dan Pemberdayaan Masyarakat Transmigrasi",
+      "Direktorat Perencanaan Teknis Pengembangan Ekonomi dan Pemberdayaan Masyarakat Transmigrasi",
+      "Direktorat Pengembangan Kelembagaan Ekonomi Transmigrasi",
+      "Direktorat Pengembangan Produk Unggulan Transmigrasi",
+      "Direktorat Promosi dan Pemasaran Produk Unggulan Transmigrasi",
+      "Direktorat Pemberdayaan Masyarakat Transmigrasi"
+    ],
+    [
+      "Unsur pimpinan Inspektorat Jenderal",
+      "Sekretariat Inspektorat Jenderal Kementerian Transmigrasi",
+      "Inspektorat I",
+      "Inspektorat II"
+    ]
+  ],
+  "diagIntro": "Jawablah berdasarkan pengalaman dan pengamatan Bapak/Ibu dalam tiga bulan terakhir, atau sejak mulai bertugas jika kurang dari tiga bulan. Tidak ada jawaban benar atau salah.",
+  "matrices": {
+    "A1": {
+      "title": "A1. Pemahaman arah strategis dan kontribusi pekerjaan",
+      "prompt": "Sejauh mana Bapak/Ibu memahami hal-hal berikut?",
+      "options": [
+        "Sangat tidak memahami",
+        "Kurang memahami",
+        "Cukup memahami",
+        "Memahami",
+        "Sangat memahami"
+      ],
+      "rows": [
+        "Arah dan sasaran strategis Kementerian Transmigrasi.",
+        "Target kinerja yang menjadi tanggung jawab unit kerja Bapak/Ibu.",
+        "Kontribusi pekerjaan Bapak/Ibu terhadap pencapaian sasaran organisasi."
+      ]
+    },
+    "A2": {
+      "title": "A2. Pemahaman terhadap nilai dan identitas budaya organisasi",
+      "prompt": "Sejauh mana Bapak/Ibu mengenal dan memahami nilai, karakter, atau prinsip berikut?",
+      "options": [
+        "Belum pernah mendengar",
+        "Pernah mendengar tetapi belum memahami",
+        "Cukup memahami",
+        "Memahami dengan baik"
+      ],
+      "rows": [
+        "Nilai dasar ASN BerAKHLAK",
+        "Rancangan nilai budaya IMPACT",
+        "Tiga karakter unggul pegawai: tanggung jawab, problem solver, dan produktif",
+        "Prinsip 8 Mission Patriot"
+      ]
+    },
+    "A3": {
+      "title": "A3. Kesiapan sistem dan mekanisme kerja",
+      "prompt": "Berdasarkan pengalaman Bapak/Ibu selama tiga bulan terakhir, sejauh mana Bapak/Ibu setuju dengan pernyataan berikut mengenai kondisi kerja di unit Bapak/Ibu?",
+      "options": [
+        "Sangat tidak setuju",
+        "Tidak setuju",
+        "Netral",
+        "Setuju",
+        "Sangat setuju"
+      ],
+      "rows": [
+        "Prosedur kerja yang tersedia cukup jelas untuk menjadi pedoman pelaksanaan tugas.",
+        "Pembagian peran dan tanggung jawab dalam pekerjaan sudah jelas.",
+        "Batas kewenangan dalam mengambil keputusan sudah jelas.",
+        "Jumlah pegawai yang tersedia memadai untuk menyelesaikan beban pekerjaan.",
+        "Sistem dan mekanisme kerja mendukung perubahan tuntutan kinerja organisasi."
+      ]
+    },
+    "A4": {
+      "title": "A4. Kepemimpinan dan ruang inisiatif",
+      "prompt": "Dalam tiga bulan terakhir, seberapa sering Bapak/Ibu mengalami kondisi berikut dalam pelaksanaan pekerjaan?",
+      "options": [
+        "Tidak pernah",
+        "Jarang",
+        "Kadang-kadang",
+        "Sering",
+        "Sangat sering"
+      ],
+      "rows": [
+        "Atasan langsung memberikan arahan dan prioritas pekerjaan yang jelas.",
+        "Atasan langsung terbuka terhadap masukan dari pegawai.",
+        "Atasan langsung memberikan contoh perilaku kerja yang diharapkan.",
+        "Pegawai diberi keleluasaan menyelesaikan persoalan sesuai batas kewenangannya.",
+        "Pekerjaan tertunda karena harus menunggu arahan, disposisi, atau persetujuan."
+      ]
+    },
+    "A5": {
+      "title": "A5. Kolaborasi dan akuntabilitas individual",
+      "prompt": "Dalam tiga bulan terakhir, seberapa sering Bapak/Ibu mengalami atau mengamati kondisi berikut?",
+      "options": [
+        "Tidak pernah",
+        "Jarang",
+        "Kadang-kadang",
+        "Sering",
+        "Sangat sering"
+      ],
+      "rows": [
+        "Rekan dalam tim kerja saling membantu ketika menghadapi kesulitan.",
+        "Tim atau unit kerja lain memberikan dukungan yang dibutuhkan secara tepat waktu.",
+        "Pekerjaan bersama tertunda karena masing-masing tim lebih memprioritaskan targetnya sendiri.",
+        "Pembagian beban pekerjaan tidak seimbang di antara anggota tim.",
+        "Pegawai harus berulang kali menyelesaikan pekerjaan yang menjadi tanggung jawab anggota tim lainnya."
+      ]
+    },
+    "A6": {
+      "title": "A6. Pembelajaran, pengembangan, dan keberlanjutan kinerja",
+      "prompt": "Berdasarkan pengalaman Bapak/Ibu selama tiga bulan terakhir, sejauh mana Bapak/Ibu setuju dengan pernyataan berikut?",
+      "options": [
+        "Sangat tidak setuju",
+        "Tidak setuju",
+        "Netral",
+        "Setuju",
+        "Sangat setuju"
+      ],
+      "rows": [
+        "Beban pekerjaan yang saya terima masih dapat dikelola dengan baik.",
+        "Saya memiliki kesempatan yang memadai untuk meningkatkan kompetensi.",
+        "Pengetahuan dan pengalaman kerja dibagikan secara efektif antarpegawai.",
+        "Saya memiliki ruang untuk mengembangkan cara kerja yang lebih baik.",
+        "Kesempatan pengembangan karier di organisasi sesuai dengan kompetensi yang saya miliki."
+      ]
+    }
+  },
+  "multiInstruction": "Pilih maksimal tiga jawaban. Tidak perlu mengurutkan pilihan.",
+  "ocaiPurpose": "Bagian ini bertujuan memahami karakteristik budaya Kementerian Transmigrasi berdasarkan enam aspek. Jawablah dengan mengacu pada Kementerian Transmigrasi sebagai organisasi, berdasarkan pengalaman dan pengamatan Bapak/Ibu dalam lingkungan pekerjaan.",
+  "ocaiIntro": [
+    "Setiap aspek terdiri atas empat pernyataan (A, B, C, D). Bacalah seluruh pernyataan sebelum memberikan skor.",
+    "Pada kolom “Saat ini”, bagikan 100 poin ke empat pernyataan sesuai tingkat kesesuaiannya dengan kondisi yang Bapak/Ibu amati sekarang.",
+    "Pada kolom “Harapan”, bagikan kembali 100 poin secara terpisah sesuai karakteristik organisasi yang Bapak/Ibu harapkan untuk mendukung pelaksanaan mandatnya ke depan.",
+    "Berikan poin lebih tinggi pada pernyataan yang lebih menggambarkan kondisi tersebut. Skor dapat berupa bilangan bulat 0–100, termasuk 0 jika suatu pernyataan sama sekali tidak menggambarkan kondisi yang dinilai.",
+    "Pastikan jumlah skor A, B, C, dan D tepat 100 pada masing-masing kolom untuk setiap aspek. Kedua kolom boleh memiliki distribusi yang sama. Tidak ada skor ideal atau jawaban yang paling benar."
+  ],
+  "ocaiExample": {
+    "heading": "Contoh pengalokasian skor",
+    "columns": [
+      "Kode",
+      "Pernyataan ilustratif (bukan butir survei)",
+      "Aktual",
+      "Harapan"
+    ],
+    "rows": [
+      [
+        "A",
+        "Penekanan pada pendekatan pertama",
+        40,
+        25
+      ],
+      [
+        "B",
+        "Penekanan pada pendekatan kedua",
+        10,
+        25
+      ],
+      [
+        "C",
+        "Penekanan pada pendekatan ketiga",
+        20,
+        30
+      ],
+      [
+        "D",
+        "Penekanan pada pendekatan keempat",
+        30,
+        20
+      ]
+    ],
+    "total": [
+      100,
+      100
+    ],
+    "explanation": "Pada contoh ini, pilihan A paling menggambarkan kondisi saat ini, sedangkan pilihan C memperoleh poin tertinggi pada kondisi yang diharapkan. Skor hanya menunjukkan penekanan relatif antarpernyataan, bukan persentase pegawai atau penilaian baik/buruk."
+  },
+  "ocaiHelp": "Jika mengalami kesulitan memahami pertanyaan, baca kembali petunjuk. Partisipasi tetap sukarela; Bapak/Ibu dapat menghentikan survei sebelum mengirim jawaban.",
+  "ocaiPageInstruction": "Bagikan tepat 100 poin pada masing-masing kolom untuk setiap aspek.",
+  "ocaiColumns": {
+    "CUR": "Aktual",
+    "PREF": "Harapan",
+    "_catatan": "V4 memakai 'Saat ini' di petunjuk tetapi 'Aktual' di tabel; perlu diseragamkan oleh tim kajian"
+  },
+  "dims": [
+    {
+      "title": "Karakteristik dominan organisasi",
+      "items": [
+        "Kementerian Transmigrasi memiliki suasana kerja yang kekeluargaan. Hubungan antarpegawai ditandai oleh kedekatan, keterbukaan, dan kebersamaan.",
+        "Kementerian Transmigrasi merupakan lingkungan kerja yang dinamis. Pegawai terdorong untuk berinisiatif, mencoba hal baru, dan berani mengambil risiko yang terukur.",
+        "Kementerian Transmigrasi merupakan organisasi yang sangat berorientasi pada hasil. Pegawai memiliki semangat bersaing dalam pencapaian prestasi dan penyelesaian target pekerjaan.",
+        "Kementerian Transmigrasi merupakan organisasi yang terstruktur dan terkendali. Pelaksanaan pekerjaan didasarkan pada aturan dan prosedur formal."
+      ]
+    },
+    {
+      "title": "Kepemimpinan organisasi",
+      "items": [
+        "Kepemimpinan di Kementerian Transmigrasi ditandai oleh pemberian bimbingan, pendampingan, dan dukungan terhadap pengembangan pegawai.",
+        "Kepemimpinan di Kementerian Transmigrasi ditandai oleh inisiatif, dorongan terhadap inovasi, dan keberanian mengambil risiko yang terukur.",
+        "Kepemimpinan di Kementerian Transmigrasi ditandai oleh ketegasan, tuntutan pencapaian yang tinggi, dan fokus yang kuat terhadap hasil pekerjaan.",
+        "Kepemimpinan di Kementerian Transmigrasi ditandai oleh kemampuan mengoordinasikan pekerjaan, mengatur pelaksanaan tugas, dan menjaga efisiensi proses kerja."
+      ]
+    },
+    {
+      "title": "Pengelolaan pegawai",
+      "items": [
+        "Pengelolaan pegawai di Kementerian Transmigrasi menekankan kerja sama tim, kesepakatan bersama, dan partisipasi pegawai.",
+        "Pengelolaan pegawai di Kementerian Transmigrasi memberikan ruang bagi inisiatif individu, inovasi, keleluasaan dalam bekerja, dan keberanian mencoba pendekatan baru.",
+        "Pengelolaan pegawai di Kementerian Transmigrasi menekankan tuntutan kinerja yang tinggi, semangat bersaing dalam berprestasi, dan pencapaian hasil.",
+        "Pengelolaan pegawai di Kementerian Transmigrasi menekankan kepastian hubungan kepegawaian, keseragaman dalam mengikuti tata kerja, keteraturan, dan stabilitas hubungan kerja."
+      ]
+    },
+    {
+      "title": "Faktor pemersatu organisasi",
+      "items": [
+        "Hal yang menyatukan pegawai di Kementerian Transmigrasi adalah loyalitas, rasa saling percaya, dan komitmen yang kuat terhadap organisasi.",
+        "Hal yang menyatukan pegawai di Kementerian Transmigrasi adalah semangat berinovasi, melakukan pembaruan, dan menjadi pelopor dalam pengembangan cara kerja.",
+        "Hal yang menyatukan pegawai di Kementerian Transmigrasi adalah dorongan untuk mencapai target, meraih prestasi, dan menghasilkan kinerja yang unggul.",
+        "Hal yang menyatukan pegawai di Kementerian Transmigrasi adalah aturan dan kebijakan formal serta komitmen untuk menjaga keteraturan dan kelancaran pelaksanaan pekerjaan."
+      ]
+    },
+    {
+      "title": "Penekanan strategis organisasi",
+      "items": [
+        "Kementerian Transmigrasi memberikan prioritas pada pengembangan pegawai serta penguatan rasa saling percaya, keterbukaan, dan partisipasi.",
+        "Kementerian Transmigrasi memberikan prioritas pada pencarian peluang baru, pengembangan sumber daya, penciptaan tantangan baru, dan eksplorasi pendekatan inovatif.",
+        "Kementerian Transmigrasi memberikan prioritas pada pencapaian target yang menantang, peningkatan prestasi organisasi, dan keunggulan kinerja dibandingkan standar atau capaian organisasi sejenis.",
+        "Kementerian Transmigrasi memberikan prioritas pada kesinambungan organisasi, stabilitas, efisiensi, pengendalian, dan kelancaran pelaksanaan pekerjaan."
+      ]
+    },
+    {
+      "title": "Kriteria keberhasilan organisasi",
+      "items": [
+        "Keberhasilan Kementerian Transmigrasi tercermin dari pengembangan kompetensi pegawai, kerja sama tim, komitmen pegawai, dan kepedulian terhadap pegawai.",
+        "Keberhasilan Kementerian Transmigrasi tercermin dari kemampuannya menjadi pelopor dalam menghasilkan program, kebijakan, atau pelayanan yang baru dan inovatif.",
+        "Keberhasilan Kementerian Transmigrasi tercermin dari keunggulan pencapaian target strategis serta prestasi kinerja dibandingkan organisasi sejenis atau standar pembanding eksternal.",
+        "Keberhasilan Kementerian Transmigrasi tercermin dari efisiensi penggunaan anggaran dan sumber daya, ketepatan waktu, keterandalan hasil, serta kelancaran pelaksanaan pekerjaan."
+      ]
+    }
+  ],
+  "closing": "Terima kasih. Sebelum mengirim jawaban, pastikan setiap kolom pada setiap aspek berjumlah tepat 100.",
+  "pilot": {
+    "_sumber": "Simulasi V3 (halaman langkah 13). Hanya mode pilot; bukan bagian instrumen V4.",
+    "heading": "Review pengalaman pengisian",
+    "intro": "Bagian tambahan khusus face validity, tidak termasuk instrumen utama.",
+    "qs": {
+      "FV1": {
+        "title": "Seberapa mudah pertanyaan dipahami?",
+        "options": [
+          "Sangat sulit",
+          "Sulit",
+          "Cukup mudah",
+          "Mudah",
+          "Sangat mudah"
+        ]
+      },
+      "FV2": {
+        "title": "Seberapa mudah mekanisme alokasi 100 poin OCAI?",
+        "options": [
+          "Sangat sulit",
+          "Sulit",
+          "Cukup mudah",
+          "Mudah",
+          "Sangat mudah"
+        ]
+      },
+      "FV3": {
+        "title": "Bagaimana beban pengisian secara keseluruhan?",
+        "options": [
+          "Sangat berat",
+          "Berat",
+          "Sedang",
+          "Ringan",
+          "Sangat ringan"
+        ]
+      }
+    },
+    "noteLabel": "Butir yang ambigu, sulit dijawab, atau perlu diperbaiki (opsional)",
+    "noteHint": "Jangan tuliskan nama atau informasi identitas."
+  }
+}

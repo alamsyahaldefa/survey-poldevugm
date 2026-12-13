@@ -1,0 +1,104 @@
+{
+  "_catatan": "Hanya teks antarmuka (tombol, status, pesan kesalahan, dialog). Teks butir, opsi, dan petunjuk V4 TIDAK boleh ada di sini; ambil dari kuesioner_v4.json. Placeholder: {n}, {max}, {total}, {sisa}, {lebih}.",
+  "app": {
+    "title": "Survei Budaya Organisasi",
+    "subtitle": "Kementerian Transmigrasi | 2026"
+  },
+  "progress": {
+    "label": "Kemajuan pengisian",
+    "parts": [
+      "1. Intro",
+      "2. Profil",
+      "3. Diagnosis",
+      "4. OCAI"
+    ],
+    "stepOf": "Langkah {n} dari {total}"
+  },
+  "nav": {
+    "back": "Kembali",
+    "next": "Lanjutkan",
+    "submit": "Kirim jawaban",
+    "submitting": "Mengirim…",
+    "retry": "Coba lagi",
+    "edit": "ubah",
+    "showGuide": "Lihat petunjuk",
+    "hideGuide": "Tutup petunjuk",
+    "stopAndDelete": "Berhenti dan hapus jawaban saya"
+  },
+  "stopConfirm": {
+    "title": "Hapus jawaban dan berhenti?",
+    "body": "Semua jawaban yang tersimpan di perangkat ini akan dihapus dan tidak ada yang dikirim.",
+    "confirm": "Ya, hapus dan berhenti",
+    "cancel": "Batal"
+  },
+  "stopped": {
+    "title": "Pengisian dihentikan",
+    "body": "Jawaban Bapak/Ibu telah dihapus dari perangkat ini. Terima kasih."
+  },
+  "resume": {
+    "title": "Lanjutkan pengisian sebelumnya?",
+    "continue": "Lanjutkan",
+    "restart": "Mulai ulang",
+    "versionChanged": "Kuesioner telah diperbarui, sehingga jawaban yang tersimpan sebelumnya tidak dapat dilanjutkan. Silakan mulai kembali."
+  },
+  "storage": {
+    "unavailable": "Penyimpanan otomatis tidak tersedia di browser ini. Jawaban akan hilang jika halaman ditutup."
+  },
+  "errors": {
+    "summaryTitle": "Masih ada butir yang perlu dilengkapi:",
+    "required": "Butir ini wajib diisi.",
+    "invalid": "Jawaban tidak valid. Silakan pilih ulang.",
+    "requiredRow": "Pilih satu jawaban untuk pernyataan ini.",
+    "d9Mismatch": "Pilih unit kerja yang sesuai dengan kelompok unit organisasi.",
+    "maxSelect": "Maksimal tiga pilihan.",
+    "minSelect": "Pilih minimal satu jawaban.",
+    "exclusiveAlone": "Pilihan ini tidak dapat digabung dengan pilihan lain.",
+    "otherNotAllowed": "Isian Lainnya hanya diisi jika pilihan Lainnya dipilih.",
+    "otherRequired": "Tuliskan jawaban untuk pilihan Lainnya.",
+    "otherTooLong": "Jawaban Lainnya maksimal {max} karakter.",
+    "ocaiEmpty": "Isi semua kotak. Gunakan 0 jika pernyataan sama sekali tidak menggambarkan kondisi.",
+    "ocaiInteger": "Masukkan bilangan bulat 0–100.",
+    "ocaiSum": "Jumlah kolom ini harus tepat 100.",
+    "network": "Jawaban belum terkirim karena koneksi bermasalah. Jawaban Bapak/Ibu tetap tersimpan; silakan coba lagi.",
+    "server": "Jawaban belum dapat diterima. Silakan periksa kembali lalu coba lagi.",
+    "closedOnSubmit": "Survei sudah ditutup sehingga jawaban tidak dapat dikirim.",
+    "rateLimited": "Terlalu banyak pengiriman dari jaringan ini dalam waktu singkat. Jawaban Bapak/Ibu tetap tersimpan; silakan coba lagi beberapa saat lagi."
+  },
+  "ocaiTotal": {
+    "label": "Total",
+    "ok": "{total} / 100 — sudah tepat",
+    "under": "{total} / 100 — kurang {sisa}",
+    "over": "{total} / 100 — lebih {lebih}"
+  },
+  "other": {
+    "label": "Tuliskan jawaban Lainnya",
+    "counter": "{n} / {max} karakter"
+  },
+  "review": {
+    "title": "Ringkasan sebelum kirim",
+    "complete": "Lengkap",
+    "incomplete": "Belum lengkap"
+  },
+  "done": {
+    "title": "Terima kasih",
+    "body": "Jawaban Bapak/Ibu telah diterima."
+  },
+  "declined": {
+    "title": "Terima kasih",
+    "body": "Terima kasih atas waktu Bapak/Ibu."
+  },
+  "status": {
+    "notOpenTitle": "Survei belum dibuka",
+    "notOpenBody": "Silakan kembali pada waktu yang telah diumumkan.",
+    "closedTitle": "Survei telah ditutup",
+    "closedBody": "Terima kasih atas perhatian Bapak/Ibu.",
+    "alreadyTitle": "Terima kasih",
+    "alreadyBody": "Anda sudah mengisi survei ini. Terima kasih.",
+    "pilotOffTitle": "Mode pilot tidak aktif",
+    "pilotOffBody": "Tautan uji coba ini sudah tidak digunakan."
+  },
+  "lazy": {
+    "loading": "Memuat bagian berikutnya…",
+    "error": "Bagian berikutnya belum dapat dimuat karena koneksi terputus. Jawaban Bapak/Ibu tidak hilang. Periksa koneksi, lalu tekan Coba lagi."
+  }
+}

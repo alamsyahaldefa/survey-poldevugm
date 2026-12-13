@@ -1,0 +1,112 @@
+// Data model — docs/architecture.md §6.1, PRD §7.1
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Mode {
+  OFFICIAL
+  PILOT
+}
+
+model SurveySettings {
+  id                 Int       @id @default(1)
+  isOpen             Boolean   @default(false)
+  openAt             DateTime? @db.Timestamptz
+  closeAt            DateTime? @db.Timestamptz
+  pilotEnabled       Boolean   @default(false)
+  randomizeA8A10     Boolean   @default(false)
+  smallCellThreshold Int       @default(10)
+  speedFlagSeconds   Int       @default(300)
+  totalPopulation    Int       @default(746)
+  instrumentVersion  String    @default("V4")
+  updatedAt          DateTime  @updatedAt @db.Timestamptz
+
+  @@map("survey_settings")
+}
+
+model Response {
+  id                String        @id @db.Uuid // submission_id from the client (idempotent)
+  mode              Mode
+  instrumentVersion String
+  submittedAt       DateTime      @default(now()) @db.Timestamptz
+  durationSec       Int
+  pageTimes         Json
+  answers           Json // variable code -> value (PRD §7.2)
+  optionOrder       Json?
+  excluded          Boolean       @default(false)
+  excludedReason    String?
+  dupFingerprint    String // HMAC(ip + ua); survives IP retention purge
+  meta              ResponseMeta?
+
+  @@index([mode, excluded])
+  @@index([submittedAt])
+  @@index([dupFingerprint])
+  @@map("responses")
+}
+
+// Kept separate so it can be access-restricted and purged (arch §10, §11).
+// Never selected by aggregation or export.
+model ResponseMeta {
+  responseId String   @id @db.Uuid
+  response   Response @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  ipAddress  String?  @db.Inet
+  userAgent  String?
+
+  @@map("response_meta")
+}
+
+model ConsentDecline {
+  id         Int      @id @default(autoincrement())
+  mode       Mode
+  declinedAt DateTime @default(now()) @db.Timestamptz
+
+  @@map("consent_declines")
+}
+
+// Per-unit population (R-22). When non-empty, Σ population overrides SurveySettings.totalPopulation.
+model UnitPopulation {
+  d8Code     Int
+  d9Code     Int // 101–115, 201–207, 301–307, 401–404 (D8 × 100 + unit)
+  population Int
+
+  @@id([d8Code, d9Code])
+  @@map("unit_population")
+}
+
+model AdminUser {
+  id           Int            @id @default(autoincrement())
+  email        String         @unique
+  passwordHash String // Argon2id
+  createdAt    DateTime       @default(now()) @db.Timestamptz
+  lastLoginAt  DateTime?      @db.Timestamptz
+  sessions     AdminSession[]
+
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id        String    @id // SHA-256 of a random 256-bit token
+  adminId   Int
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @db.Timestamptz
+
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model AuditLog {
+  id      Int      @id @default(autoincrement())
+  adminId Int?
+  action  String // LOGIN, EXPORT, SETTINGS_UPDATE, EXCLUDE, ...
+  detail  Json
+  at      DateTime @default(now()) @db.Timestamptz
+
+  @@index([at])
+  @@map("audit_log")
+}
