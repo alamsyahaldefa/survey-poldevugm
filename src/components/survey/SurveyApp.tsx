@@ -377,7 +377,7 @@ export function SurveyApp({
 
   if (state.phase === 'DONE') {
     return (
-      <div className={`${ui.panel} max-w-3xl`} data-status="done">
+      <div className={ui.panel} data-status="done">
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.done.title}
         </h2>
@@ -390,7 +390,7 @@ export function SurveyApp({
 
   if (state.phase === 'STOPPED') {
     return (
-      <div className={`${ui.panel} max-w-3xl`} data-status="stopped">
+      <div className={ui.panel} data-status="stopped">
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.stopped.title}
         </h2>
@@ -405,43 +405,39 @@ export function SurveyApp({
     const where = content.sections[state.steps[d.step]?.section ?? 0];
     return (
       <section
-        className={`${ui.panel} max-w-3xl`}
+        className={`${ui.panel} grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center lg:gap-12`}
         aria-labelledby="resume-title"
         aria-describedby="resume-body"
         data-ready={hydrated || undefined}
       >
-        <span
-          aria-hidden="true"
-          className="mb-4 grid size-12 place-items-center rounded-xl bg-brand-tint text-brand-dark"
-        >
-          <Icon name="save" className="size-6" />
-        </span>
-        <h2 id="resume-title" ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
-          {t.resume.title}
-        </h2>
-        <div id="resume-body" className="text-lg [&>p]:mt-0 [&>p]:mb-2">
-          {saved && !Number.isNaN(saved.getTime()) && (
-            <p>{format(t.resume.body, { date: longWib(saved) })}</p>
-          )}
-          <p>{format(t.resume.where, { section: where })}</p>
+        <div className="min-w-0">
+          <h2 id="resume-title" ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
+            {t.resume.title}
+          </h2>
+          <div id="resume-body" className="max-w-[68ch] text-lg [&>p]:mt-0 [&>p]:mb-2">
+            {saved && !Number.isNaN(saved.getTime()) && (
+              <p>{format(t.resume.body, { date: longWib(saved) })}</p>
+            )}
+            <p>{format(t.resume.where, { section: where })}</p>
+          </div>
         </div>
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-          <button type="button" className={ui.btnPrimary} onClick={resume}>
+        <div className="flex flex-col gap-3 border-line max-lg:border-t max-lg:pt-6 lg:border-l lg:pl-12">
+          <button type="button" className={`${ui.btnPrimary} w-full`} onClick={resume}>
             {t.resume.continue}
             <Icon name="arrow-right" />
           </button>
-          <button type="button" className={ui.btnSecondary} onClick={restart}>
+          <button type="button" className={`${ui.btnSecondary} w-full`} onClick={restart}>
             {t.resume.restart}
           </button>
+          <p className="m-0 text-sm text-muted">{t.resume.restartNote}</p>
         </div>
-        <p className="mt-3 mb-0 text-sm text-muted">{t.resume.restartNote}</p>
       </section>
     );
   }
 
   if (state.phase === 'DECLINED') {
     return (
-      <div className={`${ui.panel} max-w-3xl`}>
+      <div className={ui.panel}>
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.declined.title}
         </h2>
