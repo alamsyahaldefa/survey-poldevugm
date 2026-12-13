@@ -1,5 +1,5 @@
 'use client';
-// Scale matrix A1–A6 (R-06). One DOM for both layouts, switched by CSS at 640 px:
+// Scale matrix A1â€“A6 (R-06). One DOM for both layouts, switched by CSS at 640 px:
 // desktop = table-like rows with numbered columns; phone = one card per statement with
 // full scale labels stacked vertically. Each statement is a fieldset; the radio's
 // accessible name is always the full scale label (the column number is aria-hidden).
@@ -31,17 +31,20 @@ export function Matrix({ item, answers, errorText, onAnswer }: Props) {
       </p>
       <p
         id={keyId}
-        className="scale-key m-0 mb-4 rounded-lg bg-surface px-3 py-2 text-[0.95rem] text-muted"
+        className="scale-key m-0 mb-4 rounded-lg bg-surface px-3 py-2 text-[0.95rem] text-muted sm:sr-only"
       >
         {item.scale.map((o) => `${o.code} = ${o.label}`).join('; ')}
       </p>
       <div
-        className={`matrix-head hidden rounded-t-lg bg-brand-tint py-2 text-center font-bold text-brand-dark sm:ml-[50%] sm:grid ${cols}`}
+        className={`matrix-head sticky top-[4.25rem] z-10 hidden rounded-t-lg bg-brand-tint px-1 py-2 text-center text-brand-dark shadow-[0_1px_0_var(--color-line)] sm:ml-[50%] sm:grid ${cols}`}
         aria-hidden="true"
         style={{ '--cols': item.scale.length } as React.CSSProperties}
       >
         {item.scale.map((o) => (
-          <span key={o.code}>{o.code}</span>
+          <span key={o.code} className="flex flex-col items-center gap-0.5 px-0.5">
+            <span className="font-bold">{o.code}</span>
+            <span className="text-[0.75rem] leading-tight">{o.label}</span>
+          </span>
         ))}
       </div>
       {item.rows.map((row) => {

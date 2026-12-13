@@ -377,7 +377,7 @@ export function SurveyApp({
 
   if (state.phase === 'DONE') {
     return (
-      <div className={`${ui.panel} mx-auto max-w-2xl`} data-status="done">
+      <div className={`${ui.panel} max-w-3xl`} data-status="done">
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.done.title}
         </h2>
@@ -390,7 +390,7 @@ export function SurveyApp({
 
   if (state.phase === 'STOPPED') {
     return (
-      <div className={`${ui.panel} mx-auto max-w-2xl`} data-status="stopped">
+      <div className={`${ui.panel} max-w-3xl`} data-status="stopped">
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.stopped.title}
         </h2>
@@ -405,7 +405,7 @@ export function SurveyApp({
     const where = content.sections[state.steps[d.step]?.section ?? 0];
     return (
       <section
-        className={`${ui.panel} mx-auto max-w-2xl`}
+        className={`${ui.panel} max-w-3xl`}
         aria-labelledby="resume-title"
         aria-describedby="resume-body"
         data-ready={hydrated || undefined}
@@ -441,7 +441,7 @@ export function SurveyApp({
 
   if (state.phase === 'DECLINED') {
     return (
-      <div className={`${ui.panel} mx-auto max-w-2xl`}>
+      <div className={`${ui.panel} max-w-3xl`}>
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.declined.title}
         </h2>
