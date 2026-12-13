@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
+import { Icon } from '@/components/ui/Icon';
 import { container } from '@/components/ui/styles';
 import { t } from '@/lib/instrument/ui';
 
@@ -8,12 +9,14 @@ interface Props {
   area?: string;
   /** In-page links (landing page only); hidden below 900 px where the page reads top to bottom. */
   links?: { href: string; label: string }[];
+  /** Show "Kembali ke beranda" (survey pages). */
+  backHome?: boolean;
   /** Right-hand controls: start button on the landing page, account on admin. */
   children?: React.ReactNode;
 }
 
 /** Sticky white navbar shared by portal, survey and admin. Server Component. */
-export function SiteHeader({ area, links, children }: Props) {
+export function SiteHeader({ area, links, backHome, children }: Props) {
   return (
     <>
       <a
@@ -54,6 +57,15 @@ export function SiteHeader({ area, links, children }: Props) {
                 ))}
               </ul>
             </nav>
+          )}
+          {backHome && (
+            <Link
+              href="/"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-bold text-brand-dark no-underline hover:bg-brand-tint"
+            >
+              <Icon name="arrow-left" className="size-5" />
+              <span className="max-sm:sr-only">{t.portal.backHome}</span>
+            </Link>
           )}
           {children}
         </div>

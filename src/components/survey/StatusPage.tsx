@@ -15,7 +15,7 @@ const TEXT: Record<StatusKind, { title: string; body: string }> = {
 export function StatusPage({ kind }: { kind: StatusKind }) {
   const { title, body } = TEXT[kind];
   return (
-    <div className={panel} data-status={kind}>
+    <div className={`${panel} mx-auto max-w-2xl`} data-status={kind}>
       <h2 className={panelTitle}>{title}</h2>
       <p className="m-0 max-w-[60ch] text-lg">{body}</p>
       <Link href="/" className={`${btnSecondary} mt-7 no-underline`}>

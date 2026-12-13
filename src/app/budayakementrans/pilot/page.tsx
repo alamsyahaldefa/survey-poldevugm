@@ -12,7 +12,7 @@ export default function Pilot() {
     <main
       id="konten"
       tabIndex={-1}
-      className="survey relative mx-auto -mt-14 w-full max-w-3xl flex-1 px-4 outline-none sm:px-6"
+      className="survey mx-auto w-full max-w-6xl flex-1 px-4 pt-6 outline-none sm:px-6 sm:pt-8"
     >
       <Suspense fallback={null}>
         <PilotGate />

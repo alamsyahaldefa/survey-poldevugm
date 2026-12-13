@@ -37,9 +37,12 @@
   },
   "resume": {
     "title": "Lanjutkan pengisian sebelumnya?",
-    "continue": "Lanjutkan",
-    "restart": "Mulai ulang",
-    "versionChanged": "Kuesioner telah diperbarui, sehingga jawaban yang tersimpan sebelumnya tidak dapat dilanjutkan. Silakan mulai kembali."
+    "continue": "Lanjutkan pengisian",
+    "restart": "Mulai dari awal",
+    "versionChanged": "Kuesioner telah diperbarui, sehingga jawaban yang tersimpan sebelumnya tidak dapat dilanjutkan. Silakan mulai kembali.",
+    "body": "Jawaban Bapak/Ibu masih tersimpan di perangkat ini, terakhir pada {date}.",
+    "where": "Pengisian terakhir: {section}.",
+    "restartNote": "Mulai dari awal akan menghapus jawaban yang tersimpan."
   },
   "storage": {
     "unavailable": "Penyimpanan otomatis tidak tersedia di browser ini. Jawaban akan hilang jika halaman ditutup."

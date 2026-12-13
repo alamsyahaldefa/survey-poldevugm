@@ -43,6 +43,8 @@ import {
   type DraftRead,
 } from '@/lib/survey/draft';
 import * as ui from './ui';
+import { Icon } from '@/components/ui/Icon';
+import { longWib } from '@/lib/time/wib';
 import { ErrorSummary, type ErrorEntry } from './ErrorSummary';
 import { ProgressSteps } from './ProgressSteps';
 import { StepNav } from './StepNav';
@@ -375,7 +377,7 @@ export function SurveyApp({
 
   if (state.phase === 'DONE') {
     return (
-      <div className={ui.panel} data-status="done">
+      <div className={`${ui.panel} mx-auto max-w-2xl`} data-status="done">
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.done.title}
         </h2>
@@ -388,7 +390,7 @@ export function SurveyApp({
 
   if (state.phase === 'STOPPED') {
     return (
-      <div className={ui.panel} data-status="stopped">
+      <div className={`${ui.panel} mx-auto max-w-2xl`} data-status="stopped">
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.stopped.title}
         </h2>
@@ -398,30 +400,48 @@ export function SurveyApp({
   }
 
   if (pendingResume) {
+    const d = found.draft;
+    const saved = d.updatedAt ? new Date(d.updatedAt) : null;
+    const where = content.sections[state.steps[d.step]?.section ?? 0];
     return (
       <section
-        className={ui.panel}
+        className={`${ui.panel} mx-auto max-w-2xl`}
         aria-labelledby="resume-title"
+        aria-describedby="resume-body"
         data-ready={hydrated || undefined}
       >
+        <span
+          aria-hidden="true"
+          className="mb-4 grid size-12 place-items-center rounded-xl bg-brand-tint text-brand-dark"
+        >
+          <Icon name="save" className="size-6" />
+        </span>
         <h2 id="resume-title" ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.resume.title}
         </h2>
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <div id="resume-body" className="text-lg [&>p]:mt-0 [&>p]:mb-2">
+          {saved && !Number.isNaN(saved.getTime()) && (
+            <p>{format(t.resume.body, { date: longWib(saved) })}</p>
+          )}
+          <p>{format(t.resume.where, { section: where })}</p>
+        </div>
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          <button type="button" className={ui.btnPrimary} onClick={resume}>
+            {t.resume.continue}
+            <Icon name="arrow-right" />
+          </button>
           <button type="button" className={ui.btnSecondary} onClick={restart}>
             {t.resume.restart}
           </button>
-          <button type="button" className={ui.btnPrimary} onClick={resume}>
-            {t.resume.continue}
-          </button>
         </div>
+        <p className="mt-3 mb-0 text-sm text-muted">{t.resume.restartNote}</p>
       </section>
     );
   }
 
   if (state.phase === 'DECLINED') {
     return (
-      <div className={ui.panel}>
+      <div className={`${ui.panel} mx-auto max-w-2xl`}>
         <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
           {t.declined.title}
         </h2>
@@ -455,69 +475,73 @@ export function SurveyApp({
     : [];
 
   return (
-    <>
-      <ProgressSteps section={current.section} step={state.step} total={state.steps.length} />
-      <form
-        className={ui.panel}
-        noValidate
-        data-ready={hydrated || undefined}
-        onSubmit={(e) => e.preventDefault()}
-      >
-        <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
-          {content.sections[current.section]}
-        </h2>
-        {!canStore && (
-          <p className={ui.notice} role="status">
-            {t.storage.unavailable}
-          </p>
-        )}
-        {found.kind === 'stale' && state.step === 0 && (
-          <p className={ui.notice} role="status">
-            {t.resume.versionChanged}
-          </p>
-        )}
-        <ErrorSummary entries={errorEntries} />
-        <div className={ui.stepBody}>
-          <StepBody
-            state={state}
-            errorText={errorText}
-            onConsent={(v) => dispatch({ type: 'consent', value: v })}
-            onAnswer={(key, value) => dispatch({ type: 'answer', key, value })}
-            onUnset={(key) => dispatch({ type: 'unset', key })}
-            onFieldError={(key, code) => dispatch({ type: 'fieldError', key, code })}
-            ocai={ocai}
-            review={<ReviewStep rows={reviewRows} onEdit={goTo} />}
-          />
-        </div>
-        {/* Honeypot (arch §10): invisible to people and assistive tech; bots fill it. */}
-        <div className="hp absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
-          <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" />
-        </div>
-        {isReview && send.status === 'failed' && (
-          <div className={`${ui.notice} border-error`} role="alert">
-            <p className="mt-0 mb-3">{send.message}</p>
-            <button type="button" className={ui.btnPrimary} onClick={submit}>
-              {t.nav.retry}
-            </button>
+    <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <aside className="lg:sticky lg:top-24">
+        <ProgressSteps section={current.section} step={state.step} total={state.steps.length} />
+      </aside>
+      <div className="min-w-0 max-w-3xl">
+        <form
+          className={ui.panel}
+          noValidate
+          data-ready={hydrated || undefined}
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <h2 ref={headingRef} tabIndex={-1} className={ui.panelTitle}>
+            {content.sections[current.section]}
+          </h2>
+          {!canStore && (
+            <p className={ui.notice} role="status">
+              {t.storage.unavailable}
+            </p>
+          )}
+          {found.kind === 'stale' && state.step === 0 && (
+            <p className={ui.notice} role="status">
+              {t.resume.versionChanged}
+            </p>
+          )}
+          <ErrorSummary entries={errorEntries} />
+          <div className={ui.stepBody}>
+            <StepBody
+              state={state}
+              errorText={errorText}
+              onConsent={(v) => dispatch({ type: 'consent', value: v })}
+              onAnswer={(key, value) => dispatch({ type: 'answer', key, value })}
+              onUnset={(key) => dispatch({ type: 'unset', key })}
+              onFieldError={(key, code) => dispatch({ type: 'fieldError', key, code })}
+              ocai={ocai}
+              review={<ReviewStep rows={reviewRows} onEdit={goTo} />}
+            />
           </div>
-        )}
-      </form>
-      <StepNav
-        onBack={state.step > 0 ? () => goTo(state.step - 1) : undefined}
-        onNext={next}
-        nextLabel={
-          isReview ? (send.status === 'sending' ? t.nav.submitting : t.nav.submit) : undefined
-        }
-        busy={busy || send.status === 'sending'}
-        nextDisabled={ocaiBlocked}
-      />
-      <StopControl
-        open={confirmStop}
-        onOpen={() => setConfirmStop(true)}
-        onCancel={() => setConfirmStop(false)}
-        onConfirm={stop}
-      />
-    </>
+          {/* Honeypot (arch §10): invisible to people and assistive tech; bots fill it. */}
+          <div className="hp absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
+            <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" />
+          </div>
+          {isReview && send.status === 'failed' && (
+            <div className={`${ui.notice} border-error`} role="alert">
+              <p className="mt-0 mb-3">{send.message}</p>
+              <button type="button" className={ui.btnPrimary} onClick={submit}>
+                {t.nav.retry}
+              </button>
+            </div>
+          )}
+        </form>
+        <StepNav
+          onBack={state.step > 0 ? () => goTo(state.step - 1) : undefined}
+          onNext={next}
+          nextLabel={
+            isReview ? (send.status === 'sending' ? t.nav.submitting : t.nav.submit) : undefined
+          }
+          busy={busy || send.status === 'sending'}
+          nextDisabled={ocaiBlocked}
+        />
+        <StopControl
+          open={confirmStop}
+          onOpen={() => setConfirmStop(true)}
+          onCancel={() => setConfirmStop(false)}
+          onConfirm={stop}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -601,15 +625,16 @@ function StopControl({
   }, [open]);
   if (!open) {
     return (
-      <p className="stop-link mt-4 mb-0 text-center">
+      <div className="stop-link mt-8 flex justify-center border-t border-line pt-6">
         <button
           type="button"
-          className={`${ui.linkButton} font-normal text-muted`}
           onClick={onOpen}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 font-sans text-base text-error transition-colors hover:border-error hover:bg-[#fdf3f2] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-error"
         >
+          <Icon name="trash" className="size-5" />
           {t.nav.stopAndDelete}
         </button>
-      </p>
+      </div>
     );
   }
   return (

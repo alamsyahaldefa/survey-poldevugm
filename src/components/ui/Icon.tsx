@@ -10,7 +10,10 @@ export type IconName =
   | 'scale'
   | 'clock'
   | 'layers'
-  | 'plus';
+  | 'plus'
+  | 'arrow-left'
+  | 'trash'
+  | 'save';
 type Name = IconName;
 
 const PATHS: Record<Name, string> = {
@@ -21,6 +24,9 @@ const PATHS: Record<Name, string> = {
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
   layers: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
   plus: 'M12 5v14M5 12h14',
+  'arrow-left': 'M19 12H5M11 6l-6 6 6 6',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  save: 'M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7',
   lock: 'M7 11V8a5 5 0 0110 0v3M5.5 11h13v9.5h-13z',
   users:
     'M16 20v-1.5a4 4 0 00-4-4H7a4 4 0 00-4 4V20M9.5 10.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 20v-1.5a4 4 0 00-3-3.85M15.5 3.6a3.5 3.5 0 010 6.8',
