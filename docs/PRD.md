@@ -61,6 +61,8 @@ Prioritas: **P0** = wajib saat peluncuran, **P1** = wajib sebelum pilot jika mem
 
 ### 5.1 Alur responden (P0)
 
+**Rute (2026-12-13).** `/` = portal "Survei Poldev UGM" (Server Component, tanpa bundle survei; kartu survei berisi paragraf tujuan dan cakupan V4 apa adanya, status Dibuka/Belum dibuka/Ditutup dari `SurveySettings`, tombol *Mulai survei* hanya saat dibuka). Survei resmi di `/budayakementrans`; langkah 0 tetap Bagian I V4 (pengantar + persetujuan), tanpa layar persetujuan kedua di portal. D1 dst. tidak dapat diakses tanpa "Ya" di langkah 0, termasuk lewat draf (draf menyimpan persetujuan; draf tanpanya dibuang) atau URL. Domain produksi: `survey-poldevugm.com`.
+
 Urutan halaman (14 langkah, sama dengan V3 minus halaman uji keterbacaan):
 
 | Langkah | Isi |
@@ -112,7 +114,7 @@ Urutan halaman (14 langkah, sama dengan V3 minus halaman uji keterbacaan):
 
 ### 5.2 Mode pilot (P1)
 
-**Maksudnya:** catatan internal V4 mensyaratkan pilot sebelum distribusi (uji durasi, keterpahaman, dan *anchoring bias*). Mode pilot adalah **tautan terpisah** (misalnya `/pilot`) dari aplikasi yang sama, dipakai oleh sekelompok kecil pegawai sebelum peluncuran resmi.
+**Maksudnya:** catatan internal V4 mensyaratkan pilot sebelum distribusi (uji durasi, keterpahaman, dan *anchoring bias*). Mode pilot adalah **tautan terpisah** (`/budayakementrans/pilot`; `/pilot` lama dialihkan permanen 308) dari aplikasi yang sama, dipakai oleh sekelompok kecil pegawai sebelum peluncuran resmi.
 
 - **R-16** Alur sama dengan survei resmi, ditambah satu halaman "Review pengalaman pengisian" (FV1–FV3 dan catatan bebas, teks sama seperti V3) setelah aspek OCAI 6 dan **sebelum** ringkasan, sehingga jawaban FV ikut dalam satu pengiriman bersama jawaban lain (keputusan 2026-12-08).
 - **R-17** Respons pilot ditandai `mode = PILOT` dan **dikecualikan** dari dashboard dan ekspor resmi secara default. Admin bisa memfilter dan mengekspornya terpisah.
@@ -162,16 +164,16 @@ Tampilan dan alur responden **melanjutkan prototipe V3** (`Simulasi Survei OCAI 
 
 | Elemen | Spesifikasi V3 |
 |---|---|
-| Tata letak | Satu kolom, kartu putih di tengah (lebar maks. ±920 px), latar `#f2f5f8`, header biru tua `#173c59` dengan judul "Survei Budaya Organisasi" dan subjudul "Kementerian Transmigrasi \| 2026" |
-| Warna | Primer `#24658c` (tombol, radio, checkbox), aksen oranye `#d87932` (progres, kotak pemberitahuan), teks `#183047`, teks redup `#526a7d`, error `#a62f25`, valid `#18714e` |
+| Tata letak | Satu kolom, kartu putih di tengah (lebar maks. ±920 px), header berlogo Poldev UGM dengan judul "Survei Budaya Organisasi" dan subjudul "Kementerian Transmigrasi \| 2026" (warna: palet Poldev UGM di bawah) |
+| Warna | Diganti palet Poldev UGM (tabel *Palet* di bawah); hanya error `#a62f25` dan valid `#18714e` yang tetap dari V3 |
 | Tipografi | `system-ui`, 16 px, line-height 1.55; judul bagian 23 px |
-| Pilihan jawaban | Setiap opsi berupa kotak berbingkai yang bisa diklik penuh; opsi terpilih diberi bingkai biru dan latar `#edf6fc` |
+| Pilihan jawaban | Setiap opsi berupa kotak berbingkai yang bisa diklik penuh; opsi terpilih diberi bingkai `--brand-primary` dan latar `--brand-tint` |
 | Navigasi | Tombol *Kembali* (sekunder) dan *Lanjutkan* (primer) di bawah kartu |
-| Progres | 4 label bagian (aktif ditebalkan) + bilah progres oranye, 14 langkah |
+| Progres | 4 label bagian (aktif ditebalkan) + bilah progres `--brand-primary-light`, 14 langkah |
 | Pengelompokan halaman | Diagnosis 2 butir per halaman; OCAI 1 aspek per halaman; demografi 1 halaman |
 | Matriks desktop | Tabel dengan baris pernyataan dan kolom angka skala, keterangan skala di atas tabel |
 | OCAI desktop | Tabel Kode–Pernyataan–Aktual–Harapan dengan baris total berwarna valid/tidak valid |
-| Fokus | Outline oranye 3 px untuk fokus keyboard |
+| Fokus | Outline 3 px `--brand-primary` (di atas latar biru: `--brand-ivory`) untuk fokus keyboard |
 
 **Dihapus dari V3** (khusus simulasi): kotak "Mode simulasi internal…", panel "Panel tim kajian — data uji lokal" (diganti panel admin §5.3), footer "Simulasi kuesioner V.3 • Bukan survei resmi", dan tag "Prototipe • Face validity • V.3".
 
@@ -185,10 +187,25 @@ Tampilan dan alur responden **melanjutkan prototipe V3** (`Simulasi Survei OCAI 
 7. **Halaman terima kasih** tanpa tombol unduh CSV atau durasi pengisian.
 8. **Pesan kesalahan** muncul di dekat butir yang belum diisi (V3 hanya satu pesan di bawah kartu), dan halaman menggulir ke butir tersebut.
 9. **Halaman status** untuk survei belum dibuka/ditutup dan sudah pernah mengisi (R-13, R-15).
-10. **Kontras dicek ulang** terhadap WCAG: oranye `#d87932` tidak dipakai untuk teks kecil, dan bilah progres diberi kontras ≥ 3:1 terhadap latarnya.
+10. **Kontras dicek ulang** terhadap WCAG (axe di Playwright, 0 pelanggaran serius/kritis): `--brand-primary-light` tidak dipakai untuk teks kecil, dan bilah progres ≥ 3:1 terhadap latarnya.
 11. **Target sentuh** minimal 44 px, termasuk sel radio matriks yang di V3 hanya 18 px.
 
 Panel admin tidak punya acuan di V3. Gunakan gaya warna yang sama dengan komponen tabel dan grafik sederhana.
+
+**Palet Poldev UGM** (2026-12-13; dari logo Institute for Policy Development, menggantikan warna V3 di homepage, survei, dan admin; token CSS di `src/app/globals.css`). Tidak ada warna aksen lain.
+
+| Token | Nilai | Pemakaian | Kontras |
+|---|---|---|---|
+| `--brand-primary` | `#2F4E9D` | header, tombol utama, tautan, radio/checkbox terpilih | teks putih 7,8:1 |
+| `--brand-primary-dark` | `#1F3570` | hover tombol, footer | teks putih 11,7:1 |
+| `--brand-primary-light` | `#576EAD` | ikon, garis, bilah progres; **bukan** teks kecil | 4,95:1 |
+| `--brand-tint` | `#E8ECF6` | latar kartu/opsi terpilih | teks biru 6,6:1 |
+| `--brand-ivory` | `#EFEAEB` | teks/logo di atas biru, area hero | 6,5:1 di atas biru |
+| `--brand-surface` | `#F4F5F9` | latar halaman | teks biru 7,2:1 |
+| `--brand-text` | `#1A2433` | teks utama | 13:1 |
+| valid / error | `#18714e` / `#a62f25` | status (tetap dari V3; selalu disertai teks/ikon) | ≥ 4,5:1 |
+
+Netral pendukung (bukan aksen): teks redup `#4a5468`, bingkai dekoratif `#c9d0e4`. Logo `public/brand/logo-poldev.png` tinggi ±40 px, alt "Institute for Policy Development, Universitas Gadjah Mada".
 
 ## 6. Konten instrumen
 
@@ -274,7 +291,7 @@ Catatan: V3 menyimpan label teks untuk pilihan tunggal. V4 web memakai **kode an
 
 | Area | Kebutuhan |
 |---|---|
-| Kinerja | JS awal halaman survei ≤ 250 KB gzip (keputusan 2026-12-10; framework Next/React sendiri ±173 KB), dengan langkah OCAI (Bagian IV) dimuat terpisah lewat *dynamic import* dan di-*prefetch* di latar belakang sejak Bagian III; dicek otomatis oleh `npm run check:bundle` setelah build; tampil < 3 detik di 3G lambat; seluruh langkah dirender di klien sehingga perpindahan halaman tidak butuh jaringan |
+| Kinerja | JS awal halaman survei ≤ 250 KB gzip (keputusan 2026-12-10; framework Next/React sendiri ±173 KB), dengan langkah OCAI (Bagian IV) dimuat terpisah lewat *dynamic import* dan di-*prefetch* di latar belakang sejak Bagian III; dicek otomatis oleh `npm run check:bundle` setelah build untuk `/budayakementrans` dan `/budayakementrans/pilot`; homepage `/` diukur terpisah (≤ 200 KB, hanya runtime framework, tanpa kode survei); tampil < 3 detik di 3G lambat; seluruh langkah dirender di klien sehingga perpindahan halaman tidak butuh jaringan |
 | Ketersediaan | Uptime ≥ 99% selama periode survei; pemantauan uptime eksternal dengan notifikasi ke developer |
 | Kapasitas | Ratusan pengisian serentak (mis. saat tautan dibagikan di grup WhatsApp). Cukup VPS 2 vCPU / 4 GB RAM |
 | Peramban | Chrome/Edge/Firefox/Safari 2 versi terakhir, Android 9+, iOS 15+ |

@@ -1,16 +1,24 @@
-// Fails when the survey page's initial JS exceeds the PRD §8 budget, or when the
-// Bagian IV (OCAI) chunk leaks into the initial bundle. Run after `next build`:
+// Fails when a survey page's initial JS exceeds the PRD §8 budget, when the Bagian IV (OCAI)
+// chunk leaks into the initial bundle, or when the portal homepage loads survey code.
+// Run after `next build`:
 //   npm run build && npm run check:bundle
 import { readFileSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const BUDGET_KB = 250;
 // Survives minification; only present in src/components/survey/steps/OcaiSection.tsx.
 const OCAI_MARKER = 'data-step-kind';
-const PAGES = ['index']; // add 'pilot' when /pilot exists
+// Survives minification; only present in the survey client (SurveyApp form marker).
+const SURVEY_MARKER = 'data-ready';
+const PAGES = [
+  { page: 'budayakementrans', budget: 250, forbid: [OCAI_MARKER] },
+  { page: 'budayakementrans/pilot', budget: 250, forbid: [OCAI_MARKER] },
+  // Portal homepage: Server Components only, measured separately, must not load the survey.
+  // ~180 KB is the React/Next runtime alone; the budget guards against survey code creeping in.
+  { page: 'index', budget: 200, forbid: [OCAI_MARKER, SURVEY_MARKER] },
+];
 
 let failed = false;
-for (const page of PAGES) {
+for (const { page, budget: BUDGET_KB, forbid } of PAGES) {
   const htmlPath = `.next/server/app/${page}.html`;
   if (!existsSync(htmlPath)) {
     console.error(`${htmlPath} not found; run "npm run build" first.`);
@@ -21,11 +29,12 @@ for (const page of PAGES) {
     ...new Set([...html.matchAll(/\/_next\/(static\/[^"'\s]+?\.js)/g)].map((m) => m[1])),
   ];
   let total = 0;
-  let ocaiLeak = false;
+  const leaks = new Set();
   for (const src of scripts) {
     const buf = readFileSync(`.next/${src}`);
     total += gzipSync(buf).length;
-    if (buf.toString('utf8').includes(OCAI_MARKER)) ocaiLeak = true;
+    const text = buf.toString('utf8');
+    for (const m of forbid) if (text.includes(m)) leaks.add(m);
   }
   const kb = total / 1024;
   console.log(
@@ -35,8 +44,12 @@ for (const page of PAGES) {
     console.error(`  FAIL: initial JS over budget by ${(kb - BUDGET_KB).toFixed(1)} KB`);
     failed = true;
   }
-  if (ocaiLeak) {
+  if (leaks.has(OCAI_MARKER)) {
     console.error('  FAIL: OCAI section is in the initial bundle; it must stay a dynamic import');
+    failed = true;
+  }
+  if (leaks.has(SURVEY_MARKER)) {
+    console.error('  FAIL: survey client code is in the homepage bundle');
     failed = true;
   }
 }

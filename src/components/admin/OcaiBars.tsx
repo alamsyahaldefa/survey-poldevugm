@@ -14,9 +14,9 @@ import {
   YAxis,
 } from 'recharts';
 
-const SERIES = { CUR: '#1b64be', PREF: '#e0780f' } as const;
-const AXIS = '#526a7d';
-const GRID = '#e1e8ee';
+const SERIES = { CUR: '#1f3570', PREF: '#576ead' } as const;
+const AXIS = '#4a5468';
+const GRID = '#c9d0e4';
 const fmt = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export interface OcaiBarDatum {
@@ -59,11 +59,11 @@ export function OcaiBars({
           />
           <Tooltip
             formatter={(v, name) => [fmt.format(Number(v)), name]}
-            cursor={{ fill: 'rgba(36,101,140,0.08)' }}
+            cursor={{ fill: 'rgba(47,78,157,0.08)' }}
           />
           <Legend
             wrapperStyle={{ fontSize: 14 }}
-            formatter={(value) => <span style={{ color: '#183047' }}>{value}</span>}
+            formatter={(value) => <span style={{ color: '#1a2433' }}>{value}</span>}
           />
           <Bar
             dataKey="CUR"

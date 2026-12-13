@@ -59,6 +59,7 @@ describe('A8–A10 option order (R-08)', () => {
       schema: 1,
       instrumentVersion: 'V4',
       submissionId: 'x',
+      consent: 1,
       step: 5,
       answers: {},
       pageTimes: {},

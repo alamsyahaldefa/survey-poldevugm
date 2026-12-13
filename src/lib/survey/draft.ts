@@ -12,6 +12,8 @@ export interface Draft {
   schema: number;
   instrumentVersion: string;
   submissionId: string;
+  /** Consent code at step 0; only "Ya" (1) is ever stored. A draft without it is discarded. */
+  consent: 1;
   step: number;
   answers: Record<string, unknown>;
   /** Whole seconds per TIME_PAGE index. */
@@ -45,6 +47,7 @@ export function parseDraft(
     d.schema !== DRAFT_SCHEMA ||
     d.instrumentVersion !== instrumentVersion ||
     typeof d.submissionId !== 'string' ||
+    d.consent !== 1 ||
     !Number.isInteger(d.step) ||
     (d.step as number) < 1 ||
     (d.step as number) >= stepCount ||
@@ -64,6 +67,7 @@ export function parseDraft(
       schema: DRAFT_SCHEMA,
       instrumentVersion,
       submissionId: d.submissionId,
+      consent: 1,
       step: d.step as number,
       answers: d.answers,
       pageTimes,

@@ -154,7 +154,7 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 - [ ] Lighthouse Accessibility ≥ 95
 - [ ] Uji keyboard penuh (tanpa mouse)
 - [ ] Uji TalkBack (Android) dan NVDA atau VoiceOver
-- [ ] Cek kontras palet V3 (oranye `#d87932`, bilah progres)
+- [x] Cek kontras palet Poldev UGM (menggantikan V3; axe 0 serius/kritis di semua tes e2e)
 - [ ] Reflow 320 px dan zoom 200% tanpa scroll horizontal; target sentuh ≥ 44 px
 
 ### Kinerja dan kompatibilitas (P0)
@@ -212,3 +212,13 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 - [ ] TOTP 2FA untuk admin
 - [ ] Ekspor ZIP (CSV data + codebook sekaligus)
 - [ ] Unduhan grafik dashboard sebagai PNG untuk laporan
+
+## Portal Poldev UGM + pindah rute (2026-12-13)
+
+- [x] `/` = homepage portal "Survei Poldev UGM" (Server Component, teks di `ui_strings.json` `portal`, tujuan & cakupan dari V4 apa adanya, status dari `SurveySettings`)
+- [x] Survei pindah ke `/budayakementrans`, pilot ke `/budayakementrans/pilot`; `/pilot` → 308
+- [x] Persetujuan hanya di langkah 0 V4; draf menyimpan persetujuan, draf tanpa persetujuan dibuang; tes e2e `consent-gate`
+- [x] Palet Poldev UGM + logo di homepage, survei, admin (PRD §5.4)
+- [x] `check:bundle` per rute (survei ≤ 250 KB, homepage ≤ 200 KB tanpa kode survei)
+- [ ] Isi kontak tim kajian (`portal.contact` = `TODO_KONTAK`) dan review teks portal oleh tim kajian
+- [ ] Caddyfile untuk `survey-poldevugm.com` (bersama `docker-compose.yml`)

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { LogoutButton } from '@/components/admin/LogoutButton';
 import { csrfToken, currentAdmin } from '@/lib/auth/session';
 
@@ -12,12 +13,20 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <main className="admin">
-      <Suspense fallback={null}>
-        <AdminBar />
-      </Suspense>
-      {children}
-    </main>
+    <>
+      <header className="site-header">
+        <div>
+          <BrandLogo />
+          <p className="site-subtitle admin-subtitle">Panel admin — Survei Budaya Organisasi</p>
+        </div>
+      </header>
+      <main className="admin">
+        <Suspense fallback={null}>
+          <AdminBar />
+        </Suspense>
+        {children}
+      </main>
+    </>
   );
 }
 

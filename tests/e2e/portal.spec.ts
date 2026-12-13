@@ -1,0 +1,49 @@
+// Portal homepage "/" (Server Component): V4 purpose text verbatim, logo, axe, reflow.
+// The e2e server opens the survey, so the "open" state is checked here; other states in
+// portal.settings.spec.ts.
+import { expect, test } from '@playwright/test';
+import { expectNoHorizontalScroll, expectNoSeriousAxe, ui, v4 } from './helpers';
+
+test('homepage shows V4 purpose and scope text verbatim, logo and status', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: ui.portal.title })).toBeVisible();
+  await expect(page.getByRole('img', { name: ui.portal.logoAlt })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: ui.portal.heroTitle })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: ui.portal.surveyTitle })).toBeVisible();
+  expect(await page.locator('[data-v4="intro-1"]').textContent()).toBe(v4.intro[1]);
+  expect(await page.locator('[data-v4="intro-4"]').textContent()).toBe(v4.intro[4]);
+  await expect(page.locator('[data-survey-status]')).toHaveText(ui.portal.status.open);
+  await expect(page.getByRole('link', { name: ui.portal.start })).toHaveAttribute(
+    'href',
+    '/budayakementrans',
+  );
+  await expect(page.getByText(ui.portal.contact)).toBeVisible();
+  // No survey form and no second consent screen on the homepage.
+  await expect(page.locator('form')).toHaveCount(0);
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  await expectNoSeriousAxe(page);
+});
+
+test('logo is about 40 px high and not distorted', async ({ page }) => {
+  await page.goto('/');
+  const box = await page.getByRole('img', { name: ui.portal.logoAlt }).boundingBox();
+  expect(box).not.toBeNull();
+  expect(Math.abs(box!.height - 40)).toBeLessThanOrEqual(2);
+  expect(Math.abs(box!.width / box!.height - 1775 / 462)).toBeLessThan(0.05);
+});
+
+test('reflow at 320 px without horizontal scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await expectNoHorizontalScroll(page);
+});
+
+test('"Mulai survei" leads to step 0 (Bagian I, consent) of the survey', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: ui.portal.start }).click();
+  await expect(page).toHaveURL(/\/budayakementrans$/);
+  await page.locator('form[data-ready]').waitFor();
+  await expect(page.getByRole('heading', { level: 2, name: v4.sections[0] })).toBeVisible();
+  await expect(page.getByRole('radio', { name: v4.consentOptions[0] })).toBeVisible();
+});

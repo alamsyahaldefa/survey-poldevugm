@@ -6,9 +6,9 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { formatInt } from '@/lib/monitoring/format';
 import { shortDayLabel } from '@/lib/time/wib';
 
-const BAR = '#24658c';
-const AXIS = '#526a7d';
-const GRID = '#e1e8ee';
+const BAR = '#2f4e9d';
+const AXIS = '#4a5468';
+const GRID = '#c9d0e4';
 
 export function DailyChart({ data }: { data: { day: string; count: number }[] }) {
   const rows = data.map((d) => ({ ...d, label: shortDayLabel(d.day) }));
@@ -38,7 +38,7 @@ export function DailyChart({ data }: { data: { day: string; count: number }[] })
             axisLine={false}
           />
           <Tooltip
-            cursor={{ fill: 'rgba(36,101,140,0.08)' }}
+            cursor={{ fill: 'rgba(47,78,157,0.08)' }}
             formatter={(v) => [formatInt(Number(v)), 'Respons']}
             labelFormatter={(_, p) => (p?.[0]?.payload as { day?: string } | undefined)?.day ?? ''}
           />

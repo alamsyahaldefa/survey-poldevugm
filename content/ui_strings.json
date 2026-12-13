@@ -100,5 +100,29 @@
   "lazy": {
     "loading": "Memuat bagian berikutnya…",
     "error": "Bagian berikutnya belum dapat dimuat karena koneksi terputus. Jawaban Bapak/Ibu tidak hilang. Periksa koneksi, lalu tekan Coba lagi."
+  },
+  "portal": {
+    "title": "Survei Poldev UGM",
+    "logoAlt": "Institute for Policy Development, Universitas Gadjah Mada",
+    "heroTitle": "Selamat datang",
+    "heroBody": "Bapak/Ibu pegawai Kementerian Transmigrasi, terima kasih telah berkunjung. Survei yang sedang berlangsung tercantum di bawah ini.",
+    "surveyTitle": "Survei Budaya Organisasi Kementerian Transmigrasi 2026",
+    "pointsLabel": "Ringkasan",
+    "points": [
+      "Pelaksana: tim kajian UGM bersama Biro OSDM",
+      "Anonim: tanpa nama, NIP, atau alamat surel",
+      "Sukarela: dapat berhenti sebelum jawaban dikirim",
+      "Hasil dilaporkan secara agregat"
+    ],
+    "statusLabel": "Status survei:",
+    "status": {
+      "open": "Dibuka",
+      "notOpen": "Belum dibuka",
+      "closed": "Ditutup"
+    },
+    "start": "Mulai survei",
+    "contactLabel": "Kontak tim kajian:",
+    "contact": "TODO_KONTAK",
+    "copyright": "© 2026 Institute for Policy Development, Universitas Gadjah Mada"
   }
 }

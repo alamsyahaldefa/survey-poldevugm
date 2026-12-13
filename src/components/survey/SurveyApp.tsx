@@ -21,6 +21,7 @@ import { format, t } from '@/lib/instrument/ui';
 import { stepSchemas, type ErrorCode, type Mode } from '@/lib/validation';
 import {
   CONSENT_NO,
+  CONSENT_YES,
   initialState,
   issuesToErrors,
   pageTimesSeconds,
@@ -176,12 +177,13 @@ export function SurveyApp({
   const saveDraft = useRef(() => {});
   saveDraft.current = () => {
     const s = latest.current;
-    if (pendingResume || s.phase !== 'FILLING' || s.step < 1) return;
+    if (pendingResume || s.phase !== 'FILLING' || s.step < 1 || s.consent !== CONSENT_YES) return;
     submissionId.current ??= crypto.randomUUID();
     writeDraft(mode, {
       schema: DRAFT_SCHEMA,
       instrumentVersion: INSTRUMENT_VERSION,
       submissionId: submissionId.current,
+      consent: CONSENT_YES,
       step: s.step,
       answers: s.answers,
       pageTimes: pageTimesSeconds(s, clock(), TIME_PAGE_COUNT),
@@ -210,6 +212,7 @@ export function SurveyApp({
     submissionId.current = d.submissionId;
     dispatch({
       type: 'restore',
+      consent: d.consent,
       step: d.step,
       answers: d.answers,
       pageTimes: d.pageTimes,

@@ -1,29 +1,37 @@
-import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { SurveyApp } from '@/components/survey/SurveyApp';
-import { StatusPage } from '@/components/survey/StatusPage';
-import { getSettings } from '@/lib/settings';
-import { surveyStatus } from '@/lib/settings/status';
+import { BrandLogo } from '@/components/BrandLogo';
+import { SurveyCard, SurveyStatusRow } from '@/components/portal/SurveyCard';
+import { t } from '@/lib/instrument/ui';
 
-// Official survey link. Status is read per request (R-15): when the survey is not open the
-// form is not rendered at all. "Already filled" (R-13) is a browser marker checked in SurveyApp.
-export default function Home() {
+// Portal homepage: Server Components only, no survey bundle.
+export default function Portal() {
   return (
-    <main className="survey">
-      <Suspense fallback={null}>
-        <SurveyGate />
-      </Suspense>
-    </main>
-  );
-}
-
-async function SurveyGate() {
-  await connection(); // per request, never prerendered (cacheComponents)
-  const settings = await getSettings();
-  const status = surveyStatus(settings, 'OFFICIAL', new Date());
-  return status === 'open' ? (
-    <SurveyApp mode="OFFICIAL" randomizeA8A10={settings.randomizeA8A10} />
-  ) : (
-    <StatusPage kind={status} />
+    <>
+      <header className="site-header">
+        <div>
+          <BrandLogo priority />
+          <h1 className="site-title">{t.portal.title}</h1>
+        </div>
+      </header>
+      <main className="portal">
+        <section className="portal-hero" aria-labelledby="hero-title">
+          <h2 id="hero-title">{t.portal.heroTitle}</h2>
+          <p>{t.portal.heroBody}</p>
+        </section>
+        <SurveyCard>
+          <Suspense fallback={null}>
+            <SurveyStatusRow />
+          </Suspense>
+        </SurveyCard>
+      </main>
+      <footer className="portal-footer">
+        <div>
+          <p>
+            {t.portal.contactLabel} {t.portal.contact}
+          </p>
+          <p>{t.portal.copyright}</p>
+        </div>
+      </footer>
+    </>
   );
 }

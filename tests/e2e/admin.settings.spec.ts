@@ -83,6 +83,6 @@ test('closing the survey takes effect on the respondent page', async ({ page }) 
   await page.getByLabel('Jadwal tutup (WIB)').fill('');
   await page.getByRole('button', { name: 'Simpan pengaturan' }).click();
   await expect(page.getByRole('status')).toHaveText(/Pengaturan tersimpan/);
-  await page.goto('/');
+  await page.goto('/budayakementrans');
   await expect(page.locator('form')).toHaveCount(0);
 });

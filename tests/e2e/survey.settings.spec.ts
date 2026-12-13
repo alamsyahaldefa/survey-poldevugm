@@ -26,15 +26,15 @@ test('R-18: /pilot shows "Mode pilot tidak aktif" when switched off; official un
   page,
 }) => {
   await setSettings('"pilotEnabled" = false');
-  await page.goto('/pilot');
+  await page.goto('/budayakementrans/pilot');
   await expect(
     page.getByRole('heading', { level: 2, name: ui.status.pilotOffTitle }),
   ).toBeVisible();
   await expect(page.locator('form')).toHaveCount(0);
   await expectNoSeriousAxe(page);
-  await openSurvey(page, '/');
+  await openSurvey(page, '/budayakementrans');
   await setSettings('"pilotEnabled" = true');
-  await openSurvey(page, '/pilot');
+  await openSurvey(page, '/budayakementrans/pilot');
 });
 
 /** Labels of A8 options as displayed. */

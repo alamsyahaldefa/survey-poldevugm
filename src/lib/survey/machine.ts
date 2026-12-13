@@ -43,6 +43,8 @@ export type Action =
   | { type: 'resume'; now: number }
   | {
       type: 'restore';
+      /** Read from the draft; anything but "Ya" is ignored (no way past step 0 without consent). */
+      consent: number;
       step: number;
       answers: Answers;
       /** Whole seconds per TIME_PAGE (draft format, arch §5.3). */
@@ -123,8 +125,8 @@ export function reducer(s: SurveyState, a: Action): SurveyState {
     case 'pause':
       return settle(s, a.now);
     case 'restore': {
-      // R-11: a draft exists only past step 0, so consent was "Ya".
-      if (a.step < 1 || a.step >= s.steps.length) return s;
+      // R-01/R-11: a draft carries the consent it was written under; only "Ya" restores.
+      if (a.consent !== CONSENT_YES || a.step < 1 || a.step >= s.steps.length) return s;
       const pageTimesMs = Object.fromEntries(
         Object.entries(a.pageTimes).map(([k, v]) => [Number(k), v * 1000]),
       );

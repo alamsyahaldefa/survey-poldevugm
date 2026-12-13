@@ -25,7 +25,7 @@ test('pilot: FV page before summary, sent once as mode PILOT', async ({ page }) 
       ids.push(JSON.parse(r.postData() ?? '{}').submissionId);
     }
   });
-  await fillThroughOcai(page, '/pilot');
+  await fillThroughOcai(page, '/budayakementrans/pilot');
   await expect(fvHeading(page)).toBeVisible();
   await expect(page.getByText(v4.pilot.noteHint)).toBeVisible();
   await expectNoSeriousAxe(page);
@@ -58,12 +58,12 @@ test('pilot: FV page before summary, sent once as mode PILOT', async ({ page }) 
     await page.evaluate(() => localStorage.getItem('kementrans_survey_v4:PILOT:done')),
   ).not.toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('kementrans_survey_v4:PILOT'))).toBeNull();
-  await openSurvey(page, '/');
+  await openSurvey(page, '/budayakementrans');
   await expect(page.getByRole('heading', { level: 2, name: v4.sections[0] })).toBeVisible();
 });
 
 test('pilot and official drafts do not mix', async ({ page }) => {
-  await gotoDiagnosis(page, '/pilot');
+  await gotoDiagnosis(page, '/budayakementrans/pilot');
   await fillCurrentStep(page);
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('kementrans_survey_v4:PILOT')))
@@ -71,14 +71,14 @@ test('pilot and official drafts do not mix', async ({ page }) => {
   expect(
     await page.evaluate(() => localStorage.getItem('kementrans_survey_v4:OFFICIAL')),
   ).toBeNull();
-  await openSurvey(page, '/');
+  await openSurvey(page, '/budayakementrans');
   await expect(page.getByRole('heading', { level: 2, name: ui.resume.title })).toHaveCount(0);
-  await page.goto('/pilot');
+  await page.goto('/budayakementrans/pilot');
   await expect(page.getByRole('heading', { level: 2, name: ui.resume.title })).toBeVisible();
 });
 
 test('official flow has no FV page', async ({ page }) => {
-  await fillThroughOcai(page, '/');
+  await fillThroughOcai(page, '/budayakementrans');
   await expect(page.getByText(v4.closing, { exact: true })).toBeVisible();
   await expect(fvHeading(page)).toHaveCount(0);
 });

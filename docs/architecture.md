@@ -49,6 +49,7 @@ flowchart TB
 - Port terbuka hanya 80/443 (Caddy) dan 22 (SSH dengan key, tanpa password). Postgres tidak diekspos ke publik.
 - Firewall: `ufw` + `fail2ban` untuk SSH.
 - **Zona waktu:** database menyimpan semua waktu dalam **UTC**. Aplikasi mengunci `TimeZone=UTC` di setiap koneksi (`src/lib/db/config.ts`, berlaku di dev, e2e, staging, dan produksi). Migrasi `db_timezone_utc` juga menyetel default database ke UTC untuk psql, `pg_dump`, dan skrip cron. Alasannya, driver adapter Prisma (pg) mengirim nilai `DateTime` tanpa zona sehingga Postgres menafsirkannya dengan zona sesi; server lokal yang memakai `Asia/Bangkok` sempat menggeser waktu 7 jam. Container `db` dan `app` di Compose tetap diberi `TZ=UTC`. **WIB hanya untuk tampilan**: dashboard, tabel admin, pengelompokan "respons per hari" (per hari kalender WIB), formulir jadwal, dan kolom `WAKTU` di ekspor (ISO 8601 dengan `+07:00`). Konversinya dilakukan di `src/lib/time/wib.ts` dengan offset tetap +7, tidak bergantung pada zona server atau browser.
+- **Domain produksi:** `survey-poldevugm.com` (Caddy site block untuk domain ini, TLS otomatis; `staging.` sebagai subdomain). Rute: `/` portal, `/budayakementrans` survei resmi, `/budayakementrans/pilot` pilot, `/pilot` → 308 ke `/budayakementrans/pilot` (`next.config.ts` `redirects`), `/admin` panel admin.
 - **Lingkungan:** `staging` (subdomain terpisah, data dummy) dan `production`. Bisa di VPS yang sama dengan Compose project berbeda untuk menghemat biaya, asalkan database terpisah.
 
 ### Kapasitas
@@ -96,7 +97,8 @@ flowchart TB
 |---|---|---|
 | Instrument loader | `src/lib/instrument/` | Memuat dan mengetik `kuesioner_v4.json`; membangun daftar langkah, kode opsi, dan peta D8→D9; menyediakan `INSTRUMENT_VERSION` |
 | Validation | `src/lib/validation/` | Skema Zod: per langkah (untuk klien) dan skema penuh (untuk server); aturan OCAI, A8–A10, D9 |
-| Survey UI | `src/app/(survey)/` + `src/components/survey/` | State machine langkah, render butir, autosave, ringkasan, kirim |
+| Portal | `src/app/page.tsx` + `src/components/portal/` | Homepage Server Component: kartu survei (teks tujuan V4), status dari `SurveySettings`, tanpa bundle survei |
+| Survey UI | `src/app/budayakementrans/` + `src/components/survey/` | State machine langkah, render butir, autosave, ringkasan, kirim |
 | Submission API | `src/app/api/responses/` | Validasi, rate limit, honeypot, idempotensi, hitung fingerprint, simpan |
 | Scoring | `src/lib/scoring/` | Skor Clan/Adhocracy/Market/Hierarchy, gap, flag kualitas |
 | Aggregation | `src/lib/aggregation/` | Query agregat dengan filter D1–D9, penerapan ambang n |
@@ -403,7 +405,7 @@ Uji pemulihan backup minimal sekali sebelum peluncuran (PRD §8).
 | `DATABASE_URL` | Koneksi Postgres. Zona sesi tidak perlu diatur di URL: aplikasi selalu menambahkan `-c TimeZone=UTC` (§3) |
 | `SESSION_SECRET` | Penandatangan sesi admin |
 | `FINGERPRINT_SECRET` | Kunci HMAC fingerprint duplikat |
-| `APP_URL` | URL publik (mis. `https://survei.example.id`) |
+| `APP_URL` | URL publik; produksi `https://survey-poldevugm.com` |
 | `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY`, `BACKUP_S3_SECRET`, `BACKUP_ENCRYPTION_KEY` | Backup |
 | `SENTRY_DSN` | Opsional |
 

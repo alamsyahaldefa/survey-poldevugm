@@ -38,7 +38,10 @@ export const consentNo = v4.consentOptions[1];
 export const form = (page: Page) => page.locator('form');
 
 /** Opens the survey and waits until React has hydrated the streamed form. */
-export async function openSurvey(page: Page, path = '/') {
+export const SURVEY = '/budayakementrans';
+export const PILOT = '/budayakementrans/pilot';
+
+export async function openSurvey(page: Page, path = SURVEY) {
   await page.goto(path);
   await page.locator('form[data-ready]').waitFor();
 }
@@ -65,7 +68,7 @@ export async function fillCurrentStep(page: Page) {
 }
 
 /** From a fresh page to Bagian III step 2 (A1, A2). */
-export async function gotoDiagnosis(page: Page, path = '/') {
+export async function gotoDiagnosis(page: Page, path = SURVEY) {
   await openSurvey(page, path);
   await acceptConsent(page);
   await fillDemo(page);
@@ -95,7 +98,7 @@ export async function fillOcaiAspect(page: Page, aspect: number) {
 }
 
 /** Through OCAI aspect 6 (official: lands on the summary; pilot: on FV). */
-export async function fillThroughOcai(page: Page, path = '/') {
+export async function fillThroughOcai(page: Page, path = SURVEY) {
   await gotoDiagnosis(page, path);
   for (let s = 2; s <= 6; s++) {
     await fillCurrentStep(page);

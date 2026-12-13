@@ -6,6 +6,7 @@ const valid = {
   schema: DRAFT_SCHEMA,
   instrumentVersion: 'V4',
   submissionId: '6f1c0a4e-8f0e-4b0e-9a63-1c2d3e4f5a6b',
+  consent: 1,
   step: 5,
   answers: { D1: 2, A1_1: 4, OCAI_1A_CUR: 0 },
   pageTimes: { '0': 35, '1': 80 },
@@ -38,6 +39,11 @@ describe('draft parsing (R-11, arch §5.3)', () => {
     ['step out of range', raw({ ...valid, step: 14 })],
     ['answers not an object', raw({ ...valid, answers: [] })],
     ['missing submissionId', raw({ ...valid, submissionId: 1 })],
+    [
+      'no consent (R-01: hand-made draft cannot skip step 0)',
+      raw({ ...valid, consent: undefined }),
+    ],
+    ['consent "Tidak"', raw({ ...valid, consent: 2 })],
   ])('%s → stale (discarded)', (_, s) => {
     expect(parseDraft(s, 'V4', 14).kind).toBe('stale');
   });
@@ -47,6 +53,7 @@ describe('restore and stop', () => {
   it('restore sets step, answers, consent and times', () => {
     const s = reducer(initialState('OFFICIAL', 0), {
       type: 'restore',
+      consent: CONSENT_YES,
       step: 5,
       answers: valid.answers,
       pageTimes: valid.pageTimes,
@@ -58,6 +65,21 @@ describe('restore and stop', () => {
     expect(s.answers).toEqual(valid.answers);
     expect(s.pageTimesMs).toEqual({ 0: 35000, 1: 80000 });
     expect(s.runningSince).toBe(1000);
+  });
+
+  it('restore without consent "Ya" keeps step 0', () => {
+    const s = reducer(initialState('OFFICIAL', 0), {
+      type: 'restore',
+      consent: 2,
+      step: 5,
+      answers: valid.answers,
+      pageTimes: valid.pageTimes,
+      optionOrder: null,
+      now: 1000,
+    });
+    expect(s.step).toBe(0);
+    expect(s.consent).toBeNull();
+    expect(s.answers).toEqual({});
   });
 
   it('stop drops all answers (R-11a)', () => {
