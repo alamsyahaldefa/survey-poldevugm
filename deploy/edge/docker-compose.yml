@@ -7,7 +7,7 @@ services:
   caddy:
     image: caddy:2-alpine
     ports: ['80:80', '443:443', '443:443/udp']
-    env_file: .env   # ACME_EMAIL, CLOUDFLARE_IPS (space-separated)
+    env_file: .env   # CLOUDFLARE_IPS (space-separated)
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /etc/ssl/dpi-origin:/certs/dpi:ro

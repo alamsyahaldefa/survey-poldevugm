@@ -2,7 +2,8 @@
 # not proxied) and dpiindonesia.id (behind Cloudflare, Full strict, Cloudflare
 # Origin Certificate). Real visitor IP: trusted only from Cloudflare ranges.
 {
-	email {$ACME_EMAIL}
+	# Requests to the bare IP carry no SNI (DPI deploy.sh health check).
+	default_sni 127.0.0.1
 	servers {
 		trusted_proxies static {$CLOUDFLARE_IPS}
 		client_ip_headers CF-Connecting-IP

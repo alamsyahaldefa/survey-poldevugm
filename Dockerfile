@@ -9,7 +9,7 @@ FROM deps AS build
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 # Dev dependencies stay: prisma CLI and tsx run migrations, seed and admin:create.
-RUN npm run build
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm run build
 
 FROM node:22-bookworm-slim AS app
 WORKDIR /app
