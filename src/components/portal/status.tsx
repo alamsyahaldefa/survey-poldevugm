@@ -20,37 +20,24 @@ const current = cache(async () => {
   };
 });
 
-const b = t.portal.badge;
+const line = t.portal.statusLine;
 
-/**
- * Status pill for the hero: dot + words (never colour only), with the schedule when the admin
- * has set one. Ivory background keeps the green/grey text above 4.5:1.
- */
-export async function StatusBadge() {
+/** Status as one plain sentence (words carry the state), with the admin schedule when set. */
+export async function StatusLine({ className = '' }: { className?: string }) {
   const { status, openAt, closeAt } = await current();
-  const label =
+  const text =
     status === 'open'
       ? closeAt
-        ? format(b.openUntil, { date: longWib(closeAt) })
-        : b.open
+        ? format(line.openUntil, { date: longWib(closeAt) })
+        : line.open
       : status === 'notOpen'
         ? openAt
-          ? format(b.notOpenFrom, { date: longWib(openAt) })
-          : b.notOpen
-        : b.closed;
-  const tone = status === 'open' ? 'text-valid' : 'text-muted';
+          ? format(line.notOpenFrom, { date: longWib(openAt) })
+          : line.notOpen
+        : line.closed;
   return (
-    <p
-      data-survey-status={status}
-      className={`m-0 inline-flex items-center gap-2.5 rounded-full bg-ivory py-1.5 pr-4 pl-3 text-[0.95rem] font-bold ${tone}`}
-    >
-      <span aria-hidden="true" className="relative flex size-2.5">
-        {status === 'open' && (
-          <span className="absolute inline-flex size-full rounded-full bg-current opacity-60 motion-safe:animate-ping" />
-        )}
-        <span className="relative inline-flex size-2.5 rounded-full bg-current" />
-      </span>
-      {label}
+    <p data-survey-status={status} className={`m-0 ${className}`}>
+      {text}
     </p>
   );
 }

@@ -127,11 +127,6 @@
     ],
     "heroGreeting": "Selamat datang, Bapak/Ibu pegawai Kementerian Transmigrasi.",
     "surveyTitle": "Survei Budaya Organisasi Kementerian Transmigrasi 2026",
-    "facts": {
-      "duration": "Perkiraan 16–25 menit",
-      "parts": "4 bagian",
-      "anonymous": "Tanpa identitas"
-    },
     "learnMore": "Baca penjelasan dulu",
     "partsLabel": "Isi kuesioner",
     "statusNote": {
@@ -140,9 +135,7 @@
     },
     "start": "Mulai survei",
     "aboutTitle": "Tentang survei",
-    "executor": "Pelaksana: tim kajian UGM bersama Biro OSDM",
     "privacyTitle": "Kerahasiaan Bapak/Ibu",
-    "privacyLead": "Jawaban yang jujur hanya mungkin bila Bapak/Ibu merasa aman. Karena itu:",
     "privacy": [
       {
         "icon": "lock",
@@ -211,12 +204,13 @@
     "footerAbout": "Institute for Policy Development, Universitas Gadjah Mada",
     "footerLinks": "Tautan",
     "footerContactTitle": "Kontak",
-    "badge": {
-      "open": "Survei dibuka",
-      "openUntil": "Dibuka hingga {date}",
-      "notOpen": "Survei belum dibuka",
-      "notOpenFrom": "Dibuka mulai {date}",
-      "closed": "Survei telah ditutup"
+    "heroNote": "Pengisian makan waktu sekitar 16–25 menit. Bapak/Ibu tidak perlu menuliskan nama atau NIP.",
+    "statusLine": {
+      "open": "Pengisian sedang dibuka.",
+      "openUntil": "Pengisian dibuka hingga {date}.",
+      "notOpen": "Survei belum dibuka.",
+      "notOpenFrom": "Survei dibuka mulai {date}.",
+      "closed": "Survei telah ditutup."
     }
   },
   "admin": {

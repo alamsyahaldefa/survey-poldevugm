@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandLogo } from '@/components/BrandLogo';
 import { container } from '@/components/ui/styles';
 import { t } from '@/lib/instrument/ui';
 
@@ -11,7 +12,10 @@ export function SiteFooter() {
     <footer className="mt-16 bg-brand-dark text-white">
       <div className={`${container} grid gap-8 py-10 sm:grid-cols-[1.5fr_1fr_1fr]`}>
         <div>
-          <p className="m-0 text-lg font-bold">{t.portal.title}</p>
+          <div className="inline-block rounded-md ring-1 ring-white/25">
+            <BrandLogo decorative />
+          </div>
+          <p className="mt-4 mb-0 text-lg font-bold">{t.portal.title}</p>
           <p className="mt-1 mb-0 max-w-[40ch] text-ivory">{t.portal.footerAbout}</p>
         </div>
         <div>

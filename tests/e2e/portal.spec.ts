@@ -14,7 +14,7 @@ test('landing shows V4 purpose and scope verbatim, logo, status and start', asyn
   expect(await page.locator('[data-v4="intro-1"]').textContent()).toBe(v4.intro[1]);
   expect(await page.locator('[data-v4="intro-4"]').textContent()).toBe(v4.intro[4]);
   await expect(page.locator('[data-survey-status]')).toHaveAttribute('data-survey-status', 'open');
-  await expect(page.locator('[data-survey-status]')).toHaveText(p.badge.open);
+  await expect(page.locator('[data-survey-status]')).toHaveText(p.statusLine.open);
   const starts = page.getByRole('link', { name: p.start });
   expect(await starts.count()).toBeGreaterThan(0);
   for (const href of await starts.evaluateAll((els) => els.map((e) => e.getAttribute('href'))))

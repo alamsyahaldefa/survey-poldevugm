@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { StartButton, StatusBadge } from '@/components/portal/status';
+import { StartButton, StatusLine } from '@/components/portal/status';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -47,33 +47,28 @@ function Hero() {
         className={`${container} relative grid gap-12 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-24`}
       >
         <div>
-          <Suspense fallback={null}>
-            <StatusBadge />
-          </Suspense>
-          <p className="mt-6 mb-0 text-lg text-ivory">{p.heroGreeting}</p>
+          <p className="m-0 text-lg text-ivory">{p.heroGreeting}</p>
           <h1
             id="judul-survei"
-            className="mt-2 mb-0 text-[2.15rem] leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]"
+            className="mt-3 mb-0 text-[2.15rem] leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]"
           >
             {p.surveyTitle}
           </h1>
-          <ul className="mt-6 mb-0 flex list-none flex-wrap gap-2 p-0">
-            <Fact icon="clock">{p.facts.duration}</Fact>
-            <Fact icon="layers">{p.facts.parts}</Fact>
-            <Fact icon="lock">{p.facts.anonymous}</Fact>
-          </ul>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <p className="mt-5 mb-0 max-w-[46ch] text-lg text-ivory">{p.heroNote}</p>
+          <div className="mt-9 flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-center">
             <Suspense fallback={null}>
               <StartButton variant="ivory" className="w-full px-7! text-lg sm:w-auto" />
             </Suspense>
             <a
               href="#tentang"
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-white/50 px-6 py-3 font-bold text-white no-underline transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-ivory sm:w-auto"
+              className="inline-flex min-h-11 items-center justify-center font-bold text-white underline decoration-white/50 underline-offset-[6px] hover:decoration-white focus-visible:outline-ivory"
             >
               {p.learnMore}
-              <Icon name="arrow-down" className="size-4" />
             </a>
           </div>
+          <Suspense fallback={null}>
+            <StatusLine className="mt-5 text-ivory" />
+          </Suspense>
         </div>
 
         <figure className="relative m-0 hidden lg:block" aria-labelledby="isi-kuesioner">
@@ -119,28 +114,13 @@ function HeroBackdrop() {
   );
 }
 
-function Fact({ icon, children }: { icon: IconName; children: React.ReactNode }) {
-  return (
-    <li className="inline-flex items-center gap-2 rounded-full border border-white/40 px-3.5 py-1.5 font-bold">
-      <Icon name={icon} className="size-4" />
-      {children}
-    </li>
-  );
-}
-
 function About() {
   return (
     <section id="tentang" aria-labelledby="tentang-judul" className="scroll-mt-20 bg-white">
       <div className={`${container} grid gap-6 py-16 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
-        <div>
-          <h2 id="tentang-judul" className={sectionTitle}>
-            {p.aboutTitle}
-          </h2>
-          <p className="mt-4 mb-0 inline-flex items-start gap-2 rounded-lg bg-brand-tint px-3 py-2 font-bold text-brand-dark">
-            <Icon name="users" className="mt-0.5 size-5 shrink-0" />
-            {p.executor}
-          </p>
-        </div>
+        <h2 id="tentang-judul" className={sectionTitle}>
+          {p.aboutTitle}
+        </h2>
         <div className="max-w-[68ch] text-lg text-ink [&>p]:mt-0 [&>p]:mb-5 [&>p:last-child]:mb-0">
           <p data-v4="intro-1">{content.intro[1]}</p>
           <p data-v4="intro-4">{content.intro[4]}</p>
@@ -157,7 +137,6 @@ function Privacy() {
         <h2 id="kerahasiaan-judul" className={sectionTitle}>
           {p.privacyTitle}
         </h2>
-        <p className="mt-3 mb-0 max-w-[60ch] text-lg text-muted">{p.privacyLead}</p>
         <ul className="mt-8 mb-0 grid list-none gap-x-10 gap-y-8 p-0 sm:grid-cols-2">
           {p.privacy.map((item) => (
             <li key={item.title} className="flex gap-4">
