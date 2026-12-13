@@ -100,7 +100,7 @@ export function LoginForm() {
         />
       </div>
       <button type="submit" disabled={busy || !hydrated}>
-        {busy ? 'Memeriksaâ€¦' : 'Masuk'}
+        {busy ? 'Memeriksa…' : 'Masuk'}
       </button>
     </form>
   );

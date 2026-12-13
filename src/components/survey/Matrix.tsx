@@ -1,5 +1,5 @@
 'use client';
-// Scale matrix A1â€“A6 (R-06). One DOM for both layouts, switched by CSS at 640 px:
+// Scale matrix A1–A6 (R-06). One DOM for both layouts, switched by CSS at 640 px:
 // desktop = table-like rows with numbered columns; phone = one card per statement with
 // full scale labels stacked vertically. Each statement is a fieldset; the radio's
 // accessible name is always the full scale label (the column number is aria-hidden).
