@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <SiteHeader area={t.admin.area} links={false}>
+      <SiteHeader area={t.admin.area}>
         <Suspense fallback={null}>
           <AdminWho />
         </Suspense>

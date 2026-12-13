@@ -104,33 +104,73 @@
   "portal": {
     "title": "Survei Poldev UGM",
     "logoAlt": "Institute for Policy Development, Universitas Gadjah Mada",
-    "heroTitle": "Selamat datang",
-    "heroBody": "Bapak/Ibu pegawai Kementerian Transmigrasi, terima kasih telah berkunjung. Survei yang sedang berlangsung tercantum di bawah ini.",
-    "surveyTitle": "Survei Budaya Organisasi Kementerian Transmigrasi 2026",
-    "pointsLabel": "Ringkasan",
-    "points": [
-      "Pelaksana: tim kajian UGM bersama Biro OSDM",
-      "Anonim: tanpa nama, NIP, atau alamat surel",
-      "Sukarela: dapat berhenti sebelum jawaban dikirim",
-      "Hasil dilaporkan secara agregat"
+    "skipLink": "Lewati ke konten utama",
+    "homeLinkLabel": "Survei Poldev UGM, ke beranda",
+    "navLabel": "Bagian halaman",
+    "nav": [
+      {
+        "href": "#tentang",
+        "label": "Tentang"
+      },
+      {
+        "href": "#kerahasiaan",
+        "label": "Kerahasiaan"
+      },
+      {
+        "href": "#cara-mengisi",
+        "label": "Cara mengisi"
+      },
+      {
+        "href": "#tanya-jawab",
+        "label": "Tanya-jawab"
+      }
     ],
+    "heroGreeting": "Selamat datang, Bapak/Ibu pegawai Kementerian Transmigrasi.",
+    "surveyTitle": "Survei Budaya Organisasi Kementerian Transmigrasi 2026",
+    "facts": {
+      "duration": "Perkiraan 16–25 menit",
+      "parts": "4 bagian",
+      "anonymous": "Tanpa identitas"
+    },
+    "learnMore": "Baca penjelasan dulu",
+    "partsLabel": "Isi kuesioner",
     "statusLabel": "Status survei:",
     "status": {
       "open": "Dibuka",
       "notOpen": "Belum dibuka",
       "closed": "Ditutup"
     },
+    "statusNote": {
+      "notOpen": "Tombol mulai akan muncul di sini saat survei dibuka.",
+      "closed": "Pengisian survei sudah berakhir."
+    },
     "start": "Mulai survei",
-    "contactLabel": "Kontak tim kajian:",
-    "contact": "TODO_KONTAK",
-    "copyright": "© 2026 Institute for Policy Development, Universitas Gadjah Mada",
-    "skipLink": "Lewati ke konten utama",
-    "navLabel": "Navigasi utama",
-    "navHome": "Beranda",
-    "navSurveys": "Survei",
-    "homeLinkLabel": "Survei Poldev UGM, ke beranda",
-    "activeTitle": "Survei yang sedang berlangsung",
-    "aboutLabel": "Tentang survei ini",
+    "aboutTitle": "Tentang survei",
+    "executor": "Pelaksana: tim kajian UGM bersama Biro OSDM",
+    "privacyTitle": "Kerahasiaan Bapak/Ibu",
+    "privacyLead": "Jawaban yang jujur hanya mungkin bila Bapak/Ibu merasa aman. Karena itu:",
+    "privacy": [
+      {
+        "icon": "lock",
+        "title": "Tanpa identitas",
+        "body": "Tidak ada isian nama, NIP, maupun alamat surel."
+      },
+      {
+        "icon": "hand",
+        "title": "Sukarela",
+        "body": "Bapak/Ibu boleh berhenti kapan saja sebelum jawaban dikirim."
+      },
+      {
+        "icon": "scale",
+        "title": "Bukan penilaian kinerja",
+        "body": "Survei tidak menilai individu atau unit kerja tertentu."
+      },
+      {
+        "icon": "chart",
+        "title": "Hasil berupa agregat",
+        "body": "Kelompok dengan responden terlalu sedikit tidak disajikan terpisah."
+      }
+    ],
     "howTitle": "Cara mengisi",
     "how": [
       {
@@ -146,6 +186,35 @@
         "body": "Ringkasan ditampilkan sebelum kirim. Jawaban baru dikirim setelah tombol Kirim ditekan."
       }
     ],
+    "faqTitle": "Tanya-jawab",
+    "faq": [
+      {
+        "q": "Berapa lama pengisiannya?",
+        "a": "Perkiraannya 16–25 menit untuk empat bagian. Bapak/Ibu dapat mengisinya dengan tempo sendiri."
+      },
+      {
+        "q": "Bisakah berhenti lalu melanjutkan nanti?",
+        "a": "Bisa, selama memakai perangkat dan browser yang sama. Jawaban disimpan sementara di perangkat ini dan baru dikirim saat tombol Kirim ditekan. Pada mode penyamaran (incognito), jawaban mungkin tidak tersimpan."
+      },
+      {
+        "q": "Apakah jawaban saya bisa dikenali?",
+        "a": "Survei tidak meminta nama, NIP, atau surel. Data diolah oleh tim kajian dan hasilnya dilaporkan secara agregat."
+      },
+      {
+        "q": "Bisakah diisi lewat HP?",
+        "a": "Bisa. Tampilan menyesuaikan layar HP maupun komputer."
+      },
+      {
+        "q": "Bagaimana jika saya berubah pikiran?",
+        "a": "Di setiap langkah tersedia pilihan untuk berhenti dan menghapus jawaban dari perangkat ini. Tidak ada yang dikirim sebelum Bapak/Ibu menekan Kirim."
+      }
+    ],
+    "closingTitle": "Siap mengisi?",
+    "closingBody": "Pengisian dimulai dari pengantar dan persetujuan.",
+    "pointsLabel": "Ringkasan",
+    "contactLabel": "Kontak tim kajian:",
+    "contact": "TODO_KONTAK",
+    "copyright": "© 2026 Institute for Policy Development, Universitas Gadjah Mada",
     "footerAbout": "Institute for Policy Development, Universitas Gadjah Mada",
     "footerLinks": "Tautan",
     "footerContactTitle": "Kontak"

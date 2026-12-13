@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function SurveyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader area={t.portal.title} />
       <div className="survey-band">
         <div className="survey-band-inner">
           <p className="survey-band-kicker">{t.app.subtitle}</p>

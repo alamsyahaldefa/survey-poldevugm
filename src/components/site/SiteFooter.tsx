@@ -23,16 +23,13 @@ export function SiteFooter() {
         <nav aria-label={t.portal.footerLinks}>
           <h2 className="m-0 text-base font-bold">{t.portal.footerLinks}</h2>
           <ul className="mt-1 mb-0 list-none p-0">
-            <li>
-              <Link href="/" className={footLink}>
-                {t.portal.navHome}
-              </Link>
-            </li>
-            <li>
-              <Link href="/budayakementrans" className={footLink}>
-                {t.portal.surveyTitle}
-              </Link>
-            </li>
+            {t.portal.nav.map((l) => (
+              <li key={l.href}>
+                <Link href={`/${l.href}`} className={footLink}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

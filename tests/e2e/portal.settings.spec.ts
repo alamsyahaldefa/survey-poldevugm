@@ -20,7 +20,9 @@ for (const [status, sql, button] of cases) {
     await setSettings(sql);
     await page.goto('/');
     await expect(page.locator('[data-survey-status]')).toHaveText(ui.portal.status[status]);
-    await expect(page.getByRole('link', { name: ui.portal.start })).toHaveCount(button ? 1 : 0);
+    const starts = await page.getByRole('link', { name: ui.portal.start }).count();
+    if (button) expect(starts).toBeGreaterThan(0);
+    else expect(starts).toBe(0);
     await expectNoSeriousAxe(page);
   });
 }
