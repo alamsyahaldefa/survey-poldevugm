@@ -27,6 +27,7 @@ www.survey-poldevugm.com {
 dpiindonesia.id, *.dpiindonesia.id {
 	tls /certs/dpi/origin.pem /certs/dpi/origin.key
 	reverse_proxy https://dpi-symposium-nginx-1:443 {
+		header_up Host {host}
 		header_up CF-Connecting-IP {client_ip}
 		transport http {
 			tls_server_name dpiindonesia.id
@@ -39,6 +40,7 @@ dpiindonesia.id, *.dpiindonesia.id {
 https://127.0.0.1 {
 	tls internal
 	reverse_proxy https://dpi-symposium-nginx-1:443 {
+		header_up Host dpiindonesia.id
 		transport http {
 			tls_server_name dpiindonesia.id
 			tls_insecure_skip_verify
