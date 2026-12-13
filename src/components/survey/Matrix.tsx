@@ -7,6 +7,7 @@ import type { MatrixItem } from '@/lib/instrument';
 import { fieldId } from './ChoiceGroup';
 import { ErrorText } from './ErrorText';
 import * as ui from './ui';
+import { t } from '@/lib/instrument/ui';
 
 const cols = 'sm:grid-cols-[repeat(var(--cols),minmax(44px,1fr))]';
 
@@ -36,16 +37,21 @@ export function Matrix({ item, answers, errorText, onAnswer }: Props) {
         {item.scale.map((o) => `${o.code} = ${o.label}`).join('; ')}
       </p>
       <div
-        className={`matrix-head hidden rounded-t-lg bg-brand-tint px-1 py-2 text-center text-brand-dark shadow-[0_1px_0_var(--color-line)] sm:ml-[50%] sm:grid ${cols}`}
+        className="matrix-head hidden rounded-t-lg bg-brand-tint text-brand-dark shadow-[0_1px_0_var(--color-line)] sm:flex"
         aria-hidden="true"
-        style={{ '--cols': item.scale.length } as React.CSSProperties}
       >
-        {item.scale.map((o) => (
-          <span key={o.code} className="flex flex-col items-center gap-0.5 px-0.5">
-            <span className="font-bold">{o.code}</span>
-            <span className="text-[0.75rem] leading-tight">{o.label}</span>
-          </span>
-        ))}
+        <span className="flex w-1/2 items-end px-4 py-2 font-bold">{t.matrix.statementHead}</span>
+        <span
+          className={`grid w-1/2 px-1 py-2 text-center ${cols}`}
+          style={{ '--cols': item.scale.length } as React.CSSProperties}
+        >
+          {item.scale.map((o) => (
+            <span key={o.code} className="flex flex-col items-center gap-0.5 px-0.5">
+              <span className="font-bold">{o.code}</span>
+              <span className="text-[0.75rem] leading-tight">{o.label}</span>
+            </span>
+          ))}
+        </span>
       </div>
       {item.rows.map((row) => {
         const error = errorText(row.key);

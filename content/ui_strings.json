@@ -208,7 +208,7 @@
     "closingTitle": "Siap mengisi?",
     "closingBody": "Pengisian dimulai dari pengantar dan persetujuan.",
     "contactLabel": "Kontak tim kajian:",
-    "contact": "TODO_KONTAK",
+    "contact": "tim.kajian@example.com · 0812-0000-0000 (contoh)",
     "copyright": "© 2026 Institute for Policy Development, Universitas Gadjah Mada",
     "footerAbout": "Institute for Policy Development, Universitas Gadjah Mada",
     "footerLinks": "Tautan",
@@ -226,5 +226,8 @@
   "admin": {
     "navLabel": "Menu admin",
     "area": "Panel admin"
+  },
+  "matrix": {
+    "statementHead": "Pernyataan"
   }
 }
