@@ -2,55 +2,82 @@ import { connection } from 'next/server';
 import { cache } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { btnPrimary } from '@/components/ui/styles';
-import { t } from '@/lib/instrument/ui';
+import { format, t } from '@/lib/instrument/ui';
 import { getSettings } from '@/lib/settings';
 import { surveyStatus, type SurveyStatus } from '@/lib/settings/status';
+import { longWib } from '@/lib/time/wib';
 
 export const SURVEY_PATH = '/budayakementrans';
 
 /** One settings read per request, shared by every status-dependent piece of the page (R-15). */
-const currentStatus = cache(async (): Promise<SurveyStatus> => {
+const current = cache(async () => {
   await connection();
-  return surveyStatus(await getSettings(), 'OFFICIAL', new Date());
+  const settings = await getSettings();
+  return {
+    status: surveyStatus(settings, 'OFFICIAL', new Date()) as SurveyStatus,
+    openAt: settings.openAt,
+    closeAt: settings.closeAt,
+  };
 });
 
-const BADGE: Record<SurveyStatus, string> = {
-  open: 'border-valid text-valid',
-  notOpen: 'border-muted text-muted',
-  closed: 'border-muted text-muted',
-};
+const b = t.portal.badge;
 
-/** "Status survei: ● Dibuka" — text + dot, never colour only. */
+/**
+ * Status pill for the hero: dot + words (never colour only), with the schedule when the admin
+ * has set one. Ivory background keeps the green/grey text above 4.5:1.
+ */
 export async function StatusBadge() {
-  const status = await currentStatus();
+  const { status, openAt, closeAt } = await current();
+  const label =
+    status === 'open'
+      ? closeAt
+        ? format(b.openUntil, { date: longWib(closeAt) })
+        : b.open
+      : status === 'notOpen'
+        ? openAt
+          ? format(b.notOpenFrom, { date: longWib(openAt) })
+          : b.notOpen
+        : b.closed;
+  const tone = status === 'open' ? 'text-valid' : 'text-muted';
   return (
-    <p className="m-0 flex flex-wrap items-center gap-2 font-bold">
-      <span>{t.portal.statusLabel}</span>
-      <strong
-        data-survey-status={status}
-        className={`inline-flex items-center gap-2 rounded-full border-2 bg-white px-3 py-0.5 ${BADGE[status]}`}
-      >
-        <span aria-hidden="true" className="size-2 rounded-full bg-current" />
-        {t.portal.status[status]}
-      </strong>
+    <p
+      data-survey-status={status}
+      className={`m-0 inline-flex items-center gap-2.5 rounded-full bg-ivory py-1.5 pr-4 pl-3 text-[0.95rem] font-bold ${tone}`}
+    >
+      <span aria-hidden="true" className="relative flex size-2.5">
+        {status === 'open' && (
+          <span className="absolute inline-flex size-full rounded-full bg-current opacity-60 motion-safe:animate-ping" />
+        )}
+        <span className="relative inline-flex size-2.5 rounded-full bg-current" />
+      </span>
+      {label}
     </p>
   );
 }
 
-/** "Mulai survei" only while open; otherwise a short note (or nothing, when `quiet`). */
+const IVORY =
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-ivory px-6 py-3 font-bold text-brand-dark no-underline transition-colors duration-150 hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ivory';
+
+/** "Mulai survei" only while open; otherwise nothing (`quiet`) or a short note. */
 export async function StartButton({
+  variant = 'primary',
   className = '',
   quiet = false,
 }: {
+  variant?: 'primary' | 'ivory';
   className?: string;
   quiet?: boolean;
 }) {
-  const status = await currentStatus();
+  const { status } = await current();
   if (status !== 'open') {
-    return quiet ? null : <p className="m-0 text-muted">{t.portal.statusNote[status]}</p>;
+    return quiet ? null : (
+      <p className={`m-0 ${variant === 'ivory' ? 'text-ivory' : 'text-muted'}`}>
+        {t.portal.statusNote[status]}
+      </p>
+    );
   }
   return (
-    <a href={SURVEY_PATH} className={`${btnPrimary} ${className}`}>
+    <a href={SURVEY_PATH} className={`${variant === 'ivory' ? IVORY : btnPrimary} ${className}`}>
       {t.portal.start}
       <Icon name="arrow-right" />
     </a>

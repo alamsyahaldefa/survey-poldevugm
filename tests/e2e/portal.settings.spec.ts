@@ -19,7 +19,10 @@ for (const [status, sql, button] of cases) {
   test(`homepage status "${status}"`, async ({ page }) => {
     await setSettings(sql);
     await page.goto('/');
-    await expect(page.locator('[data-survey-status]')).toHaveText(ui.portal.status[status]);
+    await expect(page.locator('[data-survey-status]')).toHaveAttribute(
+      'data-survey-status',
+      status,
+    );
     const starts = await page.getByRole('link', { name: ui.portal.start }).count();
     if (button) expect(starts).toBeGreaterThan(0);
     else expect(starts).toBe(0);

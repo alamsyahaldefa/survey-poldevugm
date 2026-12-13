@@ -40,21 +40,20 @@ function Hero() {
   return (
     <section
       aria-labelledby="judul-survei"
-      className="relative overflow-hidden bg-brand text-white"
+      className="relative isolate overflow-hidden bg-brand-dark text-white"
     >
-      {/* Leaf shape from the logo, as a quiet backdrop. */}
+      <HeroBackdrop />
       <div
-        aria-hidden="true"
-        className="shape-leaf absolute -top-24 -right-40 hidden size-[34rem] bg-brand-light/35 lg:block"
-      />
-      <div
-        className={`${container} relative grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:py-20`}
+        className={`${container} relative grid gap-12 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-24`}
       >
         <div>
-          <p className="m-0 text-lg text-ivory">{p.heroGreeting}</p>
+          <Suspense fallback={null}>
+            <StatusBadge />
+          </Suspense>
+          <p className="mt-6 mb-0 text-lg text-ivory">{p.heroGreeting}</p>
           <h1
             id="judul-survei"
-            className="mt-3 mb-0 text-[2.1rem] leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]"
+            className="mt-2 mb-0 text-[2.15rem] leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]"
           >
             {p.surveyTitle}
           </h1>
@@ -63,27 +62,26 @@ function Hero() {
             <Fact icon="layers">{p.facts.parts}</Fact>
             <Fact icon="lock">{p.facts.anonymous}</Fact>
           </ul>
-          <div className="mt-8 rounded-xl bg-white p-4 text-ink sm:inline-flex sm:items-center sm:gap-5 sm:p-3 sm:pl-5">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Suspense fallback={null}>
-              <StatusBadge />
-              <div className="mt-3 sm:mt-0">
-                <StartButton className="w-full sm:w-auto" />
-              </div>
+              <StartButton variant="ivory" className="w-full px-7! text-lg sm:w-auto" />
             </Suspense>
-          </div>
-          <p className="mt-5 mb-0">
             <a
               href="#tentang"
-              className="inline-flex min-h-11 items-center gap-2 font-bold text-white underline underline-offset-4 focus-visible:outline-ivory"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-white/50 px-6 py-3 font-bold text-white no-underline transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-ivory sm:w-auto"
             >
               {p.learnMore}
               <Icon name="arrow-down" className="size-4" />
             </a>
-          </p>
+          </div>
         </div>
 
-        <figure className="m-0 hidden lg:block" aria-labelledby="isi-kuesioner">
-          <div className="shape-leaf bg-ivory p-7 text-ink shadow-[0_24px_48px_-20px_rgba(10,20,50,.55)]">
+        <figure className="relative m-0 hidden lg:block" aria-labelledby="isi-kuesioner">
+          <div
+            aria-hidden="true"
+            className="shape-leaf absolute inset-0 translate-x-4 translate-y-4 border-2 border-white/25"
+          />
+          <div className="shape-leaf relative bg-ivory p-7 text-ink shadow-[0_30px_60px_-24px_rgba(5,12,35,.7)]">
             <figcaption id="isi-kuesioner" className="font-bold text-brand-dark">
               {p.partsLabel}
             </figcaption>
@@ -101,6 +99,23 @@ function Hero() {
         </figure>
       </div>
     </section>
+  );
+}
+
+/**
+ * Decorative layers behind the hero (aria-hidden): brand gradient, a fading dot grid, and the
+ * logo's leaf shape as outlines. Kept dark enough that white text stays above 7:1 everywhere.
+ */
+function HeroBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,var(--color-brand-dark)_0%,var(--color-brand)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(rgba(239,234,235,.22)_1px,transparent_1.5px)] bg-size-[22px_22px] [mask-image:radial-gradient(ellipse_70%_80%_at_85%_20%,#000_10%,transparent_70%)]" />
+      <div className="absolute -top-32 -right-24 size-[30rem] rounded-[46%_6%_46%_6%] border-[3px] border-white/12 sm:size-[38rem]" />
+      <div className="absolute -top-6 right-28 hidden size-[22rem] rounded-[46%_6%_46%_6%] border-2 border-white/10 lg:block" />
+      <div className="absolute -bottom-44 -left-36 size-[26rem] rounded-[46%_6%_46%_6%] bg-brand-light/20" />
+      <div className="absolute inset-x-0 bottom-0 h-1.5 bg-[linear-gradient(90deg,var(--color-brand-light),var(--color-ivory),var(--color-brand-light))] opacity-60" />
+    </div>
   );
 }
 
@@ -230,8 +245,8 @@ function Closing() {
           <p className="mt-2 mb-0 text-ivory">{p.closingBody}</p>
         </div>
         <Suspense fallback={null}>
-          <div className="[&_p]:text-ivory">
-            <StartButton className="w-full bg-ivory! text-brand-dark! hover:bg-white! focus-visible:outline-ivory! sm:w-auto" />
+          <div>
+            <StartButton variant="ivory" className="w-full sm:w-auto" />
           </div>
         </Suspense>
       </div>

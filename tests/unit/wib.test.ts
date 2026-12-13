@@ -4,6 +4,7 @@ import {
   dateToWib,
   dayRange,
   formatWib,
+  longWib,
   shortDayLabel,
   wibDayKey,
   wibIso,
@@ -51,5 +52,14 @@ describe('WIB day keys (UTC+7)', () => {
   it('datetime-local round trip', () => {
     expect(wibToDate('2027-01-05T23:30')?.toISOString()).toBe('2027-01-05T16:30:00.000Z');
     expect(dateToWib(wibToDate('2027-01-05T23:30'))).toBe('2027-01-05T23:30');
+  });
+});
+
+describe('longWib', () => {
+  it('formats a UTC instant as a long Indonesian WIB date', () => {
+    expect(longWib(new Date('2027-01-05T16:30:00Z'))).toBe('5 Januari 2027 pukul 23.30 WIB');
+  });
+  it('rolls over to the next WIB day', () => {
+    expect(longWib(new Date('2026-12-31T17:00:00Z'))).toBe('1 Januari 2027 pukul 00.00 WIB');
   });
 });

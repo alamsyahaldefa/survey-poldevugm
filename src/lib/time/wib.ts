@@ -64,3 +64,25 @@ export function shortDayLabel(dayKey: string): string {
   const [, m, d] = dayKey.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]}`;
 }
+
+const MONTHS_LONG = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+/** "5 Januari 2027 pukul 23.30 WIB" for respondent-facing schedule text. */
+export function longWib(date: Date): string {
+  const [day, time] = dateToWib(date).split('T');
+  const [y, m, d] = day.split('-').map(Number);
+  return `${d} ${MONTHS_LONG[m - 1]} ${y} pukul ${time.replace(':', '.')} WIB`;
+}

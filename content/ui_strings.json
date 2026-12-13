@@ -134,12 +134,6 @@
     },
     "learnMore": "Baca penjelasan dulu",
     "partsLabel": "Isi kuesioner",
-    "statusLabel": "Status survei:",
-    "status": {
-      "open": "Dibuka",
-      "notOpen": "Belum dibuka",
-      "closed": "Ditutup"
-    },
     "statusNote": {
       "notOpen": "Tombol mulai akan muncul di sini saat survei dibuka.",
       "closed": "Pengisian survei sudah berakhir."
@@ -211,13 +205,19 @@
     ],
     "closingTitle": "Siap mengisi?",
     "closingBody": "Pengisian dimulai dari pengantar dan persetujuan.",
-    "pointsLabel": "Ringkasan",
     "contactLabel": "Kontak tim kajian:",
     "contact": "TODO_KONTAK",
     "copyright": "© 2026 Institute for Policy Development, Universitas Gadjah Mada",
     "footerAbout": "Institute for Policy Development, Universitas Gadjah Mada",
     "footerLinks": "Tautan",
-    "footerContactTitle": "Kontak"
+    "footerContactTitle": "Kontak",
+    "badge": {
+      "open": "Survei dibuka",
+      "openUntil": "Dibuka hingga {date}",
+      "notOpen": "Survei belum dibuka",
+      "notOpenFrom": "Dibuka mulai {date}",
+      "closed": "Survei telah ditutup"
+    }
   },
   "admin": {
     "navLabel": "Menu admin",
