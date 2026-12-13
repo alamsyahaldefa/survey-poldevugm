@@ -123,6 +123,37 @@
     "start": "Mulai survei",
     "contactLabel": "Kontak tim kajian:",
     "contact": "TODO_KONTAK",
-    "copyright": "© 2026 Institute for Policy Development, Universitas Gadjah Mada"
+    "copyright": "© 2026 Institute for Policy Development, Universitas Gadjah Mada",
+    "skipLink": "Lewati ke konten utama",
+    "navLabel": "Navigasi utama",
+    "navHome": "Beranda",
+    "navSurveys": "Survei",
+    "homeLinkLabel": "Survei Poldev UGM, ke beranda",
+    "heroEyebrow": "Survei Poldev UGM",
+    "heroCta": "Lihat survei",
+    "activeTitle": "Survei yang sedang berlangsung",
+    "aboutLabel": "Tentang survei ini",
+    "howTitle": "Cara mengisi",
+    "how": [
+      {
+        "title": "Baca pengantar",
+        "body": "Pengisian dimulai setelah Bapak/Ibu membaca pengantar dan memilih Ya pada persetujuan."
+      },
+      {
+        "title": "Isi empat bagian",
+        "body": "Jawaban tersimpan sementara di perangkat ini, jadi pengisian dapat dilanjutkan bila terputus."
+      },
+      {
+        "title": "Periksa lalu kirim",
+        "body": "Ringkasan ditampilkan sebelum kirim. Jawaban baru dikirim setelah tombol Kirim ditekan."
+      }
+    ],
+    "footerAbout": "Institute for Policy Development, Universitas Gadjah Mada",
+    "footerLinks": "Tautan",
+    "footerContactTitle": "Kontak"
+  },
+  "admin": {
+    "navLabel": "Menu admin",
+    "area": "Panel admin"
   }
 }

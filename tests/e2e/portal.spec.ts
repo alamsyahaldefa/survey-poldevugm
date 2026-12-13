@@ -6,10 +6,13 @@ import { expectNoHorizontalScroll, expectNoSeriousAxe, ui, v4 } from './helpers'
 
 test('homepage shows V4 purpose and scope text verbatim, logo and status', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: ui.portal.title })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: ui.portal.heroTitle })).toBeVisible();
   await expect(page.getByRole('img', { name: ui.portal.logoAlt })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: ui.portal.heroTitle })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: ui.portal.surveyTitle })).toBeVisible();
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: ui.portal.homeLinkLabel }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: ui.portal.surveyTitle })).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toContainText(ui.portal.title);
   expect(await page.locator('[data-v4="intro-1"]').textContent()).toBe(v4.intro[1]);
   expect(await page.locator('[data-v4="intro-4"]').textContent()).toBe(v4.intro[4]);
   await expect(page.locator('[data-survey-status]')).toHaveText(ui.portal.status.open);
@@ -31,6 +34,16 @@ test('logo is about 40 px high and not distorted', async ({ page }) => {
   expect(box).not.toBeNull();
   expect(Math.abs(box!.height - 40)).toBeLessThanOrEqual(2);
   expect(Math.abs(box!.width / box!.height - 1775 / 462)).toBeLessThan(0.05);
+});
+
+test('skip link moves focus to the main content', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: ui.portal.skipLink });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#konten$/);
 });
 
 test('reflow at 320 px without horizontal scroll', async ({ page }) => {

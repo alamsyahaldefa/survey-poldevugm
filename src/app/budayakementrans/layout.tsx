@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { BrandLogo } from '@/components/BrandLogo';
+import { SiteFooter } from '@/components/site/SiteFooter';
+import { SiteHeader } from '@/components/site/SiteHeader';
 import { t } from '@/lib/instrument/ui';
 
 export const metadata: Metadata = {
@@ -9,14 +10,15 @@ export const metadata: Metadata = {
 export default function SurveyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <header className="site-header">
-        <div>
-          <BrandLogo priority />
-          <h1 className="site-title">{t.app.title}</h1>
-          <p className="site-subtitle">{t.app.subtitle}</p>
+      <SiteHeader />
+      <div className="survey-band">
+        <div className="survey-band-inner">
+          <p className="survey-band-kicker">{t.app.subtitle}</p>
+          <h1 className="survey-band-title">{t.app.title}</h1>
         </div>
-      </header>
+      </div>
       {children}
+      <SiteFooter />
     </>
   );
 }

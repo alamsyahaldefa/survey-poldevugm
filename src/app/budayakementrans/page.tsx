@@ -9,7 +9,7 @@ import { surveyStatus } from '@/lib/settings/status';
 // form is not rendered at all. "Already filled" (R-13) is a browser marker checked in SurveyApp.
 export default function Home() {
   return (
-    <main className="survey">
+    <main id="konten" className="survey" tabIndex={-1}>
       <Suspense fallback={null}>
         <SurveyGate />
       </Suspense>

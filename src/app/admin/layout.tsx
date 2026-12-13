@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { BrandLogo } from '@/components/BrandLogo';
+import { AdminNav } from '@/components/admin/AdminNav';
 import { LogoutButton } from '@/components/admin/LogoutButton';
+import { SiteHeader } from '@/components/site/SiteHeader';
 import { csrfToken, currentAdmin } from '@/lib/auth/session';
+import { t } from '@/lib/instrument/ui';
 
 export const metadata: Metadata = {
   title: 'Panel admin — Survei Budaya Organisasi',
@@ -14,19 +15,30 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <header className="site-header">
-        <div>
-          <BrandLogo />
-          <p className="site-subtitle admin-subtitle">Panel admin — Survei Budaya Organisasi</p>
-        </div>
-      </header>
-      <main className="admin">
+      <SiteHeader area={t.admin.area} links={false}>
         <Suspense fallback={null}>
-          <AdminBar />
+          <AdminWho />
         </Suspense>
+      </SiteHeader>
+      <Suspense fallback={null}>
+        <AdminBar />
+      </Suspense>
+      <main id="konten" className="admin" tabIndex={-1}>
         {children}
       </main>
     </>
+  );
+}
+
+async function AdminWho() {
+  await connection();
+  const admin = await currentAdmin();
+  if (!admin) return null;
+  return (
+    <div className="admin-who">
+      <span className="admin-email">{admin.email}</span>
+      <LogoutButton csrf={csrfToken(admin)} />
+    </div>
   );
 }
 
@@ -35,28 +47,8 @@ async function AdminBar() {
   const admin = await currentAdmin();
   if (!admin) return null;
   return (
-    <nav className="admin-bar" aria-label="Menu admin">
-      <ul>
-        <li>
-          <Link href="/admin">Pemantauan</Link>
-        </li>
-        <li>
-          <Link href="/admin/results">Hasil</Link>
-        </li>
-        <li>
-          <Link href="/admin/responses">Respons</Link>
-        </li>
-        <li>
-          <Link href="/admin/export">Ekspor</Link>
-        </li>
-        <li>
-          <Link href="/admin/settings">Pengaturan</Link>
-        </li>
-      </ul>
-      <div className="admin-who">
-        <span>{admin.email}</span>
-        <LogoutButton csrf={csrfToken(admin)} />
-      </div>
-    </nav>
+    <div className="admin-bar">
+      <AdminNav label={t.admin.navLabel} />
+    </div>
   );
 }

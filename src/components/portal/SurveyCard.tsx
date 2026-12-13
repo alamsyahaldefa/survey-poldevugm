@@ -9,17 +9,21 @@ export const SURVEY_PATH = '/budayakementrans';
 // Server-only card. Purpose and scope paragraphs are V4 intro text verbatim (content.intro[1], [4]).
 export function SurveyCard({ children }: { children: React.ReactNode }) {
   return (
-    <section className="survey-card" aria-labelledby="survey-budaya-title">
-      <h2 id="survey-budaya-title">{t.portal.surveyTitle}</h2>
-      <p data-v4="intro-1">{content.intro[1]}</p>
-      <p data-v4="intro-4">{content.intro[4]}</p>
-      <ul className="survey-points" aria-label={t.portal.pointsLabel}>
-        {t.portal.points.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ul>
-      {children}
-    </section>
+    <article className="survey-card" aria-labelledby="survey-budaya-title">
+      <div className="survey-card-main">
+        <h3 id="survey-budaya-title">{t.portal.surveyTitle}</h3>
+        <p data-v4="intro-1">{content.intro[1]}</p>
+        <p data-v4="intro-4">{content.intro[4]}</p>
+      </div>
+      <aside className="survey-card-side" aria-label={t.portal.aboutLabel}>
+        {children}
+        <ul className="survey-points" aria-label={t.portal.pointsLabel}>
+          {t.portal.points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </aside>
+    </article>
   );
 }
 
@@ -30,13 +34,13 @@ export async function SurveyStatusRow() {
   return (
     <div className="survey-status">
       <p className="survey-status-text">
-        {t.portal.statusLabel}{' '}
+        <span>{t.portal.statusLabel}</span>{' '}
         <strong className={`status-badge ${status}`} data-survey-status={status}>
           {t.portal.status[status]}
         </strong>
       </p>
       {status === 'open' && (
-        <a className="button-primary" href={SURVEY_PATH}>
+        <a className="btn btn-primary btn-block" href={SURVEY_PATH}>
           {t.portal.start}
         </a>
       )}

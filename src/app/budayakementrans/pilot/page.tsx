@@ -9,7 +9,7 @@ import { surveyStatus } from '@/lib/settings/status';
 // Draft and "already filled" marker use the PILOT keys, separate from the official survey.
 export default function Pilot() {
   return (
-    <main className="survey">
+    <main id="konten" className="survey" tabIndex={-1}>
       <Suspense fallback={null}>
         <PilotGate />
       </Suspense>
