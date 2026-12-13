@@ -220,5 +220,6 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 - [x] Persetujuan hanya di langkah 0 V4; draf menyimpan persetujuan, draf tanpa persetujuan dibuang; tes e2e `consent-gate`
 - [x] Palet Poldev UGM + logo di homepage, survei, admin (PRD §5.4)
 - [x] `check:bundle` per rute (survei ≤ 250 KB, homepage ≤ 200 KB tanpa kode survei)
-- [ ] Isi kontak tim kajian (`portal.contact` = `TODO_KONTAK`) dan review teks portal oleh tim kajian
+- [x] Isi kontak tim kajian (`portal.contact` = poldev.fisipol@ugm.ac.id)
+- [ ] Review teks portal oleh tim kajian
 - [ ] Caddyfile untuk `survey-poldevugm.com` (bersama `docker-compose.yml`)

@@ -22,7 +22,12 @@ export function SiteFooter() {
         </div>
         <p className="m-0 leading-snug">
           <span className="block text-sm text-muted">{t.portal.contactLabel}</span>
-          <span className="block font-bold">{t.portal.contact}</span>
+          <a
+            href={`mailto:${t.portal.contact}`}
+            className="block font-bold text-brand-dark underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+          >
+            {t.portal.contact}
+          </a>
         </p>
       </div>
       <div className="border-t border-line">
