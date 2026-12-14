@@ -164,15 +164,15 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 - [ ] Uji beban ringan: ±300 submit dalam 10 menit — skrip siap (`npm run load:test`, deploy/README.md); belum dijalankan ke staging (staging belum ada)
 
 ### Operasional (P0)
-- [ ] Container `cron`: backup harian terenkripsi ke object storage (arch §11)
-- [ ] **Uji restore backup** ke staging
-- [ ] Job retensi IP/UA (30 hari setelah `closeAt`)
-- [ ] Uptime monitor ke `/api/health` + notifikasi
-- [ ] Error tracking dengan scrubbing body
-- [ ] Rotasi log 14 hari; pastikan log tanpa IP dan jawaban
+- [ ] Container `cron`: backup harian terenkripsi ke object storage (arch §11) — container + backup lokal terenkripsi berjalan di produksi (`deploy/cron`); **sisa: isi `BACKUP_S3_*`** (object storage belum ada)
+- [x] **Uji restore backup**: 2026-12-14 di server produksi ke DB terpisah `restore_check` (jumlah baris sama, lalu dihapus); ulangi dari object storage setelah tersedia
+- [x] Job retensi IP/UA (30 hari setelah `closeAt`)
+- [ ] Uptime monitor ke `/api/health` + notifikasi — butuh akun layanan eksternal (runbook §7)
+- [x] Error tracking dengan scrubbing body (server, opsional `SENTRY_DSN`; klien tidak, demi bundle)
+- [x] Rotasi log (14 × 10 MB per layanan); log JSON tanpa IP dan jawaban
 - [x] Header keamanan: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy` (`src/lib/security/headers.ts`; HSTS juga di Caddy)
-- [ ] Pipeline deploy tag → produksi (arch §14)
-- [ ] `docs/runbook.md`: deploy, rollback, restore, buka/tutup survei, ekspor, buat admin
+- [x] Pipeline deploy tag → produksi (arch §14) — perlu secret `DEPLOY_*` di GitHub sebelum dipakai
+- [x] `docs/runbook.md`: deploy, rollback, restore, buka/tutup survei, ekspor, buat admin
 
 ### Pilot (P1)
 - [ ] Deploy produksi; aktifkan `/pilot`; bagikan ke peserta pilot
