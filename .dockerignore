@@ -11,3 +11,4 @@ deploy
 .env*
 !.env.example
 *.md
+scripts/load-test.ts
