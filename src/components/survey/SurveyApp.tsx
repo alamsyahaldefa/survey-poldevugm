@@ -130,7 +130,9 @@ export function SurveyApp({
   const [busy, setBusy] = useState(false);
   const [focusTick, setFocusTick] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const firstRender = useRef(true);
+  // Step/phase last shown; focus moves only when it changes (idempotent under StrictMode,
+  // so the first Tab on load still reaches the skip link).
+  const shownView = useRef<string | null>(null);
   const schemas = useMemo(() => stepSchemas(mode), [mode]);
   const [send, setSend] = useState<SendState>({ status: 'idle' });
   // One id per filled-in survey: retries and double clicks reuse it (idempotent, R-12).
@@ -259,10 +261,10 @@ export function SurveyApp({
 
   // New step: move focus to its heading so screen readers start at the top.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    const view = `${state.step}:${state.phase}:${resolved}`;
+    const prev = shownView.current;
+    shownView.current = view;
+    if (prev === null || prev === view) return;
     window.scrollTo(0, 0);
     headingRef.current?.focus();
   }, [state.step, state.phase, resolved]);

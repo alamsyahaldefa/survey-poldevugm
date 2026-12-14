@@ -150,12 +150,12 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 ## Minggu 4: Pengerasan dan pilot
 
 ### Aksesibilitas (P0)
-- [ ] Tes axe di Playwright untuk semua langkah survei (0 serius/kritis)
+- [x] Tes axe di Playwright untuk semua langkah survei (0 serius/kritis) — `tests/e2e/a11y.spec.ts`, `a11y.settings.spec.ts`: semua langkah kosong/galat/terisi + halaman status
 - [ ] Lighthouse Accessibility ≥ 95
-- [ ] Uji keyboard penuh (tanpa mouse)
+- [x] Uji keyboard penuh (tanpa mouse) — otomatis: Tab/Spasi/ketik dari persetujuan sampai kirim, fokus ≥ 3 px, urutan atas→bawah
 - [ ] Uji TalkBack (Android) dan NVDA atau VoiceOver
 - [x] Cek kontras palet Poldev UGM (menggantikan V3; axe 0 serius/kritis di semua tes e2e)
-- [ ] Reflow 320 px dan zoom 200% tanpa scroll horizontal; target sentuh ≥ 44 px
+- [x] Reflow 320 px dan zoom 200% tanpa scroll horizontal; target sentuh ≥ 44 px (otomatis, viewport 320 dan 640 px)
 
 ### Kinerja dan kompatibilitas (P0)
 - [ ] Bundle JS awal survei ≤ 250 KB gzip dan OCAI tetap chunk terpisah (`check:bundle` di CI setelah build) — dicek ulang setelah semua langkah selesai

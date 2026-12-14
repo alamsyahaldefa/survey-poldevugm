@@ -22,7 +22,7 @@ export const notice =
 
 /** Secondary text-style action ("Lihat petunjuk", "ubah", "Berhenti …"). */
 export const linkButton =
-  'link-button inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 font-bold text-brand underline underline-offset-4 font-sans text-base hover:text-brand-dark';
+  'link-button inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center border-0 bg-transparent p-0 font-bold text-brand underline underline-offset-4 font-sans text-base hover:text-brand-dark';
 
 const btn =
   'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg px-6 py-3 font-bold font-sans text-base transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60';

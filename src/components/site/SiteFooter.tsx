@@ -24,7 +24,7 @@ export function SiteFooter() {
           <span className="block text-sm text-muted">{t.portal.contactLabel}</span>
           <a
             href={`mailto:${t.portal.contact}`}
-            className="block font-bold text-brand-dark underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+            className="flex min-h-11 items-center font-bold text-brand-dark underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
           >
             {t.portal.contact}
           </a>

@@ -33,7 +33,8 @@ export function SiteHeader({ area, links, backHome, wide, children }: Props) {
         >
           <Link
             href="/"
-            aria-label={t.portal.homeLinkLabel}
+            // Visible "area" text must be part of the name (WCAG 2.5.3 label in name).
+            aria-label={area ? `${t.portal.homeLinkLabel}, ${area}` : t.portal.homeLinkLabel}
             className="mr-auto inline-flex min-h-11 min-w-0 shrink items-center gap-3 rounded-md no-underline"
           >
             <BrandLogo priority />

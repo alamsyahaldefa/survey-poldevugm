@@ -1,5 +1,5 @@
 // Shared e2e helpers. Text comes from the content files, never retyped.
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import v4 from '../../content/kuesioner_v4.json';
 import ui from '../../content/ui_strings.json';
@@ -127,4 +127,46 @@ export async function withDb<T>(fn: (db: pg.Client) => Promise<T>): Promise<T> {
   } finally {
     await db.end();
   }
+}
+
+const MIN_TARGET = 44;
+
+/** Interactive elements smaller than 44×44 (radio/checkbox: their label tile is the target). */
+export async function smallTargets(page: Page) {
+  return page.evaluate((min) => {
+    const sel =
+      'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button]';
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>(sel)) {
+      if (el.closest('[aria-hidden=true], .hp')) continue;
+      const style = getComputedStyle(el);
+      if (style.visibility === 'hidden') continue;
+      let box = el.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) continue; // not rendered
+      // Skip link: only on screen while focused.
+      if (el.matches('a[href="#konten"]') && box.top < 0) continue;
+      if (el.matches('input[type=radio], input[type=checkbox]')) {
+        const label = (el as HTMLInputElement).labels?.[0];
+        if (label) box = label.getBoundingClientRect();
+      }
+      // Inline links in running text are exempt (WCAG 2.5.5 exception "inline").
+      if (el.tagName === 'A' && el.closest('p, li') && style.display === 'inline') continue;
+      if (box.width < min - 0.5 || box.height < min - 0.5) {
+        const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40);
+        out.push(
+          `${el.tagName.toLowerCase()} "${name}" ${box.width.toFixed(0)}×${box.height.toFixed(0)}`,
+        );
+      }
+    }
+    return out;
+  }, MIN_TARGET);
+}
+
+/** axe 0 serious/critical + no horizontal scroll + touch targets ≥ 44 px. */
+export async function audit(page: Page, what: string) {
+  await test.step(what, async () => {
+    await expectNoSeriousAxe(page);
+    await expectNoHorizontalScroll(page);
+    expect(await smallTargets(page), `${what}: targets < 44 px`).toEqual([]);
+  });
 }
