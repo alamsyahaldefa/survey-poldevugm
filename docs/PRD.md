@@ -92,7 +92,7 @@ Urutan halaman (14 langkah, sama dengan V3 minus halaman uji keterbacaan):
   - Pengacakan urutan opsi substantif: **dapat diaktifkan lewat konfigurasi** (default mati sampai tim kajian memutuskan, lihat §13). Jika aktif, urutan acak dicatat per respons. Opsi "Tidak ada" dan "Lainnya" selalu di posisi terakhir.
 - **R-09 OCAI.**
   - Satu aspek per layar, kode baris 1A–6D, kolom **Aktual** dan **Harapan**. Di bawah judul aspek tampil "Bagikan tepat 100 poin pada masing-masing kolom untuk setiap aspek."
-  - Catatan: V4 menyebut kolom "Saat ini" di petunjuk tetapi "Aktual" di tabel. Website memakai satu istilah secara konsisten setelah dikonfirmasi tim kajian (§13); default mengikuti tabel V4, "Aktual".
+  - Catatan: V4 semula menyebut kolom "Saat ini" di petunjuk tetapi "Aktual" di tabel. Revisi tim kajian 2026-12-14 menyeragamkan petunjuk menjadi "Aktual" (§13 #10 selesai).
   - Input bilangan bulat 0–100 (`inputmode="numeric"`). Tolak desimal, negatif, dan > 100.
   - **Nilai 0 sah** (V4: "termasuk 0 jika suatu pernyataan sama sekali tidak menggambarkan kondisi"). Kotak kosong **bukan** 0: keempat kotak di kedua kolom harus diisi eksplisit, dan sistem tidak boleh mengisi 0 otomatis.
   - Setiap kolom divalidasi terpisah: Aktual (A+B+C+D) = 100 dan Harapan (A+B+C+D) = 100, untuk masing-masing dari 6 aspek (12 total yang divalidasi).
@@ -227,13 +227,15 @@ Ringkasan butir:
 | IV | OCAI 1–6 | 4 pernyataan × (Aktual, Harapan), total 100 per kolom | 48 |
 
 **Koreksi terhadap V3 yang wajib diterapkan:**
-1. A2 baris 4 menjadi "Prinsip **8** Mission Patriot".
+1. A2 baris 4 menjadi "Prinsip **8** Mission Patriot" (revisi 2026-12-14: "Prinsip 8 Mission Patriot Kementrans").
 2. Hapus data A3 versi lama ("Seberapa familier…") yang tidak dipakai di V3.
 3. Halaman FV1–FV3 hanya muncul di mode pilot (§5.2).
 4. Teks penjelas yang di V3 diringkas atau hilang dikembalikan ke redaksi V4: penutup Bagian I, petunjuk Bagian II dan D9, petunjuk pilihan jamak, paragraf tujuan Bagian IV, pernyataan ilustratif dan penjelasan tabel contoh OCAI, kalimat bantuan, petunjuk per aspek, dan kalimat penutup.
 5. Judul dan pertanyaan A7–A10 dipisah (judul butir tebal, pertanyaan di bawahnya) seperti tata letak V4, bukan digabung dengan tanda "—" seperti V3.
 
-Seluruh teks di `kuesioner_v4.json` sudah dicocokkan kata per kata dengan PDF V4, termasuk jumlah opsi (D1–D8, D9 15/7/7/4, A8 12, A9 14, A10 14) dan jumlah baris matriks (A1 3, A2 4, A3–A6 masing-masing 5).
+**Revisi redaksi tim kajian 2026-12-14** (versi tetap `V4`; tidak ada butir/opsi/baris yang ditambah, dihapus, atau diurutkan ulang, sehingga kode variabel §7.2 tidak berubah): pertanyaan A8 dan A9, baris A2 ke-2–4, baris A4 ke-4, petunjuk OCAI butir 2 dan 5. Teks terbaru ada di `kuesioner_v4.json`; rincian di catatan perubahan proyek.
+
+Seluruh teks di `kuesioner_v4.json` sudah dicocokkan kata per kata dengan PDF V4 (sebelum revisi 2026-12-14), termasuk jumlah opsi (D1–D8, D9 15/7/7/4, A8 12, A9 14, A10 14) dan jumlah baris matriks (A1 3, A2 4, A3–A6 masing-masing 5).
 
 ## 7. Model data dan kode variabel
 
@@ -372,7 +374,7 @@ Jika harus lebih cepat, potong urutan ini: P0 dulu (alur responden, simpan, eksp
 | 7 | Ambang durasi "terlalu cepat" untuk penanda kualitas | Tim kajian | < 5 menit |
 | 8 | Perlu tidaknya mode pilot | Tim kajian | Dibangun (P1) |
 | 9 | Hasil FGD Room 3 yang belum masuk, mobilitas lintas lokasi, dan butir tambahan kejelasan perilaku A2 (catatan V4: belum dimasukkan) | Tim kajian | Konten V4 apa adanya |
-| 10 | Istilah kolom OCAI: "Saat ini" (petunjuk V4) atau "Aktual" (tabel V4) | Tim kajian | "Aktual" |
+| 10 | Istilah kolom OCAI: "Saat ini" (petunjuk V4) atau "Aktual" (tabel V4) | Tim kajian | **Selesai 2026-12-14:** "Aktual" (revisi petunjuk) |
 | 11 | Evaluasi *anchoring bias* saat pilot (syarat V4), misalnya membandingkan berapa banyak responden yang mengisi Harapan identik dengan Aktual | Tim kajian | Dashboard pilot menampilkan % aspek dengan Aktual = Harapan |
 | 12 | Persetujuan platform dan tata kelola data (syarat V4 sebelum distribusi) | Tim kajian + OSDM | Dokumen ini + §9 sebagai bahan pengajuan |
 

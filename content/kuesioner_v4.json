@@ -123,7 +123,7 @@
         "Tidak ada praktik yang secara khusus menonjol (pilihan tunggal)",
         "Lainnya:"
       ],
-      "prompt": "Berdasarkan pengalaman Bapak/Ibu, praktik kerja apa saja yang selama ini paling membantu penyelesaian pekerjaan dan pencapaian target kinerja?",
+      "prompt": "Berdasarkan pengalaman Bapak/Ibu, praktik kerja apa saja di unit kerja Bapak/Ibu yang selama ini paling membantu penyelesaian pekerjaan dan pencapaian target kinerja?",
       "instruction": "Pilih maksimal tiga jawaban. Tidak perlu mengurutkan pilihan.",
       "maxSelect": 3
     },
@@ -145,7 +145,7 @@
         "Tidak mengalami hambatan yang berarti (pilihan tunggal)",
         "Lainnya:"
       ],
-      "prompt": "Berdasarkan pengalaman Bapak/Ibu selama tiga bulan terakhir, faktor apa saja yang paling menghambat penyelesaian pekerjaan dan pencapaian target kinerja?",
+      "prompt": "Berdasarkan pengalaman Bapak/Ibu selama tiga bulan terakhir, faktor apa saja yang paling menghambat penyelesaian pekerjaan dan pencapaian target kinerja Bapak/Ibu?",
       "instruction": "Pilih maksimal tiga jawaban. Tidak perlu mengurutkan pilihan.",
       "maxSelect": 3
     },
@@ -245,9 +245,9 @@
       ],
       "rows": [
         "Nilai dasar ASN BerAKHLAK",
-        "Rancangan nilai budaya IMPACT",
-        "Tiga karakter unggul pegawai: tanggung jawab, problem solver, dan produktif",
-        "Prinsip 8 Mission Patriot"
+        "Rancangan nilai budaya IMPACT (Integrity Meticulousness Perseverance Achievement Curiosity Truth-Based Objectivity) Kementrans",
+        "Tiga karakter unggul pegawai Kementrans: tanggung jawab, problem solver, dan produktif",
+        "Prinsip 8 Mission Patriot Kementrans"
       ]
     },
     "A3": {
@@ -282,7 +282,7 @@
         "Atasan langsung memberikan arahan dan prioritas pekerjaan yang jelas.",
         "Atasan langsung terbuka terhadap masukan dari pegawai.",
         "Atasan langsung memberikan contoh perilaku kerja yang diharapkan.",
-        "Pegawai diberi keleluasaan menyelesaikan persoalan sesuai batas kewenangannya.",
+        "Bawahan/Pegawai diberi keleluasaan menyelesaikan persoalan sesuai batas kewenangannya.",
         "Pekerjaan tertunda karena harus menunggu arahan, disposisi, atau persetujuan."
       ]
     },
@@ -327,10 +327,10 @@
   "ocaiPurpose": "Bagian ini bertujuan memahami karakteristik budaya Kementerian Transmigrasi berdasarkan enam aspek. Jawablah dengan mengacu pada Kementerian Transmigrasi sebagai organisasi, berdasarkan pengalaman dan pengamatan Bapak/Ibu dalam lingkungan pekerjaan.",
   "ocaiIntro": [
     "Setiap aspek terdiri atas empat pernyataan (A, B, C, D). Bacalah seluruh pernyataan sebelum memberikan skor.",
-    "Pada kolom “Saat ini”, bagikan 100 poin ke empat pernyataan sesuai tingkat kesesuaiannya dengan kondisi yang Bapak/Ibu amati sekarang.",
+    "Pada kolom “Aktual”, bagikan 100 poin ke empat pernyataan sesuai tingkat kesesuaiannya dengan kondisi yang Bapak/Ibu amati sekarang.",
     "Pada kolom “Harapan”, bagikan kembali 100 poin secara terpisah sesuai karakteristik organisasi yang Bapak/Ibu harapkan untuk mendukung pelaksanaan mandatnya ke depan.",
     "Berikan poin lebih tinggi pada pernyataan yang lebih menggambarkan kondisi tersebut. Skor dapat berupa bilangan bulat 0–100, termasuk 0 jika suatu pernyataan sama sekali tidak menggambarkan kondisi yang dinilai.",
-    "Pastikan jumlah skor A, B, C, dan D tepat 100 pada masing-masing kolom untuk setiap aspek. Kedua kolom boleh memiliki distribusi yang sama. Tidak ada skor ideal atau jawaban yang paling benar."
+    "Pastikan jumlah skor A, B, C, dan D tepat 100 pada masing-masing kolom aktual dan harapan untuk setiap aspek/pernyataan. Kedua kolom boleh memiliki distribusi yang sama. Tidak ada skor ideal atau jawaban yang paling benar."
   ],
   "ocaiExample": {
     "heading": "Contoh pengalokasian skor",

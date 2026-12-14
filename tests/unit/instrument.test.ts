@@ -40,7 +40,8 @@ describe('instrument counts match V4', () => {
   it('matrix rows A1 3, A2 4, A3–A6 5; scales 5 except A2 (4)', () => {
     expect(matrices.map((m) => m.rows.length)).toEqual([3, 4, 5, 5, 5, 5]);
     expect(matrices.map((m) => m.scale.length)).toEqual([5, 4, 5, 5, 5, 5]);
-    expect(matrices[1].rows[3].label).toBe('Prinsip 8 Mission Patriot');
+    // Revision 2026-12-14 (research team): "… Kementrans" added; the 8 (not 7) is the point.
+    expect(matrices[1].rows[3].label).toBe('Prinsip 8 Mission Patriot Kementrans');
   });
 
   it('A7 has 5 options', () => expect(a7Item.options).toHaveLength(5));
