@@ -7,6 +7,7 @@ const ITEMS = [
   { href: '/admin', label: 'Pemantauan' },
   { href: '/admin/results', label: 'Hasil' },
   { href: '/admin/responses', label: 'Respons' },
+  { href: '/admin/pilot', label: 'Pilot' },
   { href: '/admin/export', label: 'Ekspor' },
   { href: '/admin/settings', label: 'Pengaturan' },
 ];
