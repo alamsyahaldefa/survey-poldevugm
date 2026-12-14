@@ -306,6 +306,8 @@ Satu objek datar dengan kode variabel dari PRD §7.2. Nilai pilihan tunggal beru
 | `POST /api/responses` | publik | Simpan respons lengkap | 201 baru · 200 duplikat id · 409 survei tutup · 422 validasi · 429 rate limit |
 | `POST /api/consent-decline` | publik | Tambah penghitung penolakan | 204 |
 | `POST /api/survey-start` | publik | Tambah penghitung mulai mengisi | 204 |
+
+Kedua penghitung (`consent-decline`, `survey-start`) memakai rate limit per IP yang sama longgarnya dengan `POST /api/responses` (`RATE_LIMIT_SUBMIT_PER_HOUR`, default 60/jam, limiter terpisah per endpoint, di memori). Lewat batas → 429 tanpa menyimpan apa pun; IP tidak disimpan.
 | `GET /api/health` | publik | Cek app + koneksi DB | 200/503 |
 | `POST /api/admin/login` · `POST /api/admin/logout` | publik/admin | Sesi admin | 200/401/429 |
 | `GET/PUT /api/admin/settings` | admin | Baca/ubah pengaturan survei | 200 |

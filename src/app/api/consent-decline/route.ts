@@ -1,20 +1,14 @@
-// POST /api/consent-decline (arch §7, R-01): anonymous counter only.
-// No IP, user agent, or answers are read or stored; nothing is logged.
-import { z } from 'zod';
+// POST /api/consent-decline (arch §7, R-01): anonymous counter, see src/lib/counters/handler.ts.
 import { prisma } from '@/lib/db';
+import { handleCounter } from '@/lib/counters/handler';
+import { createRateLimiter, submitLimitPerHour } from '@/lib/responses/rateLimit';
 
-const bodySchema = z.strictObject({ mode: z.enum(['OFFICIAL', 'PILOT']) });
+const limiter = createRateLimiter(submitLimitPerHour(), 60 * 60 * 1000);
 
-export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return new Response(null, { status: 422 });
-  }
-  const parsed = bodySchema.safeParse(body);
-  if (!parsed.success) return new Response(null, { status: 422 });
-
-  await prisma.consentDecline.create({ data: { mode: parsed.data.mode } });
-  return new Response(null, { status: 204 });
+export function POST(request: Request) {
+  return handleCounter(request, {
+    limiter,
+    now: Date.now,
+    insert: (mode) => prisma.consentDecline.create({ data: { mode } }),
+  });
 }

@@ -22,7 +22,8 @@ const { rowCount } = await client.query('SELECT 1 FROM pg_database WHERE datname
 if (!rowCount) await client.query(`CREATE DATABASE "${dbName}"`);
 await client.end();
 
-const env = { ...process.env, DATABASE_URL: url };
+// Loose limits for the run: every test shares 127.0.0.1 (rate limits are unit-tested).
+const env = { RATE_LIMIT_SUBMIT_PER_HOUR: '5000', ...process.env, DATABASE_URL: url };
 function npx(...args) {
   const r = spawnSync('npx', args, { env, stdio: 'inherit', shell: true });
   if (r.status !== 0) process.exit(r.status ?? 1);
