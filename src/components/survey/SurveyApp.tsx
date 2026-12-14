@@ -179,9 +179,13 @@ export function SurveyApp({
   // Autosave (R-11): debounced, from step 1 on, never while the resume dialog is open.
   const latest = useRef(state);
   latest.current = state;
+  // Set on submit success and on "Berhenti": a debounced save or pagehide flush that runs
+  // before React commits DONE/STOPPED must not write the draft back after clearDraft.
+  const draftClosed = useRef(false);
   const saveDraft = useRef(() => {});
   saveDraft.current = () => {
     const s = latest.current;
+    if (draftClosed.current) return;
     if (pendingResume || s.phase !== 'FILLING' || s.step < 1 || s.consent !== CONSENT_YES) return;
     submissionId.current ??= crypto.randomUUID();
     writeDraft(mode, {
@@ -236,6 +240,7 @@ export function SurveyApp({
   }
 
   function stop() {
+    draftClosed.current = true;
     clearDraft(mode);
     submissionId.current = null;
     setConfirmStop(false);
@@ -341,6 +346,7 @@ export function SurveyApp({
       });
       if (res.status === 200 || res.status === 201) {
         writeDone(mode, new Date());
+        draftClosed.current = true;
         clearDraft(mode);
         dispatch({ type: 'done', now: clock() });
         sending.current = false;
