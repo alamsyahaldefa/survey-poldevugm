@@ -1,7 +1,7 @@
 # Times are UTC (container TZ=UTC). WIB = UTC+7.
 # 02:00 WIB  backup
-0 19 * * * /ops/run.sh backup
+0 19 * * * /ops/run.sh backup >/proc/1/fd/1 2>&1
 # 03:00 WIB  IP/UA retention (30 days after closeAt)
-0 20 * * * /ops/run.sh retention
+0 20 * * * /ops/run.sh retention >/proc/1/fd/1 2>&1
 # hourly     expired admin sessions
-7 * * * * /ops/run.sh sessions
+7 * * * * /ops/run.sh sessions >/proc/1/fd/1 2>&1
