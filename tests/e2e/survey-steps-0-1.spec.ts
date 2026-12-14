@@ -65,6 +65,37 @@ test.describe('step 0 — intro and consent', () => {
     expect(await countDeclines()).toBeGreaterThan(before);
     await expectNoSeriousAxe(page);
   });
+
+  test('"Ya" sends the anonymous start counter once (mode only), not the decline', async ({
+    page,
+  }) => {
+    const calls = trackApiCalls(page);
+    await openSurvey(page);
+    await page.getByRole('radio', { name: consentYes }).check();
+    const [res] = await Promise.all([
+      page.waitForResponse((r) => r.url().endsWith('/api/survey-start')),
+      page.getByRole('button', { name: ui.nav.next }).click(),
+    ]);
+    expect(res.status()).toBe(204);
+    expect(res.request().postDataJSON()).toEqual({ mode: 'OFFICIAL' });
+    // Back to the intro and forward again: still one call in this page load.
+    await page.getByRole('button', { name: ui.nav.back }).click();
+    await page.getByRole('button', { name: ui.nav.next }).click();
+    await expect(page.getByRole('group', { name: v4.qs.D1.title, exact: true })).toBeVisible();
+    expect(calls.filter((u) => u.endsWith('/api/survey-start'))).toHaveLength(1);
+    expect(calls.every((u) => u.endsWith('/api/survey-start'))).toBe(true);
+    // Table holds only id, mode and time (project rules "Privasi").
+    const client = new pg.Client({ connectionString: e2eDatabaseUrl() });
+    await client.connect();
+    try {
+      const r = await client.query(
+        "SELECT column_name FROM information_schema.columns WHERE table_name = 'survey_starts' ORDER BY 1",
+      );
+      expect(r.rows.map((x) => x.column_name)).toEqual(['id', 'mode', 'startedAt']);
+    } finally {
+      await client.end();
+    }
+  });
 });
 
 test.describe('step 1 — profile D1–D9', () => {
@@ -123,6 +154,7 @@ test.describe('step 1 — profile D1–D9', () => {
     await expect(d9.getByRole('radio', { name: v4.org[1][2], exact: true })).toBeChecked();
     await expect(d8.getByRole('radio', { name: v4.qs.D8.options[1] })).toBeChecked();
 
-    expect(calls).toEqual([]); // no network on step changes
+    // The anonymous start counter (mode only) is the one allowed call before submit.
+    expect(calls.filter((u) => !u.endsWith('/api/survey-start'))).toEqual([]); // no network on step changes
   });
 });

@@ -134,6 +134,7 @@ sequenceDiagram
 ```
 
 - Pilihan **Tidak** di persetujuan: `POST /api/consent-decline {mode}` menambah satu baris tanpa IP/UA, lalu tampil halaman terima kasih.
+- Pilihan **Ya** lalu *Lanjutkan*: `POST /api/survey-start {mode}` (sekali per muat halaman, tidak ditunggu; perpindahan langkah tetap tanpa jaringan) menambah satu baris `survey_starts` tanpa IP/UA/jawaban/ID. Dipakai di halaman Pilot: putus di tengah ≈ mulai − selesai (perkiraan).
 - **Berhenti dan hapus** (R-11a): hanya menghapus `localStorage`, tanpa panggilan server.
 - **Gagal jaringan:** jawaban tetap di memori dan `localStorage`; tombol *Coba lagi* mengirim ulang dengan `submission_id` yang sama.
 
@@ -304,6 +305,7 @@ Satu objek datar dengan kode variabel dari PRD §7.2. Nilai pilihan tunggal beru
 | `GET /api/config` | publik | Status survei, pilot aktif, pengacakan, versi | 200 |
 | `POST /api/responses` | publik | Simpan respons lengkap | 201 baru · 200 duplikat id · 409 survei tutup · 422 validasi · 429 rate limit |
 | `POST /api/consent-decline` | publik | Tambah penghitung penolakan | 204 |
+| `POST /api/survey-start` | publik | Tambah penghitung mulai mengisi | 204 |
 | `GET /api/health` | publik | Cek app + koneksi DB | 200/503 |
 | `POST /api/admin/login` · `POST /api/admin/logout` | publik/admin | Sesi admin | 200/401/429 |
 | `GET/PUT /api/admin/settings` | admin | Baca/ubah pengaturan survei | 200 |

@@ -138,6 +138,7 @@ export function SurveyApp({
   // One id per filled-in survey: retries and double clicks reuse it (idempotent, R-12).
   const submissionId = useRef<string | null>(null);
   const sending = useRef(false);
+  const started = useRef(false);
   const honeypot = useRef<HTMLInputElement>(null);
   // R-13: marker from an earlier submission in this browser (null during prerender).
   const alreadyDone = useSyncExternalStore(
@@ -294,6 +295,7 @@ export function SurveyApp({
       if (state.consent === CONSENT_NO) return decline();
     }
     const result = schemas[state.step].safeParse(state.answers);
+    if (current.kind === 'intro' && result.success) countStart();
     if (!result.success) {
       const errors =
         current.kind === 'ocai'
@@ -366,6 +368,20 @@ export function SurveyApp({
     }
     sending.current = false;
     setSend({ status: 'failed', message });
+  }
+
+  // Anonymous start counter: once per page load, fire-and-forget (the step change never waits
+  // for the network). Body = mode only. A resumed draft skips consent, so it is not recounted;
+  // a discarded draft or a new device/browser is.
+  function countStart() {
+    if (started.current) return;
+    started.current = true;
+    fetch('/api/survey-start', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ mode }),
+      keepalive: true,
+    }).catch(() => {});
   }
 
   async function decline() {

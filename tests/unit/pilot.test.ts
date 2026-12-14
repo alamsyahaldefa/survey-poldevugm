@@ -44,7 +44,7 @@ describe('computePilot', () => {
     row(3, 1200, { FV1: 4, FV_NOTE: '   ', ...sameAspects(2) }),
     row(4, 1800, { FV1: 1, FV_NOTE: 'OCAI berat' }),
   ];
-  const s = computePilot(rows, 2, 10);
+  const s = computePilot(rows, { declines: 2, starts: 7, completed: 5 }, 10);
 
   it('distributes FV answers over the five options', () => {
     const fv1 = s.fv.find((f) => f.key === 'FV1')!;
@@ -66,6 +66,12 @@ describe('computePilot', () => {
     expect(s.consent).toEqual({ declines: 2, responses: 4, declineRate: 2 / 6 });
   });
 
+  it('estimates drop-out as starts − completed, never below 0', () => {
+    expect(s.funnel).toEqual({ starts: 7, completed: 5, dropout: 2, dropoutRate: 2 / 7 });
+    const more = computePilot([], { declines: 0, starts: 1, completed: 3 }, 10);
+    expect(more.funnel.dropout).toBe(0);
+  });
+
   it('counts aspects with Aktual = Harapan per respondent (0–6)', () => {
     expect(s.anchoring.dist.map((d) => d.count)).toEqual([2, 0, 1, 0, 0, 0, 1]);
     expect(s.anchoring.aspectShare).toBe(8 / 24);
@@ -73,7 +79,8 @@ describe('computePilot', () => {
   });
 
   it('handles no data without dividing by zero', () => {
-    const e = computePilot([], 0, 10);
+    const e = computePilot([], { declines: 0, starts: 0, completed: 0 }, 10);
+    expect(e.funnel.dropoutRate).toBeNull();
     expect(e.duration.median).toBeNull();
     expect(e.consent.declineRate).toBeNull();
     expect(e.anchoring.aspectShare).toBeNull();

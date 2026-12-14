@@ -69,6 +69,16 @@ model ConsentDecline {
   @@map("consent_declines")
 }
 
+// Anonymous "started filling" counter: one row when consent = Ya. Mode + time only:
+// no IP, user agent, answers or submission id (same rule as consent_declines).
+model SurveyStart {
+  id        Int      @id @default(autoincrement())
+  mode      Mode
+  startedAt DateTime @default(now()) @db.Timestamptz
+
+  @@map("survey_starts")
+}
+
 // Per-unit population (R-22). When non-empty, Σ population overrides SurveySettings.totalPopulation.
 model UnitPopulation {
   d8Code     Int

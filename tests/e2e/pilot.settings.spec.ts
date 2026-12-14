@@ -26,7 +26,9 @@ const ROWS = [
 
 test.beforeAll(() =>
   withDb(async (db) => {
-    await db.query('TRUNCATE response_meta, responses, consent_declines RESTART IDENTITY CASCADE');
+    await db.query(
+      'TRUNCATE response_meta, responses, consent_declines, survey_starts RESTART IDENTITY CASCADE',
+    );
     for (const [i, r] of ROWS.entries()) {
       await db.query(
         `INSERT INTO responses (id, mode, "instrumentVersion", "submittedAt", "durationSec",
@@ -43,10 +45,16 @@ test.beforeAll(() =>
       );
     }
     await db.query(`INSERT INTO consent_declines (mode) VALUES ('PILOT'), ('OFFICIAL')`);
+    await db.query(
+      `INSERT INTO survey_starts (mode) SELECT 'PILOT'::"Mode" FROM generate_series(1, 6)
+       UNION ALL SELECT 'OFFICIAL'::"Mode"`,
+    );
   }),
 );
 test.afterAll(() =>
-  withDb((db) => db.query('TRUNCATE response_meta, responses, consent_declines RESTART IDENTITY')),
+  withDb((db) =>
+    db.query('TRUNCATE response_meta, responses, consent_declines, survey_starts RESTART IDENTITY'),
+  ),
 );
 
 test('pilot page: pilot only, excluded left out, all blocks', async ({ page }) => {
@@ -60,6 +68,13 @@ test('pilot page: pilot only, excluded left out, all blocks', async ({ page }) =
   const six = page.getByRole('list', { name: 'Sebaran jumlah aspek identik' }).locator('li').last();
   await expect(six).toContainText('6 aspek');
   await expect(six).toContainText('1 (33,3%)');
+  // 6 starts, 4 pilot responses sent (excluded one included) → 2 dropped out (33,3%).
+  const stat = (label: string) =>
+    page.locator('.admin-stat').filter({ hasText: label }).locator('.admin-stat-value');
+  await expect(stat('Mulai mengisi')).toHaveText('6');
+  await expect(stat('Selesai (terkirim)')).toHaveText('4');
+  await expect(stat('Putus di tengah (perkiraan)')).toHaveText('2 (33,3%)');
+  await expect(page.getByText(/Angka ini perkiraan/)).toBeVisible();
   await audit(page, 'pilot page');
 });
 

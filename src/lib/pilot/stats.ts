@@ -35,6 +35,8 @@ export interface PilotStats {
     inTarget: number | null;
   };
   consent: { declines: number; responses: number; declineRate: number | null };
+  /** Estimate: starts can be counted twice (discarded draft, other browser), see the page note. */
+  funnel: { starts: number; completed: number; dropout: number; dropoutRate: number | null };
   anchoring: {
     n: number;
     dist: Share[]; // code 0..6 = number of aspects with Aktual = Harapan
@@ -59,7 +61,15 @@ export function quantile(sorted: number[], q: number): number | null {
 export const TARGET_MIN_SEC = 16 * 60;
 export const TARGET_MAX_SEC = 25 * 60;
 
-export function computePilot(rows: PilotRow[], declines: number, threshold: number): PilotStats {
+export interface PilotCounts {
+  declines: number;
+  starts: number;
+  /** All submitted pilot responses, excluded ones included (they did finish). */
+  completed: number;
+}
+
+export function computePilot(rows: PilotRow[], counts: PilotCounts, threshold: number): PilotStats {
+  const { declines } = counts;
   const n = rows.length;
   const fv = fvItems.map((item) => {
     const values = rows
@@ -105,6 +115,12 @@ export function computePilot(rows: PilotRow[], declines: number, threshold: numb
       inTarget: ratio(inTarget, n),
     },
     consent: { declines, responses: n, declineRate: ratio(declines, declines + n) },
+    funnel: {
+      starts: counts.starts,
+      completed: counts.completed,
+      dropout: Math.max(0, counts.starts - counts.completed),
+      dropoutRate: ratio(Math.max(0, counts.starts - counts.completed), counts.starts),
+    },
     anchoring: {
       n,
       dist: [0, 1, 2, 3, 4, 5, 6].map((k) => {

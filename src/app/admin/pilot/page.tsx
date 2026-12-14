@@ -23,8 +23,8 @@ export default function PilotPage() {
 async function PilotView() {
   await connection();
   if (!(await currentAdmin())) redirect('/admin/login?next=/admin/pilot');
-  const { rows, declines, threshold } = await loadPilot();
-  const s = computePilot(rows, declines, threshold);
+  const { rows, counts, threshold } = await loadPilot();
+  const s = computePilot(rows, counts, threshold);
 
   return (
     <>
@@ -132,6 +132,38 @@ async function PilotView() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="card" aria-labelledby="pilot-funnel">
+        <h2 id="pilot-funnel">Mulai, selesai, dan putus di tengah</h2>
+        <dl className="admin-cards">
+          {(
+            [
+              ['Mulai mengisi', formatInt(s.funnel.starts)],
+              ['Selesai (terkirim)', formatInt(s.funnel.completed)],
+              [
+                'Putus di tengah (perkiraan)',
+                `${formatInt(s.funnel.dropout)} (${formatRate(s.funnel.dropoutRate)})`,
+              ],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="admin-stat">
+              <dt>{label}</dt>
+              <dd>
+                <span className="admin-stat-value">{value}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="admin-hint">
+          Mulai = responden yang memilih &quot;Ya&quot; pada persetujuan lalu lanjut (dihitung tanpa
+          IP, perangkat, atau jawaban). Selesai = semua respons pilot yang terkirim, termasuk yang
+          dikecualikan. Putus di tengah = mulai − selesai, persentase terhadap mulai. Angka ini
+          perkiraan: responden yang mulai lagi di browser atau perangkat lain, atau yang drafnya
+          terhapus, terhitung mulai lebih dari sekali, sehingga angka putus bisa sedikit lebih
+          tinggi dari kenyataan. Draf yang dilanjutkan di browser yang sama tidak dihitung ulang.
+          Penghitung ini baru berjalan sejak 14 Desember 2026.
+        </p>
       </section>
 
       <section className="card" aria-labelledby="pilot-consent">

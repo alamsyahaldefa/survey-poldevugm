@@ -274,6 +274,7 @@ response_meta (response_id uuid pk fk, ip_address inet null, user_agent text nul
                  -- dipisah dari responses; akses terbatas, dihapus saat retensi (§9)
 
 consent_declines (id, declined_at, mode)   -- tanpa IP/UA
+survey_starts (id, started_at, mode)       -- tanpa IP/UA/jawaban/ID; dikirim saat persetujuan = Ya
 unit_population (d8_code, d9_code, population)
 admin_users (id, email, password_hash, created_at, last_login_at)
 audit_log (id, admin_id, action, detail jsonb, at)

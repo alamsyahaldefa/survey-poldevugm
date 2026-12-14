@@ -49,7 +49,8 @@ test('fill to step 5, reload, continue: answers are still there', async ({ page 
     page.getByRole('group', { name: v4.qs.D1.title }).getByRole('radio').first(),
   ).toBeChecked();
   // No answers left the browser.
-  expect(calls).toEqual([]);
+  // The anonymous start counter (mode only) is the one allowed call before submit.
+  expect(calls.filter((u) => !u.endsWith('/api/survey-start'))).toEqual([]);
 });
 
 test('"Mulai ulang" deletes the draft and starts empty', async ({ page }) => {
@@ -95,7 +96,8 @@ test('"Berhenti dan hapus jawaban saya" deletes the draft and sends nothing', as
   await page.getByRole('button', { name: ui.stopConfirm.confirm }).click();
   await expect(page.getByRole('heading', { level: 2, name: ui.stopped.title })).toBeVisible();
   expect(await draft(page)).toBeNull();
-  expect(calls).toEqual([]);
+  // The anonymous start counter (mode only) is the one allowed call before submit.
+  expect(calls.filter((u) => !u.endsWith('/api/survey-start'))).toEqual([]);
   await openSurvey(page);
   await expect(resumeHeading(page)).toHaveCount(0);
 });

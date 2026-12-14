@@ -80,7 +80,8 @@ test('steps 2–6 show V4 text, pass axe, and need no network', async ({ page })
     await next(page);
   }
   await expectSection(page, 3);
-  expect(calls).toEqual([]);
+  // The anonymous start counter (mode only) is the one allowed call before submit.
+  expect(calls.filter((u) => !u.endsWith('/api/survey-start'))).toEqual([]);
 });
 
 test('matrix: table on desktop, cards with full labels on phone; touch ≥ 44 px', async ({

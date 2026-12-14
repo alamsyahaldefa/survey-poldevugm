@@ -142,7 +142,8 @@ test('aspect 1: wrong input is rejected, correct input continues', async ({ page
   await expect(form(page).getByRole('table', { name: v4.ocaiExample.heading })).toBeVisible();
 
   expect(await page.content()).not.toMatch(CULTURE_NAMES);
-  expect(calls).toEqual([]);
+  // The anonymous start counter (mode only) is the one allowed call before submit.
+  expect(calls.filter((u) => !u.endsWith('/api/survey-start'))).toEqual([]);
   await expectNoHorizontalScroll(page);
   await expectNoSeriousAxe(page);
 });

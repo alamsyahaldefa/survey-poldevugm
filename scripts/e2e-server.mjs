@@ -35,6 +35,7 @@ const DATA_TABLES = [
   'response_meta',
   'responses',
   'consent_declines',
+  'survey_starts',
   'admin_sessions',
   'audit_log',
 ];
