@@ -55,7 +55,7 @@ test('pilot page: pilot only, excluded left out, all blocks', async ({ page }) =
   await expect(page.getByText('Respons pilot: 3')).toBeVisible();
   await expect(page.getByText('Butir A4 membingungkan')).toBeVisible();
   await expect(page.getByText('Kolom OCAI berat')).toHaveCount(0); // excluded
-  await expect(page.getByText(/Median.*16 mnt 40 dtk/s).first()).toBeVisible();
+  await expect(page.getByText(/Median[\s\S]*16 mnt 40 dtk/).first()).toBeVisible();
   await expect(page.getByText(/Menolak persetujuan:\s*1/)).toBeVisible();
   const six = page.getByRole('list', { name: 'Sebaran jumlah aspek identik' }).locator('li').last();
   await expect(six).toContainText('6 aspek');

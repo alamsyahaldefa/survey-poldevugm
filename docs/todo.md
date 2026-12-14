@@ -177,6 +177,7 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 ### Pilot (P1)
 - [ ] Deploy produksi; aktifkan `/pilot`; bagikan ke peserta pilot
 - [ ] Pantau 3–5 hari: durasi (target 16–25 menit), tingkat putus, error
+  - Alat: halaman Admin → Pilot (FV1–FV3, FV_NOTE, kuartil durasi, persetujuan ditolak vs respons, anchoring 0–6) + CSV pilot
 - [ ] Analisis FV1–FV3 + catatan
 - [ ] Evaluasi *anchoring bias*: % aspek dengan Aktual = Harapan
 - [ ] Rekap temuan untuk tim kajian
