@@ -376,8 +376,7 @@
   "ocaiPageInstruction": "Bagikan tepat 100 poin pada masing-masing kolom untuk setiap aspek.",
   "ocaiColumns": {
     "CUR": "Aktual",
-    "PREF": "Harapan",
-    "_catatan": "V4 memakai 'Saat ini' di petunjuk tetapi 'Aktual' di tabel; perlu diseragamkan oleh tim kajian"
+    "PREF": "Harapan"
   },
   "dims": [
     {

@@ -211,6 +211,17 @@ Netral pendukung (bukan aksen): teks redup `#4a5468`, bingkai dekoratif `#c9d0e4
 
 Seluruh teks diambil dari **V4** dan disediakan di `kuesioner_v4.json`. Konten disimpan sebagai file konfigurasi di repositori, tidak di-*hardcode* di komponen. Konten dikunci selama survei berjalan; setiap perubahan menaikkan `INSTRUMENT_VERSION`.
 
+**Sumber kebenaran sejak 2026-12-14.** Sejak revisi redaksi tim kajian 2026-12-14, `content/kuesioner_v4.json` adalah sumber kebenaran teks instrumen. PDF V4 di `docs/reference/` belum memuat 8 revisi redaksi tersebut. Sampai dokumen terbaru dari tim kajian tersedia, pemeriksaan kesesuaian V4 membandingkan ke JSON ditambah daftar revisi berikut (selain itu, JSON harus sama kata per kata dengan PDF V4):
+
+1. A8, pertanyaan: + "di unit kerja Bapak/Ibu".
+2. A9, pertanyaan: + "Bapak/Ibu" di akhir.
+3. A2 baris 2: "Rancangan nilai budaya IMPACT (Integrity Meticulousness Perseverance Achievement Curiosity Truth-Based Objectivity) Kementrans".
+4. A2 baris 3: "Tiga karakter unggul pegawai Kementrans: …".
+5. A2 baris 4: "Prinsip 8 Mission Patriot Kementrans".
+6. A4 baris 4: "Bawahan/Pegawai diberi keleluasaan …".
+7. Petunjuk OCAI butir 2: kolom "Saat ini" → "Aktual".
+8. Petunjuk OCAI butir 5: "… masing-masing kolom aktual dan harapan untuk setiap aspek/pernyataan …".
+
 Ringkasan butir:
 
 | Bagian | Butir | Tipe | Jumlah isian |
