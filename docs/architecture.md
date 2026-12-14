@@ -371,7 +371,7 @@ Implementasi: `src/lib/scoring/ocai.ts` (skor per responden, rata-rata, per aspe
 | Penyadapan | HTTPS + HSTS via Caddy |
 | Spam/bot submit | Honeypot, rate limit per IP (60/jam, in-memory; cukup untuk 1 instance), validasi ketat |
 | Pengisian ganda | Penanda lokal + `FLAG_DUP` untuk ditinjau admin (bukan blokir) |
-| XSS | React escaping; teks "Lainnya" tidak pernah dirender sebagai HTML; CSP ketat (`default-src 'self'`) |
+| XSS | React escaping; teks "Lainnya" tidak pernah dirender sebagai HTML; CSP `default-src 'self'` tanpa sumber pihak ketiga (`src/lib/security/headers.ts`). `script-src` memuat `'unsafe-inline'` karena App Router mengalirkan payload lewat `<script>` inline; nonce per permintaan akan membuat halaman prerender menjadi dinamis penuh. Tanpa `'unsafe-eval'` di produksi (zod `jitless`) |
 | CSRF admin | Cookie `SameSite=Lax` + token CSRF pada mutasi |
 | Brute force login | Rate limit per IP + per email, jeda progresif |
 | Formula injection di Excel | Escaping saat ekspor |

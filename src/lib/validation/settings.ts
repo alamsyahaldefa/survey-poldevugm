@@ -2,6 +2,7 @@
 //
 // Schedule times are entered and shown in WIB (UTC+7, no DST), independent of the server
 // or browser time zone: "YYYY-MM-DDTHH:mm" from <input type="datetime-local">, '' = none.
+import './zod';
 import { z } from 'zod';
 import { dateToWib, wibToDate } from '@/lib/time/wib';
 

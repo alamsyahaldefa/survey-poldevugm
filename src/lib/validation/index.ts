@@ -2,6 +2,7 @@
 // (stepSchemas, on "Lanjutkan") and on the server (responseSchema, on submit → 422).
 //
 // Issue messages are keys of ui_strings.json `errors` (ErrorCode), never display text.
+import './zod';
 import { z } from 'zod';
 import {
   a7Item,

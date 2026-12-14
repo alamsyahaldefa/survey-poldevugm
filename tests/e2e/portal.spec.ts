@@ -47,7 +47,10 @@ test('logo is about 40 px high and not distorted', async ({ page }) => {
   expect(Math.abs(box!.width / box!.height - 1775 / 462)).toBeLessThan(0.05);
 });
 
-test('skip link moves focus to the main content', async ({ page }) => {
+test('skip link moves focus to the main content', async ({ page, browserName }) => {
+  // Safari only moves to links with Tab when "Press Tab to highlight each item" is on
+  // (Option-Tab otherwise); WebKit in Playwright follows that default.
+  test.skip(browserName === 'webkit', 'Safari: Tab skips links by default');
   await page.goto('/');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: p.skipLink });

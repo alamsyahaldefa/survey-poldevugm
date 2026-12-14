@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3100;
 
+/** Respondent specs that also run on WebKit (iPhone) and Chromium mobile (Pixel). */
+const COMPAT_SPECS = ['**/portal.spec.ts', '**/consent-gate.spec.ts', '**/survey-*.spec.ts'];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -27,6 +30,20 @@ export default defineConfig({
     {
       name: 'desktop-1280',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+    },
+    // Compatibility (todo Minggu 4): respondent flow on a phone engine other than desktop
+    // Chromium. WebKit stands in for Safari iOS; Pixel 7 is Chromium with mobile UA, touch,
+    // DPR 2.6. Only the respondent specs; the a11y sweep and admin specs stay on the two above.
+    {
+      name: 'webkit-iphone',
+      testMatch: COMPAT_SPECS,
+      timeout: 90_000, // WebKit on Windows runs the long flows ~3× slower than Chromium
+      use: { ...devices['iPhone 13'] },
+    },
+    {
+      name: 'chromium-pixel',
+      testMatch: COMPAT_SPECS,
+      use: { ...devices['Pixel 7'] },
     },
     {
       name: 'settings',

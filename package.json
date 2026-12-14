@@ -17,6 +17,7 @@
     "db:seed": "prisma db seed",
     "admin:create": "tsx scripts/admin-create.ts",
     "survey:open": "tsx scripts/survey-open.ts",
+    "load:test": "tsx scripts/load-test.ts",
     "test:e2e": "playwright test",
     "check:bundle": "node scripts/check-bundle.mjs"
   },

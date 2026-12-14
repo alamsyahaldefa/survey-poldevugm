@@ -1,6 +1,7 @@
 // PATCH /api/admin/responses/:id (R-24). Shared by the admin form and the server.
 // Responses are never deleted: only excluded = true/false. A reason is required both to
 // exclude and to undo an exclusion (the undo reason goes to the audit log).
+import './zod';
 import { z } from 'zod';
 
 export const REASON_MIN = 5;

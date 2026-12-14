@@ -151,17 +151,17 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 
 ### Aksesibilitas (P0)
 - [x] Tes axe di Playwright untuk semua langkah survei (0 serius/kritis) — `tests/e2e/a11y.spec.ts`, `a11y.settings.spec.ts`: semua langkah kosong/galat/terisi + halaman status
-- [ ] Lighthouse Accessibility ≥ 95
+- [x] Lighthouse Accessibility ≥ 95 — mobile 2026-12-14: `/` 100, langkah 0 100, OCAI aspek 1 100 (Performance `/` 89, langkah 0 100)
 - [x] Uji keyboard penuh (tanpa mouse) — otomatis: Tab/Spasi/ketik dari persetujuan sampai kirim, fokus ≥ 3 px, urutan atas→bawah
 - [ ] Uji TalkBack (Android) dan NVDA atau VoiceOver
 - [x] Cek kontras palet Poldev UGM (menggantikan V3; axe 0 serius/kritis di semua tes e2e)
 - [x] Reflow 320 px dan zoom 200% tanpa scroll horizontal; target sentuh ≥ 44 px (otomatis, viewport 320 dan 640 px)
 
 ### Kinerja dan kompatibilitas (P0)
-- [ ] Bundle JS awal survei ≤ 250 KB gzip dan OCAI tetap chunk terpisah (`check:bundle` di CI setelah build) — dicek ulang setelah semua langkah selesai
+- [x] Bundle JS awal survei ≤ 250 KB gzip dan OCAI tetap chunk terpisah — 191,0 KB (polyfill `noModule` tidak dihitung; logo tanpa `next/image`). `check:bundle` di CI menunggu GitHub Actions
 - [ ] Uji di throttling 3G lambat
-- [ ] Uji di WebView WhatsApp (Android), Safari iOS, Chrome Android, browser desktop
-- [ ] Uji beban ringan: ±300 submit dalam 10 menit
+- [ ] Uji di WebView WhatsApp (Android), Safari iOS, Chrome Android, browser desktop — otomatis: proyek Playwright `webkit-iphone` dan `chromium-pixel` (alur responden); perangkat nyata masih manual
+- [ ] Uji beban ringan: ±300 submit dalam 10 menit — skrip siap (`npm run load:test`, deploy/README.md); belum dijalankan ke staging (staging belum ada)
 
 ### Operasional (P0)
 - [ ] Container `cron`: backup harian terenkripsi ke object storage (arch §11)
@@ -170,7 +170,7 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 - [ ] Uptime monitor ke `/api/health` + notifikasi
 - [ ] Error tracking dengan scrubbing body
 - [ ] Rotasi log 14 hari; pastikan log tanpa IP dan jawaban
-- [ ] Header keamanan: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`
+- [x] Header keamanan: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy` (`src/lib/security/headers.ts`; HSTS juga di Caddy)
 - [ ] Pipeline deploy tag → produksi (arch §14)
 - [ ] `docs/runbook.md`: deploy, rollback, restore, buka/tutup survei, ekspor, buat admin
 

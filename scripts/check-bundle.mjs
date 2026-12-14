@@ -25,9 +25,16 @@ for (const { page, budget: BUDGET_KB, forbid } of PAGES) {
     process.exit(1);
   }
   const html = readFileSync(htmlPath, 'utf8');
+  // <script noModule> (legacy polyfills, ~39 KB) is never downloaded by browsers that
+  // support modules, i.e. every browser the survey targets: not part of the initial JS.
+  const legacy = new Set(
+    [...html.matchAll(/<script[^>]*\bsrc="\/_next\/(static\/[^"]+?\.js)"[^>]*\bnoModule\b/gi)].map(
+      (m) => m[1],
+    ),
+  );
   const scripts = [
     ...new Set([...html.matchAll(/\/_next\/(static\/[^"'\s]+?\.js)/g)].map((m) => m[1])),
-  ];
+  ].filter((src) => !legacy.has(src));
   let total = 0;
   const leaks = new Set();
   for (const src of scripts) {
@@ -38,7 +45,7 @@ for (const { page, budget: BUDGET_KB, forbid } of PAGES) {
   }
   const kb = total / 1024;
   console.log(
-    `/${page === 'index' ? '' : page}: ${scripts.length} scripts, ${kb.toFixed(1)} KB gzip (budget ${BUDGET_KB} KB)`,
+    `/${page === 'index' ? '' : page}: ${scripts.length} scripts, ${kb.toFixed(1)} KB gzip (budget ${BUDGET_KB} KB; ${legacy.size} noModule skipped)`,
   );
   if (kb > BUDGET_KB) {
     console.error(`  FAIL: initial JS over budget by ${(kb - BUDGET_KB).toFixed(1)} KB`);

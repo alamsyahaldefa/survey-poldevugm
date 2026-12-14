@@ -41,3 +41,20 @@ COMPOSE=(docker compose -f docker-compose.prod.yml -f /srv/edge/dpi-override.yml
 
 Edit `/srv/edge/Caddyfile`, then `cd /srv/edge && sudo docker compose restart caddy`
 (the file is bind-mounted; `caddy reload` does not see a replaced file).
+
+## Light load test (staging only)
+
+`npm run load:test -- --url https://<staging-host> --count 300 --minutes 10` sends ~300 valid
+submissions over 10 minutes (mode PILOT by default, plus 10 repeated `submissionId`s that must
+answer 200 without adding rows). The script refuses the production host.
+
+Before the run on staging: survey open and pilot enabled; `RATE_LIMIT_SUBMIT_PER_HOUR=1000` in
+the app environment (all requests come from one IP; the default 60/hour answers 429), then
+restore it. Pass: every new submission 201, duplicates 200, p95 < 2 s. Afterwards check the
+PILOT count on the monitoring page.
+
+## Security headers
+
+Set by the app on every route (`src/lib/security/headers.ts`): CSP, `X-Content-Type-Options`,
+`Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`.
+HSTS is set by Caddy (same value as the app). Check: `curl -sI https://survey-poldevugm.com/`.

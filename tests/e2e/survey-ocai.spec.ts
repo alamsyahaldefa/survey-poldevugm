@@ -158,7 +158,9 @@ test('reflow at 320 px: no horizontal scroll on OCAI screens', async ({ page }) 
 
 test('no accidental changes: wheel ignored, arrows step by 1, "e", "+", "," rejected', async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === 'webkit', 'mouse.wheel is not supported in mobile WebKit');
   await gotoOcaiIntro(page);
   await next(page);
   const a = cell(page, '1A', CUR);
