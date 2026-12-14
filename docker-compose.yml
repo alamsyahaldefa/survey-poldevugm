@@ -1,15 +1,17 @@
-# Production survey stack (app + db). TLS and routing are done by the shared
-# edge proxy (deploy/edge), reached over the external network "edge".
-#   docker compose up -d --build        (see deploy/README.md)
+# Production survey stack (app + db + cron). TLS and routing are done by the
+# shared edge proxy (deploy/edge), reached over the external network "edge".
+# Deploy and operations: docs/runbook.md.
 name: survei-kementrans
 
 x-logging: &logging
   driver: json-file
-  options: { max-size: '10m', max-file: '5' }
+  # Docker rotates by size, not by day: 14 files x 10 MB holds well over 14 days
+  # of this app's output (JSON lines, no IP/answers/tokens; arch §12).
+  options: { max-size: '10m', max-file: '14' }
 
 services:
   app:
-    image: survei-kementrans/app:latest
+    image: ${APP_IMAGE:-survei-kementrans/app}:${APP_TAG:-latest}
     build: .
     env_file: .env
     environment:
@@ -24,7 +26,7 @@ services:
     logging: *logging
 
   migrate:
-    image: survei-kementrans/app:latest
+    image: ${APP_IMAGE:-survei-kementrans/app}:${APP_TAG:-latest}
     profiles: [tools]
     env_file: .env
     environment:
@@ -32,6 +34,21 @@ services:
     command: ['sh', '-c', 'npx prisma migrate deploy && npx tsx prisma/seed.ts']
     depends_on:
       db: { condition: service_healthy }
+
+  cron:
+    image: survei-kementrans/cron:latest
+    build: deploy/cron
+    env_file: .env
+    environment:
+      TZ: UTC
+      PGHOST: db
+    volumes:
+      - backups:/backups
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *logging
 
   db:
     image: postgres:19-alpine
@@ -57,3 +74,4 @@ networks:
 
 volumes:
   pgdata:
+  backups:

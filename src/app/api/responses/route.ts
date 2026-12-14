@@ -1,3 +1,5 @@
+import { log } from '@/lib/observability/log';
+import { reportError } from '@/lib/observability/sentry';
 // POST /api/responses — see src/lib/responses/submit.ts. Errors are logged by name only:
 // no body, answers, IP or user agent ever reach the log.
 import { Prisma } from '@/generated/prisma/client';
@@ -38,7 +40,12 @@ export async function POST(request: Request) {
   try {
     return await handleSubmit(request, deps);
   } catch (err) {
-    console.error('POST /api/responses failed:', err instanceof Error ? err.name : 'unknown');
+    log.error('request failed', {
+      route: '/api/responses',
+      method: 'POST',
+      errorName: err instanceof Error ? err.name : 'unknown',
+    });
+    void reportError(err, '/api/responses');
     return Response.json({ error: 'server' }, { status: 500 });
   }
 }

@@ -17,15 +17,14 @@ Caddy trusts `CF-Connecting-IP` only from Cloudflare ranges (`/srv/edge/.env`,
 ## Survey app (`~survey/survei-kementrans`)
 
 `.env` (chmod 600, created on the server, never committed): `POSTGRES_DB`,
-`POSTGRES_USER`, `POSTGRES_PASSWORD`, `SESSION_SECRET`, `FINGERPRINT_SECRET`, `APP_URL`.
+`POSTGRES_USER`, `POSTGRES_PASSWORD`, `SESSION_SECRET`, `FINGERPRINT_SECRET`, `APP_URL`,
+`BACKUP_ENCRYPTION_KEY` (+ optional backup/Sentry variables, see `docs/runbook.md` §8).
+
+Deploy, rollback, backup/restore, admin accounts: **`docs/runbook.md`**. Short form:
 
 ```bash
 git archive HEAD | ssh survey@VPS 'tar -x -C ~/survei-kementrans'   # from a workstation
-cd ~/survei-kementrans
-sudo docker compose build
-sudo docker compose run --rm migrate          # prisma migrate deploy + seed
-sudo docker compose up -d --wait app
-sudo docker compose exec -it app npx tsx scripts/admin-create.ts --email <email>
+ssh survey@VPS 'cd ~/survei-kementrans && deploy/deploy.sh --build'
 ```
 
 ## DPI site: required change

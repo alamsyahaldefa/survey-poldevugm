@@ -1,3 +1,5 @@
+import { log } from '@/lib/observability/log';
+import { reportError } from '@/lib/observability/sentry';
 // POST /api/admin/login (R-20, arch §7): 200 + session cookie · 401 · 422 · 429.
 // Nothing about the attempt (email, password, IP) is logged; the audit row holds only adminId.
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -50,7 +52,12 @@ export async function POST(request: Request) {
       { status: result.status },
     );
   } catch (err) {
-    console.error('POST /api/admin/login failed:', err instanceof Error ? err.name : 'unknown');
+    log.error('request failed', {
+      route: '/api/admin/login',
+      method: 'POST',
+      errorName: err instanceof Error ? err.name : 'unknown',
+    });
+    void reportError(err, '/api/admin/login');
     return Response.json({ error: 'server' }, { status: 500 });
   }
 }

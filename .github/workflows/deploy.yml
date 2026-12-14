@@ -1,0 +1,70 @@
+# Tag v* -> checks -> build image -> push to GHCR -> SSH to the VPS -> deploy/deploy.sh
+# (compose pull, prisma migrate deploy, up -d). Docs: docs/runbook.md.
+# Repository secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS.
+name: deploy
+on:
+  push:
+    tags: ['v*']
+concurrency: { group: deploy-production, cancel-in-progress: false }
+permissions: { contents: read, packages: write }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.ref.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ref
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          {
+            registry: ghcr.io,
+            username: '${{ github.actor }}',
+            password: '${{ secrets.GITHUB_TOKEN }}',
+          }
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.ref.outputs.image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Deploy
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          IMAGE: ${{ needs.build.outputs.image }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Compose file and ops scripts of this tag; the app itself comes from the image.
+          git archive "$GITHUB_REF_NAME" docker-compose.yml deploy | ssh "$TARGET" 'tar -x -C ~/survei-kementrans'
+          # Short-lived registry login: the job token expires when the job ends.
+          printf '%s' "$TOKEN" | ssh "$TARGET" "sudo docker login ghcr.io -u ${{ github.actor }} --password-stdin >/dev/null"
+          ssh "$TARGET" "cd ~/survei-kementrans && deploy/deploy.sh '$IMAGE'; rc=\$?; sudo docker logout ghcr.io >/dev/null; exit \$rc"
+          curl -fsS --retry 5 --retry-delay 5 https://survey-poldevugm.com/api/health
