@@ -86,3 +86,31 @@ test('closing the survey takes effect on the respondent page', async ({ page }) 
   await page.goto('/budayakementrans');
   await expect(page.locator('form')).toHaveCount(0);
 });
+
+test('opening the official survey asks for confirmation first', async ({ page }) => {
+  const isOpen = async () =>
+    (await withDb((db) => db.query('SELECT "isOpen" FROM survey_settings WHERE id = 1'))).rows[0]
+      .isOpen as boolean;
+  expect(await isOpen()).toBe(false); // closed by the previous test
+
+  await loginAsAdmin(page, '/admin/settings');
+  await page.getByLabel('Survei dibuka').check();
+  await page.getByRole('button', { name: 'Simpan pengaturan' }).click();
+  const confirm = page.getByRole('alertdialog', { name: 'Buka survei resmi?' });
+  await expect(confirm).toBeVisible();
+  await expectNoSeriousAxe(page);
+
+  // Cancel: nothing saved; Esc-style close returns focus to the page.
+  await confirm.getByRole('button', { name: 'Batal' }).click();
+  await expect(confirm).toHaveCount(0);
+  expect(await isOpen()).toBe(false);
+
+  await page.getByRole('button', { name: 'Simpan pengaturan' }).click();
+  await confirm.getByRole('button', { name: 'Ya, buka survei' }).click();
+  await expect(page.getByRole('status')).toHaveText(/Pengaturan tersimpan/);
+  expect(await isOpen()).toBe(true);
+  // The sidebar status badge follows the saved state (router.refresh, no reload).
+  await expect(page.getByRole('group', { name: 'Status survei' })).toContainText('Dibuka', {
+    timeout: 15_000,
+  });
+});

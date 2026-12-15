@@ -1,7 +1,7 @@
 // R-20: admin login, guard, CSRF and logout.
 import { expect, test } from '@playwright/test';
 import { expectNoHorizontalScroll, expectNoSeriousAxe, withDb } from './helpers';
-import { ADMIN_EMAIL, loginAsAdmin } from './admin';
+import { ADMIN_EMAIL, loginAsAdmin, openNav } from './admin';
 
 test('unauthenticated: pages redirect to login, API answers 401', async ({ page, request }) => {
   await page.goto('/admin/settings');
@@ -61,7 +61,7 @@ test('login sets a hashed DB session and a HttpOnly/Secure/Lax cookie; logout re
   await expect(page).toHaveURL(/\/admin$/);
   await expectNoSeriousAxe(page);
 
-  await page.getByRole('button', { name: 'Keluar' }).click();
+  await (await openNav(page)).getByRole('button', { name: 'Keluar' }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   expect((await page.context().cookies()).find((c) => c.name === 'admin_session')).toBeUndefined();
   const left = await withDb((db) =>
@@ -116,7 +116,7 @@ test('after login: the hidden login route is out of the accessibility tree and h
       }
       return false;
     };
-    const heading = [...document.querySelectorAll('h2')].find(
+    const heading = [...document.querySelectorAll('h1, h2')].find(
       (h) => h.textContent === 'Masuk panel admin',
     );
     return {

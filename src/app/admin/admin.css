@@ -1,0 +1,152 @@
+/* Admin panel stylesheet: its own Tailwind entry, loaded only by src/app/admin/layout.tsx, so
+   the survey's stylesheet carries none of the panel's utilities (tailwind.css excludes these
+   sources). Layer names match tailwind.css, which is always loaded first. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tw-animate-css';
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './';
+@source '../../components/admin';
+@source '../../components/ui';
+
+/* Admin panel theme (shadcn/ui tokens mapped to the Poldev UGM palette, PRD §5.4).
+   Applied only while .admin-shell is on the page: the survey keeps its own styles, and
+   :root already has --primary and --muted with other meanings (globals.css). No colour
+   outside the palette and its lighter/darker steps. */
+
+@layer components {
+  :root:has(.admin-shell) {
+    --background: #f4f5f9;
+    --foreground: #1a2433;
+    --card: #ffffff;
+    --card-foreground: #1a2433;
+    --popover: #ffffff;
+    --popover-foreground: #1a2433;
+    --primary: #2f4e9d;
+    --primary-hover: #1f3570;
+    --primary-foreground: #ffffff;
+    --secondary: #e8ecf6;
+    --secondary-foreground: #1f3570;
+    --accent: #e8ecf6;
+    --accent-foreground: #1f3570;
+    --muted-foreground: #4a5468; /* 7.5:1 on #f4f5f9 */
+    --destructive: #a62f25;
+    --destructive-foreground: #ffffff;
+    --success: #18714e;
+    --border: #c9d0e4; /* decorative lines only */
+    --input: #576ead; /* form control outline, ≥ 3:1 on white */
+    --ring: #2f4e9d;
+    --icon: #576ead;
+    --chart-1: #1f3570;
+    --chart-2: #2f4e9d;
+    --chart-3: #576ead;
+    --chart-4: #93a3d0;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #1a2433;
+    --sidebar-accent: #e8ecf6;
+    --sidebar-accent-foreground: #1f3570;
+    --sidebar-border: #c9d0e4;
+    --sidebar-ring: #2f4e9d;
+  }
+  .admin-shell {
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* Minimal Preflight for admin pages only (Tailwind's Preflight is off for the site). Keyed on
+   body:has(.admin-shell) so portalled Radix content (dialogs, selects, tooltips) gets it too. */
+  body:has(.admin-shell) *,
+  body:has(.admin-shell) *::before,
+  body:has(.admin-shell) *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--border);
+  }
+  body:has(.admin-shell) :where(h1, h2, h3, h4, p, figure, blockquote, dl, dd, ol, ul) {
+    margin: 0;
+  }
+  body:has(.admin-shell) :where(ol, ul, menu) {
+    list-style: none;
+    padding: 0;
+  }
+  body:has(.admin-shell) :where(h1, h2, h3, h4) {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: 1.25;
+  }
+  body:has(.admin-shell) :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    background: transparent;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    border-radius: 0;
+    transition: none;
+  }
+  body:has(.admin-shell) :where(button, [role='button']) {
+    cursor: pointer;
+  }
+  body:has(.admin-shell) :where(button:disabled) {
+    cursor: not-allowed;
+  }
+  body:has(.admin-shell) :where(table) {
+    border-collapse: collapse;
+    text-indent: 0;
+  }
+  body:has(.admin-shell) :where(a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  body:has(.admin-shell) :where(img, svg) {
+    display: block;
+    vertical-align: middle;
+  }
+  body:has(.admin-shell) :where(code) {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.875em;
+  }
+  /* Focus: 3 px outline everywhere in the panel (project rules). */
+  body:has(.admin-shell) :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-icon: var(--icon);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}

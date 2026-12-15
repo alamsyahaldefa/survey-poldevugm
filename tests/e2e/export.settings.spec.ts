@@ -5,7 +5,7 @@ import ExcelJS from 'exceljs';
 import { expect, test } from '@playwright/test';
 import { validAnswers } from '../unit/fixtures';
 import { expectNoHorizontalScroll, expectNoSeriousAxe, withDb } from './helpers';
-import { loginAsAdmin } from './admin';
+import { loginAsAdmin, pickSelect } from './admin';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -109,8 +109,8 @@ test('XLSX download: data + codebook, numbers as numbers, all modes incl. exclud
   page,
 }) => {
   await loginAsAdmin(page, '/admin/export');
-  await page.getByLabel('Mode').selectOption('all');
-  await page.getByLabel('Respons dikecualikan').selectOption('include');
+  await pickSelect(page, 'Mode', 'Resmi + pilot');
+  await pickSelect(page, 'Respons dikecualikan', /^Disertakan/);
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Unduh' }).click(),

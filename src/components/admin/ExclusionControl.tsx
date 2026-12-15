@@ -1,10 +1,30 @@
 'use client';
 
-// Exclude / include again one response (R-24). A reason is required for both; the same Zod
-// schema runs here and on the server. Nothing is deleted.
+// Exclude / include again one response (R-24) in a dialog. A reason is required for both; the
+// same Zod schema runs here and on the server. Nothing is deleted.
+import { Ban, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
-import { exclusionMessage, exclusionSchema, REASON_MAX } from '@/lib/validation/exclusion';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  exclusionMessage,
+  exclusionSchema,
+  REASON_MAX,
+  REASON_MIN,
+} from '@/lib/validation/exclusion';
 
 export function ExclusionControl({
   id,
@@ -26,6 +46,14 @@ export function ExclusionControl({
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const action = excluded ? 'Batalkan pengecualian' : 'Kecualikan';
 
+  function reset(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      setError(null);
+      setReason('');
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const payload = { excluded: !excluded, reason };
@@ -44,8 +72,12 @@ export function ExclusionControl({
         body: JSON.stringify(payload),
       });
       if (res.ok) {
-        setOpen(false);
-        setReason('');
+        reset(false);
+        toast.success(
+          excluded
+            ? `Pengecualian respons ${shortId} dibatalkan.`
+            : `Respons ${shortId} dikecualikan.`,
+        );
         router.refresh();
         return;
       }
@@ -64,60 +96,73 @@ export function ExclusionControl({
     }
   }
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        className="secondary"
-        onClick={() => {
-          setOpen(true);
-          requestAnimationFrame(() => fieldRef.current?.focus());
-        }}
-        aria-label={`${action} respons ${shortId}`}
-      >
-        {action}
-      </button>
-    );
-  }
-
   return (
-    <form onSubmit={submit} noValidate className="admin-exclusion">
-      <label htmlFor={`${uid}-reason`}>
-        Alasan {excluded ? 'membatalkan pengecualian' : 'pengecualian'} ({shortId})
-      </label>
-      {error && (
-        <p id={`${uid}-err`} role="alert" className="field-error">
-          <span aria-hidden="true">⚠ </span>
-          {error}
-        </p>
-      )}
-      <textarea
-        id={`${uid}-reason`}
-        ref={fieldRef}
-        value={reason}
-        maxLength={REASON_MAX}
-        rows={2}
-        onChange={(e) => setReason(e.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${uid}-err` : undefined}
-        required
-      />
-      <div className="admin-actions">
-        <button type="submit" disabled={busy}>
-          {busy ? 'Menyimpan…' : action}
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            setOpen(false);
-            setError(null);
-            setReason('');
-          }}
+    <Dialog open={open} onOpenChange={reset}>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`${action} respons ${shortId}`}
+          className={excluded ? undefined : 'text-destructive'}
         >
-          Batal
-        </button>
-      </div>
-    </form>
+          {excluded ? <RotateCcw aria-hidden="true" /> : <Ban aria-hidden="true" />}
+          {action}
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          fieldRef.current?.focus();
+        }}
+      >
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          <DialogHeader>
+            <DialogTitle>
+              {action} respons {shortId}
+            </DialogTitle>
+            <DialogDescription>
+              {excluded
+                ? 'Respons akan dihitung lagi di hasil agregat. Alasan dicatat di log audit.'
+                : 'Respons tidak dihapus; hanya tidak dihitung di hasil agregat dan ditandai di ekspor.'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${uid}-reason`}>
+              Alasan {excluded ? 'membatalkan pengecualian' : 'pengecualian'} ({shortId})
+            </Label>
+            {error && (
+              <p id={`${uid}-err`} role="alert" className="text-sm font-bold text-destructive">
+                <span aria-hidden="true">⚠ </span>
+                {error}
+              </p>
+            )}
+            <Textarea
+              id={`${uid}-reason`}
+              ref={fieldRef}
+              value={reason}
+              maxLength={REASON_MAX}
+              rows={3}
+              onChange={(e) => setReason(e.target.value)}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${uid}-err` : `${uid}-hint`}
+              required
+            />
+            <p id={`${uid}-hint`} className="text-xs text-muted-foreground">
+              Wajib, {REASON_MIN}–{REASON_MAX} karakter.
+            </p>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                Batal
+              </Button>
+            </DialogClose>
+            <Button type="submit" variant={excluded ? 'default' : 'destructive'} disabled={busy}>
+              {busy ? 'Menyimpan…' : action}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

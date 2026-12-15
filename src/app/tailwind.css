@@ -1,12 +1,17 @@
-/* Tailwind v4. Preflight is left out while the old globals.css still styles the survey and
-   admin screens; it comes in when the last screen has moved to utilities. */
+/* Tailwind v4 (site + survey). Preflight is left out while the old globals.css still styles
+   the survey screens; it comes in when the last screen has moved to utilities. */
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 /* Old screen styles sit in the base layer so utilities always win over them. */
 @import './globals.css' layer(base);
-@import './admin.css' layer(components);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @source '../';
+/* The admin panel has its own entry (admin/admin.css); keep its classes out of the survey's CSS.
+   shadcn/ui files are listed by name: Icon.tsx and styles.ts in the same folder belong to the
+   survey. */
+@source not './admin';
+@source not '../components/admin';
+@source not '../components/ui/{alert,alert-dialog,badge,breadcrumb,button,card,chart,collapsible,dialog,dropdown-menu,input,label,radio-group,select,separator,sheet,sidebar,skeleton,sonner,switch,table,tabs,textarea,tooltip}.tsx';
 
 /* Poldev UGM palette (PRD §5.4). valid/error kept from V3. */
 @theme {

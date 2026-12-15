@@ -3,19 +3,20 @@
 // label ink picked for ≥ 4.5:1 contrast. The exact numbers are also in a table.
 import { formatRate } from '@/lib/monitoring/format';
 
+// Light→dark steps of the Poldev blue (PRD §5.4); ink picked for ≥ 4.5:1 on each fill.
 const RAMP: Record<number, { fill: string; ink: string }[]> = {
   4: [
-    { fill: '#84b9f3', ink: '#0b1d2b' },
-    { fill: '#338ced', ink: '#0b1d2b' },
-    { fill: '#1b64be', ink: '#ffffff' },
-    { fill: '#0e3d7e', ink: '#ffffff' },
+    { fill: '#c4cde6', ink: '#1a2433' },
+    { fill: '#93a3d0', ink: '#1a2433' },
+    { fill: '#576ead', ink: '#ffffff' },
+    { fill: '#1f3570', ink: '#ffffff' },
   ],
   5: [
-    { fill: '#84b9f3', ink: '#0b1d2b' },
-    { fill: '#519ced', ink: '#0b1d2b' },
-    { fill: '#2370cd', ink: '#ffffff' },
-    { fill: '#1757ac', ink: '#ffffff' },
-    { fill: '#0e3d7e', ink: '#ffffff' },
+    { fill: '#d3daee', ink: '#1a2433' },
+    { fill: '#a6b3d9', ink: '#1a2433' },
+    { fill: '#576ead', ink: '#ffffff' },
+    { fill: '#2f4e9d', ink: '#ffffff' },
+    { fill: '#1f3570', ink: '#ffffff' },
   ],
 };
 const LABEL_MIN = 0.12;
@@ -29,10 +30,17 @@ export function rampFor(steps: number) {
 export function ScaleLegend({ scale }: { scale: { code: number; label: string }[] }) {
   const ramp = rampFor(scale.length);
   return (
-    <ul className="admin-legend" aria-label="Keterangan skala">
+    <ul
+      className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-foreground"
+      aria-label="Keterangan skala"
+    >
       {scale.map((s, i) => (
-        <li key={s.code}>
-          <span className="admin-swatch" style={{ background: ramp[i].fill }} aria-hidden="true" />
+        <li key={s.code} className="inline-flex items-center gap-1.5">
+          <span
+            className="inline-block size-3.5 rounded-sm border border-[#576ead]"
+            style={{ background: ramp[i].fill }}
+            aria-hidden="true"
+          />
           {s.code} = {s.label}
         </li>
       ))}
@@ -50,12 +58,16 @@ export function DistBar({
   const ramp = rampFor(dist.length);
   const summary = dist.map((d) => `${d.code}: ${formatRate(d.pct)}`).join(', ');
   return (
-    <div className="admin-dist" role="img" aria-label={`${label}. ${summary}`}>
+    <div
+      className="flex h-8 w-full gap-0.5 overflow-hidden rounded-md bg-background"
+      role="img"
+      aria-label={`${label}. ${summary}`}
+    >
       {dist.map((d, i) =>
         d.pct ? (
           <span
             key={d.code}
-            className="admin-dist-seg"
+            className="flex min-w-0 items-center justify-center text-xs font-bold tabular-nums first:rounded-l-md last:rounded-r-md"
             style={{ width: `${d.pct * 100}%`, background: ramp[i].fill, color: ramp[i].ink }}
             title={`${d.code} ${d.label}: ${formatRate(d.pct)}`}
           >

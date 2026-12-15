@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { validAnswers } from '../unit/fixtures';
 import { expectNoHorizontalScroll, expectNoSeriousAxe, withDb } from './helpers';
-import { loginAsAdmin } from './admin';
+import { loginAsAdmin, pickSelect } from './admin';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -49,17 +49,20 @@ test.afterAll(() =>
 );
 
 const rowOf = (page: Page, id: string) => page.locator(`tr[data-response-id="${id}"]`);
+const flagsOf = (page: Page, id: string) =>
+  rowOf(page, id).getByRole('list', { name: 'Penanda' }).getByRole('listitem');
+const dialog = (page: Page) => page.getByRole('dialog');
 
 test('table: WIB time, flags computed when read, newest first; never IP/UA', async ({ page }) => {
   await loginAsAdmin(page, '/admin/responses');
   await expect(page.getByText('5 respons · halaman 1 dari 1')).toBeVisible();
 
   await expect(rowOf(page, ids.plain).locator('td').first()).toHaveText('2026-12-04 23:30 WIB');
-  await expect(rowOf(page, ids.dupA).locator('.admin-flag')).toHaveText(['DUP']);
-  await expect(rowOf(page, ids.dupB).locator('.admin-flag')).toHaveText(['DUP']);
-  await expect(rowOf(page, ids.speedy).locator('.admin-flag')).toHaveText(['SPEED']);
-  await expect(rowOf(page, ids.straight).locator('.admin-flag')).toHaveText(['STRAIGHT']);
-  await expect(rowOf(page, ids.plain).locator('.admin-flag')).toHaveCount(0);
+  await expect(flagsOf(page, ids.dupA)).toHaveText(['DUP']);
+  await expect(flagsOf(page, ids.dupB)).toHaveText(['DUP']);
+  await expect(flagsOf(page, ids.speedy)).toHaveText(['SPEED']);
+  await expect(flagsOf(page, ids.straight)).toHaveText(['STRAIGHT']);
+  await expect(flagsOf(page, ids.plain)).toHaveCount(0);
   const order = await page
     .locator('tr[data-response-id]')
     .evaluateAll((trs) => trs.map((t) => t.getAttribute('data-response-id')));
@@ -70,7 +73,7 @@ test('table: WIB time, flags computed when read, newest first; never IP/UA', asy
   expect(html).not.toContain(UA);
   expect(html).not.toContain('"same"');
 
-  await page.getByLabel('Tampilkan').selectOption('SPEED');
+  await pickSelect(page, 'Tampilkan', /^SPEED/);
   await page.getByRole('button', { name: 'Terapkan' }).click();
   await expect(page.locator('tr[data-response-id]')).toHaveCount(1);
 
@@ -85,15 +88,17 @@ test('exclude and undo both require a reason; nothing is deleted; audited', asyn
   await loginAsAdmin(page, '/admin/responses');
   const row = rowOf(page, ids.speedy);
   await row.getByRole('button', { name: /^Kecualikan respons/ }).click();
-  const reason = row.getByLabel(/Alasan pengecualian/);
+  const reason = dialog(page).getByLabel(/Alasan pengecualian/);
   await expect(reason).toBeFocused();
 
-  await row.getByRole('button', { name: 'Kecualikan', exact: true }).click();
-  await expect(row.getByRole('alert')).toContainText('Alasan wajib diisi');
+  await dialog(page).getByRole('button', { name: 'Kecualikan', exact: true }).click();
+  await expect(dialog(page).getByRole('alert')).toContainText('Alasan wajib diisi');
   await expect(reason).toBeFocused();
 
   await reason.fill('Durasi tidak wajar, uji internal');
-  await row.getByRole('button', { name: 'Kecualikan', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Kecualikan', exact: true }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page.getByText(/^Respons [0-9a-f]{8} dikecualikan\.$/)).toBeVisible(); // toast
   await expect(row.getByText('Dikecualikan')).toBeVisible();
   await expect(row.getByText('Durasi tidak wajar, uji internal')).toBeVisible();
 
@@ -106,10 +111,13 @@ test('exclude and undo both require a reason; nothing is deleted; audited', asyn
   });
 
   await row.getByRole('button', { name: /^Batalkan pengecualian respons/ }).click();
-  await row.getByRole('button', { name: 'Batalkan pengecualian', exact: true }).click();
-  await expect(row.getByRole('alert')).toContainText('Alasan wajib diisi');
-  await row.getByLabel(/Alasan membatalkan pengecualian/).fill('Salah tandai, durasi wajar');
-  await row.getByRole('button', { name: 'Batalkan pengecualian', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Batalkan pengecualian', exact: true }).click();
+  await expect(dialog(page).getByRole('alert')).toContainText('Alasan wajib diisi');
+  await dialog(page)
+    .getByLabel(/Alasan membatalkan pengecualian/)
+    .fill('Salah tandai, durasi wajar');
+  await dialog(page).getByRole('button', { name: 'Batalkan pengecualian', exact: true }).click();
+  await expect(dialog(page)).toHaveCount(0);
   await expect(row.getByText('Dihitung')).toBeVisible();
 
   const after = await withDb(async (db) => ({
@@ -144,8 +152,10 @@ test('API: reason required, unknown id 404, CSRF enforced', async ({ page }) => 
   });
   const row = rowOf(page, ids.plain);
   await row.getByRole('button', { name: /^Kecualikan respons/ }).click();
-  await row.getByLabel(/Alasan pengecualian/).fill('Hanya untuk menangkap token');
-  await row.getByRole('button', { name: 'Kecualikan', exact: true }).click();
+  await dialog(page)
+    .getByLabel(/Alasan pengecualian/)
+    .fill('Hanya untuk menangkap token');
+  await dialog(page).getByRole('button', { name: 'Kecualikan', exact: true }).click();
   await expect.poll(() => csrf).not.toBe('');
   await page.unroute('**/api/admin/responses/**');
 

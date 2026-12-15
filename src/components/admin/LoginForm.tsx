@@ -2,6 +2,9 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useSyncExternalStore } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const noop = () => () => {};
 
@@ -77,21 +80,24 @@ export function LoginForm() {
       method="post"
       onSubmit={onSubmit}
       noValidate
-      className="admin-form"
+      className="flex flex-col gap-4"
       data-ready={hydrated ? '' : undefined}
     >
       {error && (
-        <p role="alert" className="field-error">
+        <p
+          role="alert"
+          className="rounded-md border-l-4 border-destructive bg-card px-3 py-2 text-sm font-bold text-destructive"
+        >
           {error}
         </p>
       )}
-      <div className="admin-field">
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="username" required />
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="email">Email</Label>
+        <Input id="email" name="email" type="email" autoComplete="username" required />
       </div>
-      <div className="admin-field">
-        <label htmlFor="password">Kata sandi</label>
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="password">Kata sandi</Label>
+        <Input
           id="password"
           name="password"
           type="password"
@@ -99,9 +105,9 @@ export function LoginForm() {
           required
         />
       </div>
-      <button type="submit" disabled={busy || !hydrated}>
+      <Button type="submit" size="lg" disabled={busy || !hydrated} className="mt-2 w-full">
         {busy ? 'Memeriksa…' : 'Masuk'}
-      </button>
+      </Button>
     </form>
   );
 }

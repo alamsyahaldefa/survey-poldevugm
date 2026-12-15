@@ -1,7 +1,22 @@
 'use client';
 
+import { Trash2, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface CsvError {
   line: number;
@@ -32,11 +47,12 @@ export function PopulationUpload({ csrf, uploaded }: { csrf: string; uploaded: b
         total?: number;
       };
       if (res.ok) {
-        setStatus(
+        const text =
           method === 'POST'
             ? `Populasi ${json.units} unit tersimpan (total ${json.total?.toLocaleString('id-ID')} pegawai).`
-            : 'Data populasi per unit dihapus. Tingkat respons kembali memakai total populasi di Pengaturan.',
-        );
+            : 'Data populasi per unit dihapus. Tingkat respons kembali memakai total populasi di Pengaturan.';
+        setStatus(text);
+        toast.success(text);
         if (fileRef.current) fileRef.current.value = '';
         router.refresh();
       } else if (res.status === 422 && json.errors) {
@@ -64,47 +80,51 @@ export function PopulationUpload({ csrf, uploaded }: { csrf: string; uploaded: b
   }
 
   return (
-    <form onSubmit={onSubmit} className="admin-form" noValidate>
-      <div className="admin-field">
-        <label htmlFor="population-file">Berkas CSV populasi per unit</label>
-        <p id="population-hint" className="admin-hint">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="population-file">Berkas CSV populasi per unit</Label>
+        <p id="population-hint" className="text-sm text-muted-foreground">
           Kolom: <code>d8,d9,populasi</code> (pemisah koma atau titik koma). Kode d9 = D8 × 100 +
           urutan unit, mis. 101–115. Semua unit wajib ada; populasi 0 sah untuk unit berpopulasi nol
           (persentasenya tampil “—”). Unggahan baru mengganti seluruh data sebelumnya.
         </p>
-        <input
+        <Input
           ref={fileRef}
           id="population-file"
           type="file"
           accept=".csv,text/csv"
           aria-describedby="population-hint"
+          className="max-w-xl"
         />
       </div>
       {errors.length > 0 && (
-        <div role="alert" className="error-summary">
-          <p className="error-summary-title">Berkas belum dapat disimpan:</p>
-          <ul>
+        <div role="alert" className="rounded-lg border-l-4 border-destructive bg-card p-4">
+          <p className="font-bold text-destructive">Berkas belum dapat disimpan:</p>
+          <ul className="mt-1 list-disc pl-6 text-sm">
             {errors.map((e, i) => (
               <li key={i}>{e.line ? `Baris ${e.line}: ${e.message}` : e.message}</li>
             ))}
           </ul>
         </div>
       )}
-      <div className="admin-actions">
-        <button type="submit" disabled={busy}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={busy}>
+          <Upload aria-hidden="true" />
           {busy ? 'Memproses…' : 'Unggah populasi'}
-        </button>
-        {uploaded && !confirmClear && (
-          <button
+        </Button>
+        {uploaded && (
+          <Button
             type="button"
-            className="secondary"
+            variant="outline"
+            className="text-destructive"
             disabled={busy}
             onClick={() => setConfirmClear(true)}
           >
+            <Trash2 aria-hidden="true" />
             Hapus data populasi
-          </button>
+          </Button>
         )}
-        <p role="status" className="admin-ok">
+        <p role="status" className="text-sm font-bold text-success">
           {status && (
             <>
               <span aria-hidden="true">✓ </span>
@@ -113,21 +133,29 @@ export function PopulationUpload({ csrf, uploaded }: { csrf: string; uploaded: b
           )}
         </p>
       </div>
-      {confirmClear && (
-        <div role="alertdialog" aria-labelledby="clear-title" className="admin-confirm">
-          <p id="clear-title">
-            Hapus data populasi per unit? Tingkat respons akan memakai total populasi di Pengaturan.
-          </p>
-          <div className="admin-actions">
-            <button type="button" onClick={() => send('DELETE')} disabled={busy} autoFocus>
+      <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus data populasi per unit?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tingkat respons akan memakai total populasi di Pengaturan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={(e) => {
+                e.preventDefault();
+                void send('DELETE');
+              }}
+              disabled={busy}
+            >
               Ya, hapus
-            </button>
-            <button type="button" className="secondary" onClick={() => setConfirmClear(false)}>
-              Batal
-            </button>
-          </div>
-        </div>
-      )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }

@@ -224,3 +224,15 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 - [x] Isi kontak tim kajian (`portal.contact` = poldev.fisipol@ugm.ac.id)
 - [ ] Review teks portal oleh tim kajian
 - [ ] Caddyfile untuk `survey-poldevugm.com` (bersama `docker-compose.yml`)
+
+## Redesign panel admin (2026-12-14)
+
+- [x] shadcn/ui (disalin ke `src/components/ui/`, Radix + Tailwind), lucide-react, TanStack Table v9, Sonner; Recharts dibungkus `ChartContainer`
+- [x] Token shadcn dipetakan ke palet Poldev (`src/app/admin/admin.css`, entri Tailwind terpisah yang hanya dimuat `/admin/*`); ramp biru untuk grafik, Harapan diarsir + label nilai (tidak hanya warna)
+- [x] Sidebar kiri (grup Survei / Data & sistem, status survei, email, Keluar), ciut ke ikon (localStorage `admin.sidebar`), drawer < 1024 px (focus trap, Esc); topbar: tombol menu + breadcrumb; route group `(panel)`
+- [x] Pemantauan (kartu KPI, grafik, tabel unit header lengket), Hasil (panel filter + Tabs), Respons (TanStack Table, Dialog kecualikan + toast), Pilot, Ekspor (kartu format, ringkasan, unduh dengan status), Pengaturan (Card + Switch + AlertDialog saat membuka survei), Login (kartu + logo); skeleton & empty state
+- [x] `check:bundle`: radix/shadcn/TanStack/Sonner/lucide dilarang di chunk survei & homepage (penanda diuji-diri ada di chunk admin); JS survei identik dengan sebelum redesign
+- [x] Tes e2e admin diperbarui (selector role/label), `admin-shell.settings.spec.ts` (navigasi, ciut, drawer, keyboard, axe semua halaman 1280/360)
+- [x] Screenshot review: `SCREENSHOTS=1 npx playwright test admin-screenshots --project=settings --no-deps` → `screenshots/admin/` (lokal)
+- [ ] Review screenshot oleh pengguna, lalu push/deploy
+- [ ] Pengurutan kolom Respons saat ini hanya dalam halaman yang tampil (loader mengurutkan terbaru dulu); pengurutan lintas halaman butuh parameter `sort` di `loadResponseList` (perlu keputusan)

@@ -2,10 +2,10 @@
 // known rows, so the OCAI numbers below are the hand-computed fixture values.
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { a7Item, matrices, multiItems } from '../../src/lib/instrument';
+import { a7Item, demoItems, matrices, multiItems } from '../../src/lib/instrument';
 import { validAnswers } from '../unit/fixtures';
 import { expectNoHorizontalScroll, expectNoSeriousAxe, withDb } from './helpers';
-import { loginAsAdmin } from './admin';
+import { loginAsAdmin, pickSelect } from './admin';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -71,25 +71,35 @@ test('OCAI: hand-computed means, 2 decimals, relative-emphasis label; n on every
     .locator('td');
   await expect(adhocracy).toHaveText(['22,08', '25,00', '↑ +2,92']);
 
-  // Every card: n = 2 and the small-cell warning (n < 10). 1 top + OCAI + A1–A6 + A7 + A8–A10.
-  // Visible only: Next keeps the previous route (the login form) hidden in the DOM.
-  const cards = page.locator('section.card').filter({ visible: true });
-  const titles = await cards.locator('h2').allTextContents();
+  // Every card: n = 2 and the small-cell warning (n < 10). Cards sit in tabs: OCAI, A1–A6,
+  // A7, A8–A10 (inactive panels are not rendered).
+  await expect(page.getByRole('main').getByText('n = 2', { exact: true }).first()).toBeVisible();
+  const tabs = await page.getByRole('tablist', { name: 'Bagian hasil' }).getByRole('tab').all();
+  expect(tabs).toHaveLength(4);
+  const titles: string[] = [];
+  for (const tab of tabs) {
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    const cards = page.getByRole('tabpanel').locator('[data-slot="card"][role="region"]');
+    titles.push(...(await cards.locator('[data-slot="card-title"]').allTextContents()));
+    for (const card of await cards.all()) {
+      await expect(card.getByText('n = 2', { exact: true }).first()).toBeVisible();
+      await expect(card.getByRole('note').filter({ hasText: 'n <' })).toContainText('n < 10');
+    }
+    if ((await tab.textContent()) === 'A8–A10') {
+      // A8: % of valid respondents; the fixture picks 1, 4 and 12 → 100% each, total > 100%.
+      const a8 = page.getByRole('region', { name: 'Peringkat A8' });
+      await expect(a8.getByRole('row').nth(1).locator('td').last()).toHaveText('100,0%');
+    }
+    await expectNoSeriousAxe(page);
+  }
   expect(titles).toEqual([
-    'Hasil agregat',
     'Skor OCAI — penekanan relatif',
     ...matrices.map((m) => m.title),
     a7Item.title,
     ...multiItems.map((m) => m.title),
   ]);
-  for (const card of await cards.all()) {
-    await expect(card.getByText('n = 2', { exact: true })).toBeVisible();
-    await expect(card.getByRole('note')).toContainText('n < 10');
-  }
-
-  // A8: % of valid respondents; the fixture picks 1, 4 and 12 → 100% each, total > 100%.
-  const a8 = page.getByRole('region', { name: 'Peringkat A8' });
-  await expect(a8.getByRole('row').nth(1).locator('td').last()).toHaveText('100,0%');
+  await tabs[0].click();
 
   await expectNoSeriousAxe(page);
   await expectNoHorizontalScroll(page);
@@ -101,28 +111,17 @@ test('OCAI: hand-computed means, 2 decimals, relative-emphasis label; n on every
 
 test('filters: D1 narrows n; pilot mode; D9 outside D8 is ignored', async ({ page }) => {
   await loginAsAdmin(page, '/admin/results');
-  await page.getByLabel('D1. Jenis kelamin').selectOption('2');
+  const d1 = demoItems.find((i) => i.key === 'D1')!;
+  await pickSelect(page, d1.title, d1.options.find((o) => o.code === 2)!.label);
   await page.getByRole('button', { name: 'Terapkan' }).click();
   await expect(page).toHaveURL(/D1=2/);
-  await expect(
-    page
-      .locator('section.card')
-      .filter({ visible: true })
-      .first()
-      .getByText('n = 1', { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('main').getByText('n = 1', { exact: true }).first()).toBeVisible();
   await expect(overall(page).getByRole('row', { name: /^Clan/ }).locator('td').first()).toHaveText(
     '40,00',
   );
 
   await page.goto('/admin/results?mode=PILOT');
-  await expect(
-    page
-      .locator('section.card')
-      .filter({ visible: true })
-      .first()
-      .getByText('n = 1', { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('main').getByText('n = 1', { exact: true }).first()).toBeVisible();
 
   await page.goto('/admin/results?D8=2&D9=105');
   await expect(page.getByText('filter D9 diabaikan')).toBeVisible();

@@ -1,28 +1,43 @@
 'use client';
 
 // Grouped bars: mean OCAI score per culture type, Aktual vs Harapan (decision 2026-12-13).
-// Two categorical series (validated: CVD ΔE 27.9, ≥ 3:1 on white), legend, tooltip.
+// Aktual = solid dark blue; Harapan = lighter blue with diagonal hatching, and every bar
+// carries its value label, so the two series differ by more than colour.
 // Type names arrive as data from the server page; none are written in this file.
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 
-const SERIES = { CUR: '#1f3570', PREF: '#576ead' } as const;
-const AXIS = '#4a5468';
-const GRID = '#c9d0e4';
 const fmt = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const HATCH = 'ocai-pref-hatch';
 
 export interface OcaiBarDatum {
   type: string;
   CUR: number;
   PREF: number;
+}
+
+function Swatch({ hatched }: { hatched: boolean }) {
+  return (
+    <svg width="14" height="14" aria-hidden="true" className="inline-block">
+      <rect
+        width="14"
+        height="14"
+        rx="2"
+        fill={hatched ? `url(#${HATCH})` : 'var(--color-CUR)'}
+        stroke="var(--color-PREF)"
+      />
+    </svg>
+  );
 }
 
 export function OcaiBars({
@@ -32,57 +47,87 @@ export function OcaiBars({
   data: OcaiBarDatum[];
   labels: { CUR: string; PREF: string };
 }) {
+  const config: ChartConfig = {
+    CUR: { label: labels.CUR, color: 'var(--chart-1)' },
+    PREF: { label: labels.PREF, color: 'var(--chart-3)' },
+  };
   const max = Math.max(10, ...data.flatMap((d) => [d.CUR, d.PREF]));
-  const top = Math.min(100, Math.ceil(max / 10) * 10);
+  const top = Math.min(100, Math.ceil((max + 5) / 10) * 10);
   return (
-    <div className="admin-chart">
-      <ResponsiveContainer width="100%" height={280}>
+    <ChartContainer config={config} className="h-80">
+      <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data}
           title="Skor OCAI per tipe budaya"
           desc="Batang berkelompok: penekanan relatif Aktual dan Harapan per tipe budaya. Nilai yang sama ada di tabel di bawah."
-          margin={{ top: 8, right: 8, bottom: 0, left: -8 }}
-          barGap={2}
+          margin={{ top: 20, right: 8, bottom: 0, left: -8 }}
+          barGap={4}
         >
-          <CartesianGrid vertical={false} stroke={GRID} />
-          <XAxis
-            dataKey="type"
-            tick={{ fill: AXIS, fontSize: 13 }}
-            tickLine={false}
-            axisLine={{ stroke: GRID }}
-          />
-          <YAxis
-            domain={[0, top]}
-            tick={{ fill: AXIS, fontSize: 12 }}
-            tickLine={false}
-            axisLine={false}
-          />
+          <defs>
+            <pattern
+              id={HATCH}
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="6" height="6" fill="var(--color-PREF)" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" strokeWidth="2" />
+            </pattern>
+          </defs>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="type" tickLine={false} axisLine={false} tick={{ fontSize: 13 }} />
+          <YAxis domain={[0, top]} tickLine={false} axisLine={false} />
           <Tooltip
-            formatter={(v, name) => [fmt.format(Number(v)), name]}
             cursor={{ fill: 'rgba(47,78,157,0.08)' }}
+            content={<ChartTooltipContent formatValue={(v) => fmt.format(v)} />}
           />
           <Legend
             wrapperStyle={{ fontSize: 14 }}
-            formatter={(value) => <span style={{ color: '#1a2433' }}>{value}</span>}
+            content={() => (
+              <ul className="flex justify-center gap-5 pt-2 text-sm text-foreground">
+                <li className="inline-flex items-center gap-1.5">
+                  <Swatch hatched={false} /> {labels.CUR} (polos)
+                </li>
+                <li className="inline-flex items-center gap-1.5">
+                  <Swatch hatched /> {labels.PREF} (arsir)
+                </li>
+              </ul>
+            )}
           />
           <Bar
             dataKey="CUR"
             name={labels.CUR}
-            fill={SERIES.CUR}
+            fill="var(--color-CUR)"
             radius={[4, 4, 0, 0]}
-            maxBarSize={36}
+            maxBarSize={40}
             isAnimationActive={false}
-          />
+          >
+            <LabelList
+              dataKey="CUR"
+              position="top"
+              formatter={(v: unknown) => fmt.format(Number(v))}
+              className="fill-[#1a2433] text-xs font-bold"
+            />
+          </Bar>
           <Bar
             dataKey="PREF"
             name={labels.PREF}
-            fill={SERIES.PREF}
+            fill={`url(#${HATCH})`}
+            stroke="var(--color-PREF)"
             radius={[4, 4, 0, 0]}
-            maxBarSize={36}
+            maxBarSize={40}
             isAnimationActive={false}
-          />
+          >
+            <LabelList
+              dataKey="PREF"
+              position="top"
+              formatter={(v: unknown) => fmt.format(Number(v))}
+              className="fill-[#1a2433] text-xs font-bold"
+            />
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </ChartContainer>
   );
 }

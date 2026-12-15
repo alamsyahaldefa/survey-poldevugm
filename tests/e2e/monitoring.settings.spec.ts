@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { d9ByD8 } from '../../src/lib/instrument';
 import { expectNoHorizontalScroll, expectNoSeriousAxe, withDb } from './helpers';
-import { loginAsAdmin } from './admin';
+import { kpi, loginAsAdmin, pickSelect } from './admin';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -59,15 +59,11 @@ test.afterAll(() =>
   ),
 );
 
-const stat = (page: Page, label: string) =>
-  page
-    .locator('.admin-stat')
-    .filter({ has: page.getByText(label, { exact: true }) })
-    .locator('.admin-stat-value');
+const stat = kpi;
 
 async function dailyCount(page: Page, day: string) {
-  const details = page.locator('details', { hasText: 'Tampilkan sebagai tabel' });
-  if ((await details.getAttribute('open')) === null) await details.locator('summary').click();
+  const toggle = page.getByRole('button', { name: 'Tampilkan sebagai tabel' });
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
   return page
     .getByRole('region', { name: 'Tabel respons per hari' })
     .getByRole('row', { name: day })
@@ -105,7 +101,7 @@ test('default view: official, excluded left out; days are WIB days', async ({ pa
 
 test('filters: pilot only; including excluded', async ({ page }) => {
   await loginAsAdmin(page, '/admin');
-  await page.getByLabel('Mode').selectOption('PILOT');
+  await pickSelect(page, 'Mode', 'Pilot');
   await page.getByRole('button', { name: 'Terapkan' }).click();
   await expect(page).toHaveURL(/mode=PILOT/);
   await expect(stat(page, 'Respons lengkap')).toHaveText('1');

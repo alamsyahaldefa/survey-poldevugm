@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { validAnswers } from '../unit/fixtures';
 import { audit, withDb } from './helpers';
-import { loginAsAdmin } from './admin';
+import { kpi, loginAsAdmin } from './admin';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -59,8 +59,11 @@ test.afterAll(() =>
 
 test('pilot page: pilot only, excluded left out, all blocks', async ({ page }) => {
   await loginAsAdmin(page, '/admin/pilot');
-  await expect(page.getByRole('link', { name: 'Pilot' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByText('Respons pilot: 3')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Pilot', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(kpi(page, 'Respons pilot')).toHaveText('3');
   await expect(page.getByText('Butir A4 membingungkan')).toBeVisible();
   await expect(page.getByText('Kolom OCAI berat')).toHaveCount(0); // excluded
   await expect(page.getByText(/Median[\s\S]*16 mnt 40 dtk/).first()).toBeVisible();
@@ -69,11 +72,9 @@ test('pilot page: pilot only, excluded left out, all blocks', async ({ page }) =
   await expect(six).toContainText('6 aspek');
   await expect(six).toContainText('1 (33,3%)');
   // 6 starts, 4 pilot responses sent (excluded one included) → 2 dropped out (33,3%).
-  const stat = (label: string) =>
-    page.locator('.admin-stat').filter({ hasText: label }).locator('.admin-stat-value');
-  await expect(stat('Mulai mengisi')).toHaveText('6');
-  await expect(stat('Selesai (terkirim)')).toHaveText('4');
-  await expect(stat('Putus di tengah (perkiraan)')).toHaveText('2 (33,3%)');
+  await expect(kpi(page, 'Mulai mengisi')).toHaveText('6');
+  await expect(kpi(page, 'Selesai (terkirim)')).toHaveText('4');
+  await expect(kpi(page, 'Putus di tengah (perkiraan)').first()).toHaveText('2 (33,3%)');
   await expect(page.getByText(/Angka ini perkiraan/)).toBeVisible();
   await audit(page, 'pilot page');
 });

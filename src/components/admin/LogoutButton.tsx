@@ -2,8 +2,17 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
-export function LogoutButton({ csrf }: { csrf: string }) {
+export function LogoutButton({
+  csrf,
+  icon,
+  iconOnly = false,
+}: {
+  csrf: string;
+  icon?: React.ReactNode;
+  iconOnly?: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   async function logout() {
@@ -16,8 +25,18 @@ export function LogoutButton({ csrf }: { csrf: string }) {
     }
   }
   return (
-    <button type="button" className="secondary" onClick={logout} disabled={busy}>
-      Keluar
-    </button>
+    <Button
+      type="button"
+      variant="outline"
+      size={iconOnly ? 'icon' : 'default'}
+      onClick={logout}
+      disabled={busy}
+      aria-label={iconOnly ? 'Keluar' : undefined}
+      title={iconOnly ? 'Keluar' : undefined}
+      className={iconOnly ? undefined : 'w-full'}
+    >
+      {icon}
+      {!iconOnly && 'Keluar'}
+    </Button>
   );
 }
