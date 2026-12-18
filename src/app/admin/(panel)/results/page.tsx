@@ -11,7 +11,7 @@ import { DistBar, ScaleLegend } from '@/components/admin/DistBar';
 import { EmptyState } from '@/components/admin/EmptyState';
 import { GetForm, SelectField } from '@/components/admin/FilterBar';
 import { FilterPanel } from '@/components/admin/FilterPanel';
-import { OcaiBars } from '@/components/admin/OcaiBars';
+import { OcaiBars, OcaiTotals } from '@/components/admin/OcaiBars';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { PageSkeleton } from '@/components/admin/PageSkeleton';
 import { ResultTabs } from '@/components/admin/ResultTabs';
@@ -358,6 +358,13 @@ function OcaiSection({
       )}
       {s ? (
         <>
+          {def.relative && !rel && (
+            <OcaiTotals
+              cur={OCAI_TYPES.reduce((t, k) => t + s.CUR[k], 0)}
+              pref={OCAI_TYPES.reduce((t, k) => t + s.PREF[k], 0)}
+              labels={def.labels}
+            />
+          )}
           <figure className="flex flex-col gap-2">
             <figcaption className="text-sm text-muted-foreground">
               Rata-rata skor per tipe budaya ({def.labels.CUR} dan {def.labels.PREF}),{' '}
@@ -371,6 +378,8 @@ function OcaiSection({
               data={OCAI_TYPES.map((t) => ({ type: t, CUR: s.CUR[t], PREF: s.PREF[t] }))}
               labels={def.labels}
               max={def.relative && !rel ? 10 : 100}
+              unit={unit || 'poin'}
+              percent={rel}
             />
           </figure>
           <ScoreTable
@@ -383,6 +392,10 @@ function OcaiSection({
             <ListOrdered className="size-5 text-icon" aria-hidden="true" />
             Per aspek
           </h3>
+          <p className="text-sm text-muted-foreground">
+            Gap = {def.labels.PREF} − {def.labels.CUR}
+            {unit ? ` (${unit})` : ''}.
+          </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {r.ocai.aspects.map((a) =>
               a.scores ? (
@@ -428,7 +441,16 @@ function ScoreTable({
             {labels.PREF}
           </TableHead>
           <TableHead scope="col" className="text-right">
-            Gap ({labels.PREF} − {labels.CUR}){unit ? `, ${unit}` : ''}
+            <abbr
+              title={`${labels.PREF} − ${labels.CUR}${unit ? `, ${unit}` : ''}`}
+              className="no-underline"
+            >
+              Gap
+            </abbr>
+            <span className="sr-only">
+              {' '}
+              ({labels.PREF} − {labels.CUR}){unit ? `, ${unit}` : ''}
+            </span>
           </TableHead>
         </TableRow>
       </TableHeader>

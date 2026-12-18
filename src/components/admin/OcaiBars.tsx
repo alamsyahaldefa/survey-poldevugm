@@ -1,24 +1,11 @@
-'use client';
-
-// Grouped bars: mean OCAI score per culture type, Aktual vs Harapan (decision 2026-12-13).
-// Aktual = solid dark blue; Harapan = lighter blue with diagonal hatching, and every bar
-// carries its value label, so the two series differ by more than colour.
-// Type names arrive as data from the server page; none are written in this file.
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  LabelList,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
-
+// OCAI result bars per culture type (decision 2026-12-18, prototype layout): one group per
+// type with the signed gap on the right, then two horizontal bars, current/existing in
+// Poldev blue and expected in green. Every bar has a text label and its value, so the two
+// series never differ by colour alone. Type names arrive as data from the server page.
 const fmt = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const HATCH = 'ocai-pref-hatch';
+
+export const OCAI_CUR_COLOR = 'var(--brand-primary)';
+export const OCAI_PREF_COLOR = 'var(--ocai-exp)';
 
 export interface OcaiBarDatum {
   type: string;
@@ -26,112 +13,113 @@ export interface OcaiBarDatum {
   PREF: number;
 }
 
-function Swatch({ hatched }: { hatched: boolean }) {
+function signed(v: number) {
+  const r = Math.round(v * 100) / 100;
+  return `${r > 0 ? '+' : r < 0 ? '−' : '+'}${fmt.format(Math.abs(r))}`;
+}
+
+function Bar({
+  label,
+  value,
+  max,
+  color,
+  suffix,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  color: string;
+  suffix: string;
+}) {
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
-    <svg width="14" height="14" aria-hidden="true" className="inline-block">
-      <rect
-        width="14"
-        height="14"
-        rx="2"
-        fill={hatched ? `url(#${HATCH})` : 'var(--color-CUR)'}
-        stroke="var(--color-PREF)"
-      />
-    </svg>
+    <div className="grid grid-cols-[6.5rem_1fr_4.5rem] items-center gap-3">
+      <span className="text-sm text-foreground">{label}</span>
+      <span className="h-3 rounded-full bg-[#e6ebf3]" aria-hidden="true">
+        <span className="block h-3 rounded-full" style={{ width: `${pct}%`, background: color }} />
+      </span>
+      <span className="text-right text-sm font-bold tabular-nums">
+        {fmt.format(value)}
+        {suffix}
+      </span>
+    </div>
   );
 }
 
 export function OcaiBars({
   data,
   labels,
-  max: scaleMax = 100,
+  max = 100,
+  unit,
+  percent = false,
 }: {
   data: OcaiBarDatum[];
   labels: { CUR: string; PREF: string };
   /** Scale ceiling: 100 (V4, V5 relative profile) or 10 (V5 absolute 1–10). */
   max?: number;
+  /** Gap unit shown after the signed gap, e.g. "poin" or "p.p.". */
+  unit: string;
+  /** Show values with % (V5 relative profile only; V4 points are not percentages). */
+  percent?: boolean;
 }) {
-  const config: ChartConfig = {
-    CUR: { label: labels.CUR, color: 'var(--chart-1)' },
-    PREF: { label: labels.PREF, color: 'var(--chart-3)' },
-  };
-  const max = Math.max(scaleMax / 10, ...data.flatMap((d) => [d.CUR, d.PREF]));
-  const step = scaleMax / 10;
-  const top = Math.min(scaleMax, Math.ceil((max + step / 2) / step) * step);
+  const suffix = percent ? '%' : '';
   return (
-    <ChartContainer config={config} className="h-80">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart
-          data={data}
-          title="Skor OCAI per tipe budaya"
-          desc={`Batang berkelompok: ${labels.CUR} dan ${labels.PREF} per tipe budaya. Nilai yang sama ada di tabel di bawah.`}
-          margin={{ top: 20, right: 8, bottom: 0, left: -8 }}
-          barGap={4}
-        >
-          <defs>
-            <pattern
-              id={HATCH}
-              width="6"
-              height="6"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <rect width="6" height="6" fill="var(--color-PREF)" />
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" strokeWidth="2" />
-            </pattern>
-          </defs>
-          <CartesianGrid vertical={false} />
-          <XAxis dataKey="type" tickLine={false} axisLine={false} tick={{ fontSize: 13 }} />
-          <YAxis domain={[0, top]} tickLine={false} axisLine={false} />
-          <Tooltip
-            cursor={{ fill: 'rgba(47,78,157,0.08)' }}
-            content={<ChartTooltipContent formatValue={(v) => fmt.format(v)} />}
-          />
-          <Legend
-            wrapperStyle={{ fontSize: 14 }}
-            content={() => (
-              <ul className="flex justify-center gap-5 pt-2 text-sm text-foreground">
-                <li className="inline-flex items-center gap-1.5">
-                  <Swatch hatched={false} /> {labels.CUR} (polos)
-                </li>
-                <li className="inline-flex items-center gap-1.5">
-                  <Swatch hatched /> {labels.PREF} (arsir)
-                </li>
-              </ul>
-            )}
-          />
-          <Bar
-            dataKey="CUR"
-            name={labels.CUR}
-            fill="var(--color-CUR)"
-            radius={[4, 4, 0, 0]}
-            maxBarSize={40}
-            isAnimationActive={false}
-          >
-            <LabelList
-              dataKey="CUR"
-              position="top"
-              formatter={(v: unknown) => fmt.format(Number(v))}
-              className="fill-[#1a2433] text-xs font-bold"
+    <ul className="flex flex-col divide-y divide-border" aria-label="Skor OCAI per tipe budaya">
+      {data.map((d) => {
+        const gap = d.PREF - d.CUR;
+        const up = Math.round(gap * 100) >= 0;
+        return (
+          <li key={d.type} className="flex flex-col gap-2 py-4 first:pt-0">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-base font-bold">{d.type}</span>
+              <span className={`text-sm ${up ? 'text-[var(--ocai-exp)]' : 'text-[#a62f25]'}`}>
+                Gap {signed(gap)} {unit}
+              </span>
+            </div>
+            <Bar
+              label={labels.CUR}
+              value={d.CUR}
+              max={max}
+              color={OCAI_CUR_COLOR}
+              suffix={suffix}
             />
-          </Bar>
-          <Bar
-            dataKey="PREF"
-            name={labels.PREF}
-            fill={`url(#${HATCH})`}
-            stroke="var(--color-PREF)"
-            radius={[4, 4, 0, 0]}
-            maxBarSize={40}
-            isAnimationActive={false}
-          >
-            <LabelList
-              dataKey="PREF"
-              position="top"
-              formatter={(v: unknown) => fmt.format(Number(v))}
-              className="fill-[#1a2433] text-xs font-bold"
+            <Bar
+              label={labels.PREF}
+              value={d.PREF}
+              max={max}
+              color={OCAI_PREF_COLOR}
+              suffix={suffix}
             />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </ChartContainer>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** V5 absolute view: mean of the four type scores summed, out of 4 × 10 (not a target). */
+export function OcaiTotals({
+  cur,
+  pref,
+  labels,
+}: {
+  cur: number;
+  pref: number;
+  labels: { CUR: string; PREF: string };
+}) {
+  const card = (title: string, v: number, color: string) => (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <p className="text-sm font-bold text-muted-foreground">{title}</p>
+      <p className="text-3xl font-bold tabular-nums" style={{ color }}>
+        {fmt.format(v)}/40
+      </p>
+      <p className="text-sm text-muted-foreground">Maksimum 40, bukan target</p>
+    </div>
+  );
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {card(`Rata-rata total ${labels.CUR.toLowerCase()}`, cur, OCAI_CUR_COLOR)}
+      {card(`Rata-rata total ${labels.PREF.toLowerCase()}`, pref, OCAI_PREF_COLOR)}
+    </div>
   );
 }
