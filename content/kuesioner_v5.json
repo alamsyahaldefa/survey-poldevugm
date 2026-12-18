@@ -406,7 +406,7 @@
       ]
     }
   ],
-  "closing": "Terima kasih. Sebelum mengirim jawaban, pastikan setiap kolom pada setiap aspek berjumlah tepat 100.",
+  "closing": "Terima kasih. Sebelum mengirim jawaban, pastikan setiap pernyataan pada setiap aspek sudah dinilai pada kedua kolom.",
   "pilot": {
     "_sumber": "Simulasi V3 (halaman langkah 13). Hanya mode pilot; bukan bagian instrumen V4.",
     "heading": "Review pengalaman pengisian",
