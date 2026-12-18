@@ -14,7 +14,7 @@
 
 ## 1. Latar belakang
 
-Tim kajian UGM bersama Biro OSDM melaksanakan kajian budaya organisasi Kementerian Transmigrasi. Instrumennya (V4) terdiri atas empat bagian: pengantar dan persetujuan, profil responden (D1–D9), identifikasi dan diagnosis budaya (A1–A10), serta profil budaya OCAI (6 aspek, alokasi 100 poin untuk kondisi Aktual dan Harapan).
+Tim kajian UGM bersama Biro OSDM melaksanakan kajian budaya organisasi Kementerian Transmigrasi. Instrumennya (V4) terdiri atas empat bagian: pengantar dan persetujuan, profil responden (D1–D9), identifikasi dan diagnosis budaya (A1–A10), serta profil budaya OCAI (6 aspek). **Sejak 2026-12-18 instrumen aktif adalah V5**: Bagian I–III sama dengan V4, sedangkan OCAI dinilai independen pada skala 1–10 per pernyataan untuk Kondisi Eksisting dan Ekspektasi (slider). Format V4 (alokasi 100 poin untuk Aktual dan Harapan) menjadi arsip untuk data yang sudah masuk, termasuk pilot V4.
 
 Prototipe V3 sudah membuktikan alur pengisian di browser, tetapi datanya hanya tersimpan di `localStorage` perangkat masing-masing dan harus digabung manual dari file CSV. Website ini menggantikan prototipe tersebut dengan sistem daring yang menyimpan respons ke server, memantau partisipasi, dan menyediakan ekspor data untuk analisis.
 
@@ -90,21 +90,18 @@ Urutan halaman (14 langkah, sama dengan V3 minus halaman uji keterbacaan):
   - Opsi "Tidak ada … (pilihan tunggal)" bersifat eksklusif: memilihnya menghapus pilihan lain, dan memilih opsi lain menghapusnya.
   - Memilih "Lainnya" memunculkan isian teks wajib (maks. 300 karakter).
   - Pengacakan urutan opsi substantif: **dapat diaktifkan lewat konfigurasi** (default mati sampai tim kajian memutuskan, lihat §13). Jika aktif, urutan acak dicatat per respons. Opsi "Tidak ada" dan "Lainnya" selalu di posisi terakhir.
-- **R-09 OCAI.**
-  - Satu aspek per layar, kode baris 1A–6D, kolom **Aktual** dan **Harapan**. Di bawah judul aspek tampil "Bagikan tepat 100 poin pada masing-masing kolom untuk setiap aspek."
-  - Catatan: V4 semula menyebut kolom "Saat ini" di petunjuk tetapi "Aktual" di tabel. Revisi tim kajian 2026-12-14 menyeragamkan petunjuk menjadi "Aktual" (§13 #10 selesai).
-  - Input bilangan bulat 0–100 (`inputmode="numeric"`). Tolak desimal, negatif, dan > 100.
-  - **Nilai 0 sah** (V4: "termasuk 0 jika suatu pernyataan sama sekali tidak menggambarkan kondisi"). Kotak kosong **bukan** 0: keempat kotak di kedua kolom harus diisi eksplisit, dan sistem tidak boleh mengisi 0 otomatis.
-  - Setiap kolom divalidasi terpisah: Aktual (A+B+C+D) = 100 dan Harapan (A+B+C+D) = 100, untuk masing-masing dari 6 aspek (12 total yang divalidasi).
-  - **Aktual dan Harapan boleh identik** (V4: "Kedua kolom boleh memiliki distribusi yang sama"). Sistem tidak boleh menampilkan peringatan atau menghalangi isian yang sama. Kesamaan ini hanya diukur diam-diam untuk evaluasi *anchoring bias* (§13).
-  - Urutan pernyataan A–D tetap seperti V4 dan tidak diacak.
-  - Tidak ada umpan balik "skor ideal", dan responden tidak melihat skor tipe budaya apa pun setelah mengirim.
-  - Total berjalan per kolom ditampilkan real time dengan **teks dan ikon** ("85 / 100 — kurang 15"), bukan hanya warna.
-  - *Lanjutkan* hanya bisa jika kedua kolom tepat 100.
-  - Sebelum aspek 1 ada layar pembuka Bagian IV berisi: paragraf tujuan, lima butir petunjuk, tabel contoh lengkap (kode A–D, pernyataan ilustratif "Penekanan pada pendekatan pertama…keempat", Aktual 40/10/20/30, Harapan 25/25/30/20, Total 100/100), paragraf penjelasan contoh ("Pada contoh ini, pilihan A…"), dan kalimat bantuan ("Jika mengalami kesulitan memahami pertanyaan…"). Di aspek 2–6 petunjuk dan contoh bisa dibuka lewat tautan "Lihat petunjuk".
-  - Di HP, tabel 4 baris × 2 kolom berubah menjadi kartu per pernyataan dengan dua input berdampingan, dan total tetap terlihat (sticky di bawah layar).
-  - Nama tipe budaya (Clan, Adhocracy, Market, Hierarchy) **tidak pernah** ditampilkan ke responden.
-- **R-10 Ringkasan sebelum kirim.** Daftar bagian dengan status lengkap dan tautan "ubah" ke tiap langkah. Teks penutup V4: "Terima kasih. Sebelum mengirim jawaban, pastikan setiap kolom pada setiap aspek berjumlah tepat 100."
+- **R-09 OCAI (V5, skala independen 1–10; keputusan 2026-12-18).** Acuan perilaku: `docs/reference/Simulasi_Modified_OCAI_Kementrans_Slider_1-10 (2).html`; pernyataan dan judul aspek tetap V4.
+  - Satu aspek per layar; tiap pernyataan 1A–6D punya dua slider: **Kondisi Eksisting** dan **Ekspektasi**, rentang 1–10, langkah 1. Desktop: pernyataan kiri, dua slider kanan; HP: menumpuk.
+  - **Tidak ada nilai awal.** Status awal "—" / `aria-valuetext="Belum dinilai"`, tanpa thumb. Nilai baru tercatat saat responden menggeser, mengetuk track, atau menekan panah/Home/End/PageUp/PageDown (dari kosong: End = 10, tombol lain = 1). Nilai yang belum dinilai tidak pernah disimpan sebagai 5.
+  - Cegah perubahan tak sengaja: `touch-action: pan-y`; gulir halaman, roda mouse, dan ketukan saat halaman masih bergulir tidak mengubah nilai.
+  - Nilai besar tampil di sebelah label; penghitung "x/8 terisi" per aspek dan "x dari 48 penilaian" (`aria-live="polite"`).
+  - *Lanjutkan* hanya jika 8 nilai aspek terisi; slider kosong diberi pesan error masing-masing dan fokus pindah ke slider kosong pertama. **Tidak ada total 100 dan tidak ada validasi jumlah.** Eksisting dan Ekspektasi boleh sama atau berbeda, tanpa peringatan (kesamaan hanya diukur diam-diam untuk *anchoring*, `OCAI_SAME`).
+  - Warna: Eksisting `--brand-primary`, Ekspektasi `--brand-primary-light` di latar `--brand-tint`, selalu disertai label teks.
+  - Layar pembuka Bagian IV: paragraf tujuan, petunjuk V5 (draf, perlu review tim kajian), penjelasan dua kolom, ujung skala "1 · Sangat rendah" / "10 · Sangat tinggi", kalimat bantuan. Aspek 2–6: "Lihat petunjuk".
+  - Responden tidak melihat hasil/profil apa pun (tidak ada "Lihat hasil", "Isi data contoh", unduh, cetak). Nama tipe budaya tidak pernah tampil ke responden. Urutan A–D tetap.
+  - Label input: "1A, Kondisi Eksisting" dan sejenisnya; `aria-valuetext` "7 dari 10" / "Belum dinilai"; target sentuh ≥ 44 px.
+  - **V4 (arsip, untuk data lama):** kolom Aktual/Harapan, bilangan bulat 0–100, 0 sah dan kosong tidak sah, Σ tiap kolom = 100 per aspek, total berjalan dengan teks + ikon, tabel contoh 40/10/20/30 dan 25/25/30/20. Aturan ini tidak lagi berlaku untuk pengisian baru.
+- **R-10 Ringkasan sebelum kirim.** Daftar bagian dengan status lengkap dan tautan "ubah" ke tiap langkah. Teks penutup V5 (draf, perlu review tim kajian): "Terima kasih. Sebelum mengirim jawaban, pastikan setiap pernyataan pada setiap aspek sudah dinilai pada kedua kolom." (V4: "…pastikan setiap kolom pada setiap aspek berjumlah tepat 100.")
 - **R-11 Simpan otomatis (lanjutkan nanti).** Jawaban dan posisi langkah disimpan ke `localStorage` setiap kali ada perubahan. Saat halaman dibuka kembali di browser yang sama, tampilkan "Lanjutkan pengisian sebelumnya?" dengan pilihan *Lanjutkan* atau *Mulai ulang*. Draf dihapus setelah berhasil dikirim. Draf **tidak** dikirim ke server sebelum tombol *Kirim*.
 - **R-11a Berhenti kapan saja.** Sesuai V4 ("dapat menghentikan pengisian sebelum mengirim jawaban"), sediakan tautan "Berhenti dan hapus jawaban saya" di setiap langkah. Tautan ini menghapus draf lokal tanpa mengirim apa pun ke server.
 - **R-12 Kirim.** Satu permintaan `POST` berisi seluruh jawaban. Server memvalidasi ulang semua aturan (R-04 s.d. R-09). Jika jaringan gagal, tampilkan pesan dan tombol *Coba lagi* tanpa kehilangan jawaban. Gunakan `submission_id` (UUID yang dibuat di klien) agar pengiriman ganda karena klik berulang hanya tersimpan sekali (idempoten).
@@ -131,8 +128,9 @@ Manfaatnya, pilot dijalankan di server dan perangkat sungguhan (bukan file HTML 
   - Grafik respons harian.
   - Tabel per D8 dan D9: jumlah respons. Admin dapat mengunggah CSV `d8,d9,populasi`; jika ada, tabel menampilkan populasi dan persentase per unit, dan Σ populasi per unit menimpa N = 746. Tanpa unggahan, tabel hanya menampilkan jumlah respons.
 - **R-23 Hasil agregat.**
-  - Filter: D1–D9 (bisa kombinasi) dan mode (resmi/pilot).
-  - **OCAI:** skor rata-rata Clan/Adhocracy/Market/Hierarchy (Aktual, Harapan, Gap) sebagai grafik radar/bar dan tabel, ditambah rata-rata per aspek 1–6.
+  - Filter: versi instrumen (default V5; V4 dan V5 tidak pernah digabung dalam satu agregat), D1–D9 (bisa kombinasi) dan mode (resmi/pilot).
+  - **OCAI V5:** dua mode tampilan, "Skor absolut 1–10" dan "Profil relatif 0–100"; skor rata-rata Clan/Adhocracy/Market/Hierarchy (Eksisting, Ekspektasi, Gap bertanda) sebagai grafik dan tabel, ditambah rata-rata per aspek 1–6. Catatan wajib: "Skor independen 1–10; profil relatif adalah normalisasi deskriptif, bukan skor ipsatif OCAI standar."
+  - **OCAI V4 (arsip):** Aktual, Harapan, Gap sebagai penekanan relatif 0–100.
   - **A1–A6:** distribusi per baris (stacked bar) dan persentase sesuai catatan analisis V4:
     - A1: % memahami/sangat memahami (4–5)
     - A2: distribusi + % cukup memahami/memahami dengan baik (3–4)
@@ -209,7 +207,7 @@ Netral pendukung (bukan aksen): teks redup `#4a5468`, bingkai dekoratif `#c9d0e4
 
 ## 6. Konten instrumen
 
-Seluruh teks diambil dari **V4** dan disediakan di `kuesioner_v4.json`. Konten disimpan sebagai file konfigurasi di repositori, tidak di-*hardcode* di komponen. Konten dikunci selama survei berjalan; setiap perubahan menaikkan `INSTRUMENT_VERSION`.
+Seluruh teks diambil dari instrumen aktif **V5** (`content/kuesioner_v5.json`). V5 = V4 (termasuk revisi 2026-12-14) kecuali petunjuk OCAI, label kolom, ujung skala, dan teks penutup; teks baru itu **draf, perlu review tim kajian**. `kuesioner_v4.json` tetap ada untuk data V4. Konten disimpan sebagai file konfigurasi di repositori, tidak di-*hardcode* di komponen. Konten dikunci selama survei berjalan; setiap perubahan menaikkan `INSTRUMENT_VERSION`.
 
 **Sumber kebenaran sejak 2026-12-14.** Sejak revisi redaksi tim kajian 2026-12-14, `content/kuesioner_v4.json` adalah sumber kebenaran teks instrumen. PDF V4 di `docs/reference/` belum memuat 8 revisi redaksi tersebut. Sampai dokumen terbaru dari tim kajian tersedia, pemeriksaan kesesuaian V4 membandingkan ke JSON ditambah daftar revisi berikut (selain itu, JSON harus sama kata per kata dengan PDF V4):
 
@@ -235,7 +233,8 @@ Ringkasan butir:
 | III | A4, A5 | Matriks 5 baris × skala 1–5 (frekuensi) | 10 |
 | III | A7 | Pilihan tunggal 5 opsi | 1 |
 | III | A8 / A9 / A10 | Pilihan jamak 1–3 dari 12/14/14 opsi (sudah termasuk "Tidak ada …" dan "Lainnya") | 3 (+ teks) |
-| IV | OCAI 1–6 | 4 pernyataan × (Aktual, Harapan), total 100 per kolom | 48 |
+| IV | OCAI 1–6 (V5) | 4 pernyataan × (Kondisi Eksisting, Ekspektasi), masing-masing 1–10, independen | 48 |
+| IV | OCAI 1–6 (V4, arsip) | 4 pernyataan × (Aktual, Harapan), total 100 per kolom | 48 |
 
 **Koreksi terhadap V3 yang wajib diterapkan:**
 1. A2 baris 4 menjadi "Prinsip **8** Mission Patriot" (revisi 2026-12-14: "Prinsip 8 Mission Patriot Kementrans").
@@ -259,7 +258,7 @@ survey_settings (id, is_open, open_at, close_at, pilot_enabled, randomize_a8_a10
 responses (
   id               uuid pk           -- = submission_id dari klien (idempoten)
   mode             enum('OFFICIAL','PILOT')
-  instrument_version text           -- 'V4'
+  instrument_version text           -- 'V5' (data lama: 'V4')
   submitted_at     timestamptz
   duration_sec     int
   page_times       jsonb            -- {"0":35,"1":80,...}
@@ -291,11 +290,15 @@ audit_log (id, admin_id, action, detail jsonb, at)
 | `A1_1`…`A1_3`, `A2_1`…`A2_4`, `A3_1`…`A6_5` | 1–5 (A2: 1–4) |
 | `A7` | 1–5 |
 | `A8`, `A8_OPT_1`…`A8_OPT_12`, `A8_OTHER`, lalu `A9`, `A9_OPT_1`…`A9_OPT_14`, `A9_OTHER`, lalu `A10`, `A10_OPT_1`…`A10_OPT_14`, `A10_OTHER` | **Urutan kolom dikelompokkan per butir** seperti tertulis. `Ax` = daftar kode opsi terpilih dipisah `\|`; `Ax_OPT_n` = dummy 0/1 per opsi; `Ax_OTHER` = teks "Lainnya" |
-| `OCAI_1A_CUR` … `OCAI_6D_PREF` | Bilangan bulat 0–100 (48 kolom) |
-| `Clan_CUR`, `Clan_PREF`, `Clan_GAP` (dan Adhocracy, Market, Hierarchy) | Rata-rata 6 aspek; A = Clan, B = Adhocracy, C = Market, D = Hierarchy; GAP = PREF − CUR (4 desimal di ekspor; dashboard menampilkan 2 desimal; perhitungan memakai nilai penuh). Pemetaan A–D mengikuti Cameron & Quinn dan prototipe V3 (V4 tidak menuliskannya secara eksplisit, hanya menyebut nama tipe tidak ditampilkan). Karena tiap aspek berjumlah 100, jumlah keempat tipe per responden selalu 100 untuk CUR dan untuk PREF (bisa dipakai sebagai cek). Skor dibaca sebagai penekanan relatif, bukan persentase pegawai atau penilaian baik/buruk, dan label grafik dashboard harus menyatakannya |
+| **V5:** `OCAI_1A_EKS`, `OCAI_1A_EXP` … `OCAI_6D_EXP` | Bilangan bulat 1–10 (48 kolom), dinilai independen |
+| **V5:** `Clan_EKS`, `Clan_EXP`, `Clan_GAP`, `Clan_EKS_REL`, `Clan_EXP_REL`, `Clan_GAP_REL` (dan Adhocracy, Market, Hierarchy) | Absolut: rata-rata 6 aspek skor 1–10 (A = Clan, B = Adhocracy, C = Market, D = Hierarchy); `_GAP = EXP − EKS`. Relatif: per aspek skor tipe ÷ jumlah 4 skor pada kondisi yang sama × 100, lalu rata-rata 6 aspek; Σ 4 tipe = 100 per responden; `_GAP_REL = EXP_REL − EKS_REL`. 4 desimal di ekspor, 2 di dashboard. Catatan wajib di dashboard dan codebook: "Skor independen 1–10; profil relatif adalah normalisasi deskriptif, bukan skor ipsatif OCAI standar." |
+| **V4 (arsip):** `OCAI_1A_CUR` … `OCAI_6D_PREF` | Bilangan bulat 0–100 (48 kolom) |
+| **V4 (arsip):** `Clan_CUR`, `Clan_PREF`, `Clan_GAP` (dan Adhocracy, Market, Hierarchy) | Rata-rata 6 aspek; A = Clan, B = Adhocracy, C = Market, D = Hierarchy; GAP = PREF − CUR (4 desimal di ekspor; dashboard menampilkan 2 desimal; perhitungan memakai nilai penuh). Pemetaan A–D mengikuti Cameron & Quinn dan prototipe V3 (V4 tidak menuliskannya secara eksplisit, hanya menyebut nama tipe tidak ditampilkan). Karena tiap aspek berjumlah 100, jumlah keempat tipe per responden selalu 100 untuk CUR dan untuk PREF (bisa dipakai sebagai cek). Skor dibaca sebagai penekanan relatif, bukan persentase pegawai atau penilaian baik/buruk, dan label grafik dashboard harus menyatakannya |
 | `TIME_PAGE_0` … `TIME_PAGE_13` | Detik per langkah |
-| `FLAG_DUP`, `FLAG_SPEED`, `FLAG_STRAIGHT` (0/1), `OCAI_SAME` (0–6: jumlah aspek dengan Aktual = Harapan), `EXCLUDED` (0/1), `EXCLUDED_REASON` | Penanda kualitas, dihitung saat ekspor (arch §9) |
+| `FLAG_DUP`, `FLAG_SPEED`, `FLAG_STRAIGHT` (0/1), `OCAI_SAME` (0–6: jumlah aspek dengan kedua kolom identik pada keempat pernyataan); V5: `FLAG_STRAIGHT` = 1 juga bila 48 nilai OCAI semuanya sama, `EXCLUDED` (0/1), `EXCLUDED_REASON` | Penanda kualitas, dihitung saat ekspor (arch §9) |
 | `FV1`–`FV3`, `FV_NOTE` | Hanya untuk mode pilot |
+
+Satu berkas ekspor selalu satu versi instrumen (pemilih versi, default V5; nama berkas memuat versi). Ekspor V4 tetap memakai kolom `_CUR/_PREF`.
 
 Format berkas: CSV UTF-8 dengan BOM, CRLF, semua sel di-quote, pemisah kolom titik koma (default, untuk Excel berlocale Indonesia) atau koma; pemisah desimal selalu titik (`25.8333`), dicatat di codebook. XLSX (dianjurkan untuk Excel) berisi sheet `data` (angka sebagai sel angka, skor dengan format `0.0000`) dan `codebook`. `WAKTU` = ISO 8601 WIB, mis. `2027-01-05T23:30:00+07:00`.
 
@@ -332,7 +335,7 @@ Catatan: V3 menyimpan label teks untuk pilihan tunggal. V4 web memakai **kode an
 | Kontras (1.4.3, 1.4.11) | Teks ≥ 4.5:1, komponen UI (border input, radio) ≥ 3:1. Palet V3 sebagian besar sudah aman; warna oranye dan abu-abu muda perlu dicek ulang |
 | Tidak bergantung warna (1.4.1) | Total OCAI valid/tidak valid diberi teks + ikon, bukan hanya hijau/merah |
 | Reflow dan zoom (1.4.10, 1.4.4) | Tetap bisa dipakai di lebar 320 px dan zoom 200% tanpa scroll horizontal. **Dampak terbesar:** tabel matriks A1–A6 dan tabel OCAI harus berubah jadi kartu di layar sempit |
-| Label dan struktur (1.3.1, 3.3.2) | Setiap grup pilihan memakai `fieldset` + `legend`; setiap input OCAI punya label yang menyebut kode dan kolom ("1A Aktual") |
+| Label dan struktur (1.3.1, 3.3.2) | Setiap grup pilihan memakai `fieldset` + `legend`; setiap slider OCAI punya label yang menyebut kode dan kolom ("1A, Kondisi Eksisting") dan `aria-valuetext` ("7 dari 10" / "Belum dinilai") |
 | Keyboard (2.1.1, 2.4.7) | Seluruh survei bisa diisi tanpa mouse, fokus terlihat jelas, urutan tab logis |
 | Pesan kesalahan (3.3.1, 3.3.3, 4.1.3) | Kesalahan dijelaskan dengan teks, diumumkan ke pembaca layar (`role="alert"` / `aria-live`), fokus dipindah ke butir yang salah |
 | Total berjalan OCAI (4.1.3) | Perubahan total diumumkan lewat `aria-live="polite"` |
@@ -386,23 +389,26 @@ Jika harus lebih cepat, potong urutan ini: P0 dulu (alur responden, simpan, eksp
 | 7 | Ambang durasi "terlalu cepat" untuk penanda kualitas | Tim kajian | < 5 menit |
 | 8 | Perlu tidaknya mode pilot | Tim kajian | Dibangun (P1) |
 | 9 | Hasil FGD Room 3 yang belum masuk, mobilitas lintas lokasi, dan butir tambahan kejelasan perilaku A2 (catatan V4: belum dimasukkan) | Tim kajian | Konten V4 apa adanya |
-| 10 | Istilah kolom OCAI: "Saat ini" (petunjuk V4) atau "Aktual" (tabel V4) | Tim kajian | **Selesai 2026-12-14:** "Aktual" (revisi petunjuk) |
+| 10 | Istilah kolom OCAI: "Saat ini" (petunjuk V4) atau "Aktual" (tabel V4) | Tim kajian | **Selesai 2026-12-14:** "Aktual" (revisi petunjuk). V5 (2026-12-18): "Kondisi Eksisting" dan "Ekspektasi" |
 | 11 | Evaluasi *anchoring bias* saat pilot (syarat V4), misalnya membandingkan berapa banyak responden yang mengisi Harapan identik dengan Aktual | Tim kajian | Dashboard pilot menampilkan % aspek dengan Aktual = Harapan |
 | 12 | Persetujuan platform dan tata kelola data (syarat V4 sebelum distribusi) | Tim kajian + OSDM | Dokumen ini + §9 sebagai bahan pengajuan |
+| 13 | Review teks baru V5: petunjuk OCAI, label kolom, kalimat independensi, ujung skala, teks penutup | Tim kajian | Draf dari prototipe slider (2026-12-18) dipakai sampai disetujui |
+| 14 | FV2 pilot masih berbunyi "Seberapa mudah mekanisme alokasi 100 poin OCAI?", padahal V5 tidak memakai 100 poin | Tim kajian | Redaksi V4 dibiarkan (kode FV2 sama agar pilot V4/V5 bisa dibandingkan) sampai ada keputusan |
+| 15 | Skor OCAI V5 independen 1–10 bukan skor ipsatif OCAI standar; profil relatif hanya normalisasi deskriptif | Tim kajian | Keduanya ditampilkan dan diekspor dengan catatan wajib |
 
 ## 14. Kriteria penerimaan (ringkas)
 
 - [ ] Responden di HP 360 px bisa menyelesaikan seluruh survei tanpa scroll horizontal.
-- [ ] Tidak bisa melanjutkan langkah jika ada butir kosong; total OCAI ≠ 100 ditolak di klien **dan** server.
+- [ ] Tidak bisa melanjutkan langkah jika ada butir kosong; slider OCAI yang belum dinilai ditolak di klien **dan** server (V4 arsip: total ≠ 100).
 - [ ] Opsi eksklusif dan batas 3 pilihan A8–A10 berfungsi; "Lainnya" wajib diisi teks.
 - [ ] D9 menyesuaikan D8 dan direset saat D8 berubah.
 - [ ] Menutup tab lalu membuka lagi di browser yang sama menawarkan lanjutkan pengisian.
 - [ ] Klik "Kirim" dua kali hanya menghasilkan satu respons.
 - [ ] Penolakan persetujuan tidak menyimpan data respons.
 - [ ] Ekspor CSV/xlsx memuat semua kolom §7.2, codebook, tanpa IP; terbuka benar di Excel (karakter "–" dan "/" tampil benar).
-- [ ] Skor Clan/Adhocracy/Market/Hierarchy di ekspor sama dengan perhitungan manual dari 48 kolom OCAI.
+- [ ] Skor Clan/Adhocracy/Market/Hierarchy (absolut dan relatif V5) di ekspor sama dengan perhitungan manual dari 48 kolom OCAI; V4 dan V5 tidak pernah tercampur dalam satu agregat atau berkas.
 - [ ] Peringatan n < 10 muncul di dashboard saat filter menghasilkan kelompok kecil.
-- [ ] Semua teks yang tampil ke responden identik dengan V4 (diperiksa terhadap `kuesioner_v4.json`).
+- [ ] Semua teks yang tampil ke responden identik dengan instrumen aktif (diperiksa terhadap `kuesioner_v5.json`).
 - [ ] Respons pilot tidak muncul di dashboard/ekspor resmi.
 - [ ] Lighthouse Accessibility ≥ 95 dan 0 pelanggaran axe kritis di semua langkah survei; lulus uji keyboard dan TalkBack.
 - [ ] Backup harian berjalan dan pernah dipulihkan dengan sukses.

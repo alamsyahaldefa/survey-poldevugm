@@ -13,7 +13,9 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 - [ ] Konfirmasi nomenklatur D8–D9, unit berpopulasi nol, dan status PPPK dengan OSDM (§13 #3)
 - [ ] Data populasi per unit dari OSDM (belum ada; default N = 746, ditimpa unggahan per unit) (§13 #4)
 - [ ] Izin penggunaan OCAI dan hasil *expert review* (§13 #5)
-- [ ] Istilah kolom OCAI: "Aktual" atau "Saat ini" (§13 #10)
+- [x] Istilah kolom OCAI: "Aktual" atau "Saat ini" (§13 #10) → V5: "Kondisi Eksisting" / "Ekspektasi"
+- [ ] **Review teks baru V5 (draf, perlu review tim kajian; §13 #13):** petunjuk OCAI (`ocaiIntro`, `ocaiPageInstruction`), label + catatan + pertanyaan kolom (`ocaiColumns`), kalimat independensi, ujung skala (`ocaiScale`), teks penutup (`closing`), pesan UI `ui_strings.json` `ocai` dan `errors.ocaiEmpty/ocaiInteger`
+- [ ] FV2 pilot masih menyebut "alokasi 100 poin OCAI" padahal V5 skala 1–10: ubah redaksi atau biarkan demi perbandingan pilot V4/V5? (§13 #14)
 - [ ] Ambang durasi "terlalu cepat" (§13 #7, default 5 menit)
 - [ ] Persetujuan platform dan tata kelola data (§13 #12)
 - [ ] Daftar peserta pilot (±20–30 pegawai lintas D8/D6)
@@ -236,3 +238,17 @@ Setiap tugas selesai jika kodenya ter-merge **dan** tesnya ada (kalau relevan).
 - [x] Screenshot review: `SCREENSHOTS=1 npx playwright test admin-screenshots --project=settings --no-deps` → `screenshots/admin/` (lokal)
 - [ ] Review screenshot oleh pengguna, lalu push/deploy
 - [ ] Pengurutan kolom Respons saat ini hanya dalam halaman yang tampil (loader mengurutkan terbaru dulu); pengurutan lintas halaman butuh parameter `sort` di `loadResponseList` (perlu keputusan)
+
+## OCAI V5: skala independen 1–10 dengan slider (2026-12-18)
+
+Keputusan pengguna 2026-12-18; acuan `docs/reference/Simulasi_Modified_OCAI_Kementrans_Slider_1-10 (2).html`. Aturan 100 poin = V4 (arsip).
+- [x] `content/kuesioner_v5.json` (I–III dan 24 pernyataan = V4; petunjuk OCAI dan penutup = draf) (R-09)
+- [x] Instrumen aktif V5; definisi kolom per versi (`src/lib/instrument/versions.ts`); migrasi `SurveySettings.instrumentVersion = 'V5'`
+- [x] Zod V5: 48 kunci `_EKS/_EXP` int 1–10, wajib, tanpa coerce; payload versi lain → 409 `version_mismatch`; draf V4 dibuang (`versionChanged`)
+- [x] Slider responden: tanpa nilai awal, `pan-y`, ketuk vs gulir, keyboard, penghitung x/8 dan x dari 48, error + fokus slider kosong pertama, tanpa hasil ke responden (R-09)
+- [x] Skor V5 absolut + relatif (`_REL`), `OCAI_SAME` per versi, `FLAG_STRAIGHT` + 48 nilai OCAI sama
+- [x] Admin: pemilih versi (hasil, pilot, respons, ekspor; default V5); hasil V5 "Skor absolut 1–10" / "Profil relatif 0–100" + catatan wajib; pilot: durasi Bagian IV, FV2, OCAI_SAME per versi (R-16, R-23, R-24)
+- [x] Ekspor V5 (`OCAI_1A_EKS`…, `Clan_EKS`…`Clan_GAP_REL`) + codebook; V4 tetap `_CUR/_PREF`; satu versi per berkas (R-25)
+- [x] Tes unit (skema, skor, ekspor, pemisahan V4/V5) dan e2e (slider, keyboard, scroll, DB V5, ekspor V4/V5 terpisah, axe)
+- [ ] Review screenshot langkah OCAI (desktop dan HP) oleh pengguna, lalu push/deploy
+- [ ] Pilot ulang V5 lewat toggle pilot yang ada; bandingkan pilot V4 vs V5 di dashboard Pilot

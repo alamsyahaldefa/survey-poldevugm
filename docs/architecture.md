@@ -149,7 +149,7 @@ Kembali selalu diizinkan; REVIEW dapat melompat ke langkah mana pun ("ubah")
 
 `OCAI_INTRO` adalah layar pembuka Bagian IV (petunjuk + contoh). Layar ini tidak menyimpan jawaban dan tidak dihitung sebagai langkah data, jadi penomoran `TIME_PAGE_0..13` tetap sama dengan V3. Waktu di layar ini digabung ke `TIME_PAGE_7`. Layar ini **ikut dihitung** di bilah progres.
 
-`FV` (khusus pilot) diisi sebelum ringkasan, sehingga FV1–FV3 dan `FV_NOTE` ikut dalam satu `POST /api/responses`. Teks FV disimpan di `kuesioner_v4.json` (bagian pilot). Pesan UI non-instrumen (pesan error, dialog draf, total OCAI) disimpan di `content/ui_strings.json`; mengubahnya tidak menaikkan `INSTRUMENT_VERSION`.
+`FV` (khusus pilot) diisi sebelum ringkasan, sehingga FV1–FV3 dan `FV_NOTE` ikut dalam satu `POST /api/responses`. Teks FV disimpan di file instrumen aktif (`kuesioner_v5.json`, bagian pilot). Pesan UI non-instrumen (pesan error, dialog draf, total OCAI) disimpan di `content/ui_strings.json`; mengubahnya tidak menaikkan `INSTRUMENT_VERSION`.
 
 ### 5.3 Draf lokal
 
@@ -158,10 +158,10 @@ Kunci `localStorage`: `kementrans_survey_v4:{mode}`
 ```json
 {
   "schema": 1,
-  "instrumentVersion": "V4",
+  "instrumentVersion": "V5",
   "submissionId": "uuid-v4",
   "step": 8,
-  "answers": { "D1": 2, "A1_1": 4, "OCAI_1A_CUR": 40, "...": "..." },
+  "answers": { "D1": 2, "A1_1": 4, "OCAI_1A_EKS": 7, "...": "..." },
   "pageTimes": { "0": 35, "1": 80 },
   "optionOrder": { "A8": [3,1,7,...] },
   "updatedAt": "2026-12-15T09:12:00+07:00"
@@ -169,7 +169,7 @@ Kunci `localStorage`: `kementrans_survey_v4:{mode}`
 ```
 
 - Ditulis dengan debounce ±500 ms setiap ada perubahan.
-- Jika `instrumentVersion` berbeda dengan server, draf dibuang dengan pemberitahuan.
+- Jika `instrumentVersion` berbeda dengan instrumen aktif (mis. draf V4 setelah V5 aktif), draf dibuang dengan pemberitahuan `versionChanged`.
 - Penanda selesai: `kementrans_survey_v4:{mode}:done = <timestamp>`.
 - Jika `localStorage` tidak tersedia (mode privat), survei tetap jalan tanpa autosave dan muncul pemberitahuan kecil.
 
@@ -182,7 +182,7 @@ Kunci `localStorage`: `kementrans_survey_v4:{mode}`
 
 ### 5.5 Ekspor
 
-`GET /api/admin/export?format=csv|xlsx|codebook&mode=official|pilot|all&excluded=include|exclude&sep=semicolon|comma` (default `xlsx`, `official`, `exclude`, `semicolon`)
+`GET /api/admin/export?format=csv|xlsx|codebook&version=V5|V4&mode=official|pilot|all&excluded=include|exclude&sep=semicolon|comma` (default `xlsx`, `V5`, `official`, `exclude`, `semicolon`). Satu berkas = satu versi instrumen; nama berkas memuat versi (`survei-kementrans_V5_official_…`). Ekspor pilot (`/api/admin/pilot/export`) juga menerima `version`.
 
 1. Ambil respons sesuai filter (tanpa kolom `ip_address`, `user_agent`).
 2. Bentangkan `answers` JSONB ke kolom sesuai urutan baku PRD §7.2 (dibangun dari instrument loader, bukan daftar manual).
@@ -288,12 +288,15 @@ Satu objek datar dengan kode variabel dari PRD §7.2. Nilai pilihan tunggal beru
   "A8": [1, 4, 12], "A8_OTHER": "Rapat koordinasi mingguan",
   "A9": [13],
   "A10": [2, 5, 9],
-  "OCAI_1A_CUR": 40, "OCAI_1B_CUR": 10, "OCAI_1C_CUR": 20, "OCAI_1D_CUR": 30,
-  "OCAI_1A_PREF": 25, "OCAI_1B_PREF": 25, "OCAI_1C_PREF": 30, "OCAI_1D_PREF": 20
+  "OCAI_1A_EKS": 7, "OCAI_1B_EKS": 5, "OCAI_1C_EKS": 6, "OCAI_1D_EKS": 8,
+  "OCAI_1A_EXP": 8, "OCAI_1B_EXP": 8, "OCAI_1C_EXP": 8, "OCAI_1D_EXP": 7
 }
 ```
 
-- Kode opsi = posisi opsi di `kuesioner_v4.json` (mulai 1), **bukan** posisi tampil setelah diacak.
+- **V5 (aktif sejak 2026-12-18):** OCAI `OCAI_{1..6}{A..D}_{EKS,EXP}`, bilangan bulat 1–10, independen. Slider yang belum dinilai tidak punya kunci (tidak pernah 5).
+- **V4 (arsip):** OCAI `OCAI_{1..6}{A..D}_{CUR,PREF}`, bilangan bulat 0–100, Σ 100 per aspek per kolom. Baris V4 (termasuk pilot V4) tidak diubah; `Response.instrumentVersion` membedakannya. Definisi kolom per versi: `src/lib/instrument/versions.ts`.
+
+- Kode opsi = posisi opsi di file instrumen (V4 dan V5 identik untuk Bagian I–III; mulai 1), **bukan** posisi tampil setelah diacak.
 - Kode D9 = bilangan bulat `D8 × 100 + posisi unit`: 101–115, 201–207, 301–307, 401–404. Bukan desimal (`1.10` berubah menjadi `1.1` di Excel).
 - Mode pilot menambah `FV1`–`FV3` dan `FV_NOTE`.
 - Jawaban persetujuan **tidak** disimpan di `answers` maupun diekspor (respons tersimpan selalu berarti "Ya").
@@ -303,7 +306,7 @@ Satu objek datar dengan kode variabel dari PRD §7.2. Nilai pilihan tunggal beru
 | Metode & path | Akses | Fungsi | Respons |
 |---|---|---|---|
 | `GET /api/config` | publik | Status survei, pilot aktif, pengacakan, versi | 200 |
-| `POST /api/responses` | publik | Simpan respons lengkap | 201 baru · 200 duplikat id · 409 survei tutup · 422 validasi · 429 rate limit |
+| `POST /api/responses` | publik | Simpan respons lengkap | 201 baru · 200 duplikat id · 409 survei tutup (`closed`) atau versi instrumen lain (`version_mismatch`) · 422 validasi · 429 rate limit |
 | `POST /api/consent-decline` | publik | Tambah penghitung penolakan | 204 |
 | `POST /api/survey-start` | publik | Tambah penghitung mulai mengisi | 204 |
 
@@ -324,7 +327,7 @@ Isi `POST /api/responses`:
 {
   "submissionId": "uuid",
   "mode": "OFFICIAL",
-  "instrumentVersion": "V4",
+  "instrumentVersion": "V5",
   "answers": { "...": "..." },
   "pageTimes": { "0": 35, "...": 0 },
   "optionOrder": null,
@@ -332,7 +335,7 @@ Isi `POST /api/responses`:
 }
 ```
 
-Honeypot `website` terisi → server menjawab 201 tanpa menyimpan apa pun (bot tidak mendapat sinyal). Body 422 hanya memuat path field, tidak pernah nilai jawaban. Batas rate limit dibaca dari `RATE_LIMIT_SUBMIT_PER_HOUR` (default 60).
+Honeypot `website` terisi → server menjawab 201 tanpa menyimpan apa pun (bot tidak mendapat sinyal). `instrumentVersion` selain versi aktif → 409 `{ error: 'version_mismatch', expected: 'V5' }` sebelum validasi skema; klien menampilkan pesan `versionChanged`. Body 422 hanya memuat path field, tidak pernah nilai jawaban. Batas rate limit dibaca dari `RATE_LIMIT_SUBMIT_PER_HOUR` (default 60).
 
 Server menghitung sendiri `durationSec` (jumlah `pageTimes` 0–13, termasuk ringkasan), skor, dan flag. Nilai turunan dari klien tidak dipercaya.
 
@@ -346,27 +349,35 @@ Satu modul `src/lib/validation/` mengekspor:
 Aturan kunci:
 - Kode opsi harus ada di instrumen. D9 harus milik D8.
 - A8–A10: array unik 1–3 elemen; opsi eksklusif sendirian; `_OTHER` wajib jika "Lainnya" dipilih dan dilarang jika tidak.
-- OCAI: 48 kunci, masing-masing `z.number().int().min(0).max(100)` (bukan `coerce`, agar `''` tidak menjadi 0). Σ per aspek per kolom = 100.
+- OCAI V5: 48 kunci `OCAI_{1..6}{A..D}_{EKS,EXP}`, masing-masing `z.number().int().min(1).max(10)`, wajib, tanpa `coerce`; tanpa aturan jumlah. Kosong → `ocaiEmpty`; ada tetapi bukan bilangan bulat 1–10 → `ocaiInteger`.
+- OCAI V4 (arsip): `z.number().int().min(0).max(100)`, Σ per aspek per kolom = 100. Tidak lagi dipakai untuk pengisian baru; payload V4 ditolak 409.
 - Kunci yang tidak dikenal ditolak (`.strict()`).
 
 ## 9. Skor dan flag kualitas
 
 ```ts
 const TYPES = { A: 'Clan', B: 'Adhocracy', C: 'Market', D: 'Hierarchy' };
-score[type][col] = mean(OCAI_{1..6}{letter}_{col})   // col ∈ CUR, PREF
+// Peran kolom: CUR = V4 Aktual / V5 Kondisi Eksisting (EKS); PREF = V4 Harapan / V5 Ekspektasi (EXP)
+score[type][col] = mean(OCAI_{1..6}{letter}_{col})   // absolut; V5 skala 1–10
 gap[type] = score[type].PREF - score[type].CUR
+// V5 saja: profil relatif (normalisasi deskriptif, bukan skor ipsatif OCAI standar)
+rel[aspect][type][col] = OCAI_{aspect}{letter}_{col} / Σ 4 tipe pada aspect & col × 100
+relScore[type][col]  = mean over aspects 1–6 of rel[aspect][type][col]   // Σ 4 tipe = 100
+relGap[type]         = relScore[type].PREF - relScore[type].CUR
 ```
+
+Kolom ekspor V5: `{T}_EKS`, `{T}_EXP`, `{T}_GAP`, `{T}_EKS_REL`, `{T}_EXP_REL`, `{T}_GAP_REL`; V4: `{T}_CUR`, `{T}_PREF`, `{T}_GAP`. Agregat = rata-rata skor per responden, selalu dalam satu versi.
 
 | Flag | Aturan |
 |---|---|
 | `FLAG_DUP` | Ada respons lain dengan `dupFingerprint` sama dan D1–D9 identik dalam 24 jam |
 | `FLAG_SPEED` | `durationSec < speedFlagSeconds` (default 300) |
-| `FLAG_STRAIGHT` | Semua baris dalam ≥ 4 dari 6 matriks A1–A6 dijawab dengan nilai sama |
-| `OCAI_SAME` (khusus analisis anchoring) | Jumlah aspek dengan CUR = PREF identik (0–6) |
+| `FLAG_STRAIGHT` | Semua baris dalam ≥ 4 dari 6 matriks A1–A6 dijawab dengan nilai sama; V5: juga bila 48 nilai OCAI semuanya sama |
+| `OCAI_SAME` (khusus analisis anchoring) | Jumlah aspek (0–6) yang keempat nilai kolom pertama sama dengan kolom kedua (V4 CUR = PREF, V5 EKS = EXP) |
 
 Flag dihitung saat dibaca (bukan disimpan) supaya ambang bisa diubah tanpa migrasi.
 
-Implementasi: `src/lib/scoring/ocai.ts` (skor per responden, rata-rata, per aspek; nilai penuh, dibulatkan hanya saat tampil: **2 desimal di dashboard, 4 desimal di ekspor**) dan `src/lib/scoring/flags.ts` (`flagSpeed`, `flagStraight`, `ocaiSame`, `dupFlags`). Agregat dashboard (R-23) ada di `src/lib/aggregation/` (filter mode + satu kode per D1–D9, respons dikecualikan selalu dikeluarkan; setiap blok membawa `n` dan `belowThreshold`).
+Implementasi: `src/lib/scoring/ocai.ts` (skor per responden, rata-rata, per aspek; nilai penuh, dibulatkan hanya saat tampil: **2 desimal di dashboard, 4 desimal di ekspor**) dan `src/lib/scoring/flags.ts` (`flagSpeed`, `flagStraight`, `ocaiSame`, `dupFlags`). Semua fungsi skor/flag menerima versi instrumen (default V5). Agregat dashboard (R-23) ada di `src/lib/aggregation/` (filter versi instrumen, mode + satu kode per D1–D9, respons dikecualikan selalu dikeluarkan; setiap blok membawa `n` dan `belowThreshold`).
 
 ## 10. Keamanan
 
