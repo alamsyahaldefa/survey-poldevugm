@@ -6,6 +6,7 @@ import { FileSpreadsheet, FileText, BookOpen, Download, Loader2 } from 'lucide-r
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { SelectField } from '@/components/admin/FilterBar';
+import { VERSION_OPTIONS } from '@/lib/instrument/versionLabels';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,6 +59,7 @@ function filenameFrom(res: Response, fallback: string) {
 
 export function ExportForm() {
   const [format, setFormat] = useState<Format>('xlsx');
+  const [version, setVersion] = useState<string>(VERSION_OPTIONS[0].value);
   const [mode, setMode] = useState<keyof typeof MODE_LABEL>('official');
   const [excluded, setExcluded] = useState<keyof typeof EXCL_LABEL>('exclude');
   const [sep, setSep] = useState<Sep>('semicolon');
@@ -68,7 +70,7 @@ export function ExportForm() {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
-    const q = new URLSearchParams({ format, mode, excluded, sep });
+    const q = new URLSearchParams({ format, version, mode, excluded, sep });
     try {
       const res = await fetch(`/api/admin/export?${q}`);
       if (!res.ok) {
@@ -149,6 +151,14 @@ export function ExportForm() {
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <SelectField
+              id="e-version"
+              label="Versi instrumen (satu versi per berkas)"
+              name="version"
+              defaultValue={version}
+              onValueChange={setVersion}
+              options={VERSION_OPTIONS.map((o) => ({ ...o }))}
+            />
+            <SelectField
               id="e-mode"
               label="Mode"
               name="mode"
@@ -210,6 +220,8 @@ export function ExportForm() {
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
             <dt className="text-muted-foreground">Format</dt>
             <dd className="font-bold">{FORMATS.find((f) => f.value === format)!.title}</dd>
+            <dt className="text-muted-foreground">Versi</dt>
+            <dd className="font-bold">{version}</dd>
             <dt className="text-muted-foreground">Mode</dt>
             <dd className="font-bold">{MODE_LABEL[mode]}</dd>
             <dt className="text-muted-foreground">Dikecualikan</dt>

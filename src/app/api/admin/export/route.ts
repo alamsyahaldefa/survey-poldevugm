@@ -26,11 +26,11 @@ export async function GET(request: Request) {
   let name: string;
   let rowCount = 0;
   if (q.format === 'codebook') {
-    body = toCsv(CODEBOOK_HEADER, codebookRows({ includePilot }), { separator });
+    body = toCsv(CODEBOOK_HEADER, codebookRows({ includePilot, version: q.version }), { separator });
     type = 'text/csv; charset=utf-8';
     name = exportFileName(q, now, 'csv');
   } else {
-    const table = await loadExportTable({ mode: q.mode, excluded: q.excluded });
+    const table = await loadExportTable({ mode: q.mode, excluded: q.excluded, version: q.version });
     const kinds = table.columns.map(columnKind);
     rowCount = table.rows.length;
     if (q.format === 'csv') {
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
       type = 'text/csv; charset=utf-8';
       name = exportFileName(q, now, 'csv');
     } else {
-      body = await toXlsx(table.columns, table.rows, kinds, codebookRows({ includePilot }));
+      body = await toXlsx(table.columns, table.rows, kinds, codebookRows({ includePilot, version: q.version }));
       type = XLSX_TYPE;
       name = exportFileName(q, now, 'xlsx');
     }
@@ -48,7 +48,14 @@ export async function GET(request: Request) {
     data: {
       adminId: auth.ctx.adminId,
       action: 'EXPORT',
-      detail: { format: q.format, mode: q.mode, excluded: q.excluded, sep: q.sep, rows: rowCount },
+      detail: {
+        format: q.format,
+        version: q.version,
+        mode: q.mode,
+        excluded: q.excluded,
+        sep: q.sep,
+        rows: rowCount,
+      },
     },
   });
 

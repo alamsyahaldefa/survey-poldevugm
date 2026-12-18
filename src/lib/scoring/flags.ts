@@ -1,6 +1,7 @@
 // Quality flags (arch §9, R-24). Computed when read, never stored, so thresholds can change.
 import 'server-only';
 import { DEMO_KEYS, matrices, ocaiAspects, OCAI_LETTERS, ocaiKey } from '@/lib/instrument';
+import { OCAI_VERSIONS, type InstrumentVersion } from '@/lib/instrument/versions';
 import type { Answers } from './ocai';
 
 const DUP_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -20,16 +21,28 @@ export function straightMatrices(answers: Answers): number {
   }).length;
 }
 
-/** FLAG_STRAIGHT: same value on every row in ≥ 4 of the 6 matrices. */
-export function flagStraight(answers: Answers): boolean {
-  return straightMatrices(answers) >= STRAIGHT_MIN_MATRICES;
+/** V5: all 48 OCAI ratings carry the same value. */
+export function straightOcai(answers: Answers, version: InstrumentVersion): boolean {
+  if (version !== 'V5') return false; // V4 allocations sum to 100: not meaningful there
+  const values = OCAI_VERSIONS.V5.keys.map((k) => answers[k]);
+  return values.every((v) => v !== undefined && v === values[0]);
 }
 
-/** OCAI_SAME: aspects (0–6) whose CUR and PREF allocations are identical. */
-export function ocaiSame(answers: Answers): number {
+/**
+ * FLAG_STRAIGHT: same value on every row in ≥ 4 of the 6 matrices, or (V5) the same rating
+ * on all 48 OCAI sliders.
+ */
+export function flagStraight(answers: Answers, version: InstrumentVersion = 'V5'): boolean {
+  return straightMatrices(answers) >= STRAIGHT_MIN_MATRICES || straightOcai(answers, version);
+}
+
+/** OCAI_SAME: aspects (0–6) whose four CUR-role and PREF-role values are identical. */
+export function ocaiSame(answers: Answers, version: InstrumentVersion = 'V5'): number {
+  const { suffix } = OCAI_VERSIONS[version];
   return ocaiAspects.filter((a) =>
     OCAI_LETTERS.every(
-      (l) => answers[ocaiKey(a.number, l, 'CUR')] === answers[ocaiKey(a.number, l, 'PREF')],
+      (l) =>
+        answers[ocaiKey(a.number, l, suffix.CUR)] === answers[ocaiKey(a.number, l, suffix.PREF)],
     ),
   ).length;
 }

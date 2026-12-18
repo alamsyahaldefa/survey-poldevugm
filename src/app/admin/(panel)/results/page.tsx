@@ -37,9 +37,11 @@ import {
 } from '@/lib/aggregation/filter';
 import type { DistRow, Results } from '@/lib/aggregation/results';
 import { currentAdmin } from '@/lib/auth/session';
-import { d9ByD8, demoItems, ocaiColumnLabels } from '@/lib/instrument';
+import { d9ByD8, demoItems } from '@/lib/instrument';
+import { VersionField } from '@/components/admin/VersionField';
+import { OCAI_VERSIONS, V5_SCORE_NOTE } from '@/lib/instrument/versions';
 import { formatInt, formatRate } from '@/lib/monitoring/format';
-import { formatGap, formatScore, type OcaiScores } from '@/lib/scoring/ocai';
+import { formatGap, formatScore, type ScoreSet } from '@/lib/scoring/ocai';
 import { OCAI_TYPES } from '@/lib/scoring/types';
 
 // Distinct titles: Next's route announcer reads the title on navigation.
@@ -57,12 +59,17 @@ export default function ResultsPage({ searchParams }: { searchParams: Search }) 
 
 const RELATIVE_NOTE =
   'Skor menunjukkan penekanan relatif antarpernyataan (0–100), bukan persentase pegawai atau penilaian baik/buruk.';
+
+/** V5 display: absolute 1–10 scores or the relative profile 0–100. */
+type OcaiView = 'abs' | 'rel';
 const NUM = 'text-right tabular-nums';
 
 async function ResultsView({ searchParams }: { searchParams: Search }) {
   await connection();
   if (!(await currentAdmin())) redirect('/admin/login?next=/admin/results');
-  const filter = parseResultsFilter(await searchParams);
+  const params = await searchParams;
+  const filter = parseResultsFilter(params);
+  const view: OcaiView = params.view === 'rel' ? 'rel' : 'abs';
   const r = await loadResults(filter);
 
   return (
@@ -87,7 +94,11 @@ async function ResultsView({ searchParams }: { searchParams: Search }) {
 
       <ResultTabs
         tabs={[
-          { value: 'ocai', label: 'OCAI', content: <OcaiSection r={r} /> },
+          {
+            value: 'ocai',
+            label: 'OCAI',
+            content: <OcaiSection r={r} view={view} params={params} />,
+          },
           {
             value: 'matrix',
             label: 'A1–A6',
@@ -239,7 +250,7 @@ function ResultCard({
 function describeFilter(f: ResultsFilter): string {
   const mode = { OFFICIAL: 'Resmi', PILOT: 'Pilot', ALL: 'Resmi + pilot' }[f.mode];
   const parts = Object.entries(f.demo).map(([k, v]) => `${k} = ${v}`);
-  return [mode, ...parts].join(', ');
+  return [`Instrumen ${f.version}`, mode, ...parts].join(', ');
 }
 
 function FilterForm({ filter }: { filter: ResultsFilter }) {
@@ -247,6 +258,7 @@ function FilterForm({ filter }: { filter: ResultsFilter }) {
   return (
     <GetForm action="/admin/results" className="flex flex-col gap-5">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <VersionField defaultValue={filter.version} />
         <SelectField
           id="r-mode"
           label="Mode"
@@ -293,32 +305,80 @@ function FilterForm({ filter }: { filter: ResultsFilter }) {
   );
 }
 
-function OcaiSection({ r }: { r: Results }) {
-  const s = r.ocai.overall;
+function viewHref(params: Record<string, string | string[] | undefined>, view: OcaiView) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (k !== 'view' && typeof v === 'string' && v !== '') q.set(k, v);
+  }
+  if (view === 'rel') q.set('view', 'rel');
+  const qs = q.toString();
+  return qs ? `/admin/results?${qs}` : '/admin/results';
+}
+
+function OcaiSection({
+  r,
+  view,
+  params,
+}: {
+  r: Results;
+  view: OcaiView;
+  params: Record<string, string | string[] | undefined>;
+}) {
+  const def = OCAI_VERSIONS[r.version];
+  const rel = def.relative && view === 'rel';
+  const overall = r.ocai.overall;
+  const s: ScoreSet | null = overall ? (rel ? overall.rel! : overall) : null;
+  const scale = def.relative
+    ? rel
+      ? 'Profil relatif 0–100'
+      : 'Skor absolut 1–10'
+    : 'penekanan relatif';
+  const unit = def.relative && !rel ? 'poin' : rel ? 'p.p.' : '';
   return (
     <ResultCard
       id="res-ocai"
-      title="Skor OCAI — penekanan relatif"
+      title={`Skor OCAI ${r.version} — ${scale}`}
       n={r.ocai.n}
       threshold={r.threshold}
     >
       <Alert>
         <Info aria-hidden="true" />
-        <AlertDescription>{RELATIVE_NOTE}</AlertDescription>
+        <AlertDescription>{def.relative ? V5_SCORE_NOTE : RELATIVE_NOTE}</AlertDescription>
       </Alert>
+      {def.relative && (
+        <nav aria-label="Tampilan skor OCAI" className="flex flex-wrap gap-2">
+          {(['abs', 'rel'] as const).map((v) => (
+            <Button key={v} variant={view === v ? 'default' : 'outline'} size="sm" asChild>
+              <a href={viewHref(params, v)} aria-current={view === v ? 'true' : undefined}>
+                {v === 'abs' ? 'Skor absolut 1–10' : 'Profil relatif 0–100'}
+              </a>
+            </Button>
+          ))}
+        </nav>
+      )}
       {s ? (
         <>
           <figure className="flex flex-col gap-2">
             <figcaption className="text-sm text-muted-foreground">
-              Rata-rata skor per tipe budaya ({ocaiColumnLabels.CUR} dan {ocaiColumnLabels.PREF}),
-              skala penekanan relatif 0–100.
+              Rata-rata skor per tipe budaya ({def.labels.CUR} dan {def.labels.PREF}),{' '}
+              {def.relative
+                ? rel
+                  ? 'profil relatif 0–100 (normalisasi deskriptif per aspek).'
+                  : 'skor absolut 1–10.'
+                : 'skala penekanan relatif 0–100.'}
             </figcaption>
             <OcaiBars
               data={OCAI_TYPES.map((t) => ({ type: t, CUR: s.CUR[t], PREF: s.PREF[t] }))}
-              labels={ocaiColumnLabels}
+              labels={def.labels}
+              max={def.relative && !rel ? 10 : 100}
             />
           </figure>
-          <ScoreTable scores={s} caption="Rata-rata seluruh aspek (1–6)" />
+          <ScoreTable
+            scores={s}
+            labels={def.labels}
+            unit={unit}
+            caption="Rata-rata seluruh aspek (1–6)"
+          />
           <h3 className="flex items-center gap-2 pt-2 text-base font-bold">
             <ListOrdered className="size-5 text-icon" aria-hidden="true" />
             Per aspek
@@ -328,7 +388,9 @@ function OcaiSection({ r }: { r: Results }) {
               a.scores ? (
                 <ScoreTable
                   key={a.aspect}
-                  scores={a.scores}
+                  scores={rel ? a.scores.rel! : a.scores}
+                  labels={def.labels}
+                  unit={unit}
                   caption={`Aspek ${a.aspect}. ${a.title}`}
                 />
               ) : null,
@@ -342,7 +404,17 @@ function OcaiSection({ r }: { r: Results }) {
   );
 }
 
-function ScoreTable({ scores, caption }: { scores: OcaiScores; caption: string }) {
+function ScoreTable({
+  scores,
+  labels,
+  unit,
+  caption,
+}: {
+  scores: ScoreSet;
+  labels: Record<'CUR' | 'PREF', string>;
+  unit: string;
+  caption: string;
+}) {
   return (
     <Table region={{ 'aria-label': caption }}>
       <TableCaption className="px-3 pt-3">{caption}</TableCaption>
@@ -350,13 +422,13 @@ function ScoreTable({ scores, caption }: { scores: OcaiScores; caption: string }
         <TableRow>
           <TableHead scope="col">Tipe</TableHead>
           <TableHead scope="col" className="text-right">
-            {ocaiColumnLabels.CUR}
+            {labels.CUR}
           </TableHead>
           <TableHead scope="col" className="text-right">
-            {ocaiColumnLabels.PREF}
+            {labels.PREF}
           </TableHead>
           <TableHead scope="col" className="text-right">
-            Gap ({ocaiColumnLabels.PREF} − {ocaiColumnLabels.CUR})
+            Gap ({labels.PREF} − {labels.CUR}){unit ? `, ${unit}` : ''}
           </TableHead>
         </TableRow>
       </TableHeader>

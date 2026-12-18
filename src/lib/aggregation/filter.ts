@@ -2,6 +2,7 @@
 // one value per dimension, dimensions combined with AND). Excluded responses are always
 // left out of aggregates (R-24). Codes are checked against the instrument loader.
 import { d9ByD8, DEMO_KEYS, demoItems, isD9OfD8 } from '@/lib/instrument';
+import { parseVersion, type InstrumentVersion } from '@/lib/instrument/versions';
 
 export const DEMO_FILTER_KEYS = [...DEMO_KEYS, 'D9'] as const;
 export type DemoFilterKey = (typeof DEMO_FILTER_KEYS)[number];
@@ -9,6 +10,8 @@ export type ResultsMode = 'OFFICIAL' | 'PILOT' | 'ALL';
 
 export interface ResultsFilter {
   mode: ResultsMode;
+  /** One instrument version per view; V4 and V5 are never aggregated together. */
+  version: InstrumentVersion;
   demo: Partial<Record<DemoFilterKey, number>>;
   /** D9 was given but does not belong to the chosen D8, so it was ignored. */
   d9Ignored: boolean;
@@ -37,7 +40,7 @@ export function parseResultsFilter(params: Params): ResultsFilter {
     delete demo.D9;
     d9Ignored = true;
   }
-  return { mode, demo, d9Ignored };
+  return { mode, version: parseVersion(params.version), demo, d9Ignored };
 }
 
 /** Keeps answers matching every chosen demographic code. */

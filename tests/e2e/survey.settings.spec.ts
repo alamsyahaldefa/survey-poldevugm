@@ -2,6 +2,7 @@
 // R-18 pilot switch, R-08 A8–A10 randomisation.
 import { expect, test, type Page } from '@playwright/test';
 import {
+  fillOcaiAspect,
   expectNoSeriousAxe,
   fillCurrentStep,
   form,
@@ -9,7 +10,7 @@ import {
   next,
   openSurvey,
   ui,
-  v4,
+  q,
   withDb,
 } from './helpers';
 
@@ -40,7 +41,7 @@ test('R-18: /pilot shows "Mode pilot tidak aktif" when switched off; official un
 /** Labels of A8 options as displayed. */
 const shownA8 = (page: Page) =>
   form(page)
-    .getByRole('group', { name: v4.qs.A8.title, exact: true })
+    .getByRole('group', { name: q.qs.A8.title, exact: true })
     .getByRole('checkbox')
     .evaluateAll((els) => els.map((e) => (e as HTMLInputElement).labels?.[0]?.textContent ?? ''));
 
@@ -57,7 +58,7 @@ test('R-08: randomised A8–A10 keep Tidak ada/Lainnya last, survive reload, are
 }) => {
   await setSettings('"randomizeA8A10" = true');
   await toA8(page);
-  const opts = v4.qs.A8.options;
+  const opts = q.qs.A8.options;
   const shown = await shownA8(page);
   expect([...shown].sort()).toEqual([...opts].sort());
   expect(shown.slice(-2)).toEqual(opts.slice(-2));
@@ -77,7 +78,7 @@ test('R-08: randomised A8–A10 keep Tidak ada/Lainnya last, survive reload, are
 
   // Choosing the first shown option stores its V4 code; optionOrder goes in the POST.
   await form(page)
-    .getByRole('group', { name: v4.qs.A8.title, exact: true })
+    .getByRole('group', { name: q.qs.A8.title, exact: true })
     .getByRole('checkbox', { name: shown[0], exact: true })
     .check();
   await fillCurrentStep(page);
@@ -92,13 +93,7 @@ test('R-08: randomised A8–A10 keep Tidak ada/Lainnya last, survive reload, are
   await next(page);
   await next(page); // OCAI opening
   for (let a = 1; a <= 6; a++) {
-    for (const [i, l] of ['A', 'B', 'C', 'D'].entries()) {
-      for (const c of ['CUR', 'PREF'] as const) {
-        await form(page)
-          .getByRole('textbox', { name: `${a}${l} ${v4.ocaiColumns[c]}`, exact: true })
-          .fill(i === 0 ? '100' : '0');
-      }
-    }
+    await fillOcaiAspect(page, a);
     await next(page);
   }
   await page.getByRole('button', { name: ui.nav.submit }).click();
@@ -112,7 +107,7 @@ test('R-08: randomised A8–A10 keep Tidak ada/Lainnya last, survive reload, are
 test('randomisation off: V4 order, optionOrder null', async ({ page }) => {
   await setSettings('"randomizeA8A10" = false');
   await toA8(page);
-  expect(await shownA8(page)).toEqual(v4.qs.A8.options);
+  expect(await shownA8(page)).toEqual(q.qs.A8.options);
   await page.waitForTimeout(700); // debounce
   const order = await page.evaluate(
     () => JSON.parse(localStorage.getItem('kementrans_survey_v4:OFFICIAL') ?? '{}').optionOrder,

@@ -6,7 +6,7 @@ import { BOM, formatCell, guardFormula, toCsv } from '@/lib/export/csv';
 import { exportTable, type ExportSource } from '@/lib/export/records';
 import { exportFileName, parseExportQuery } from '@/lib/export/request';
 import { toXlsx } from '@/lib/export/xlsx';
-import { validAnswers } from './fixtures';
+import { validAnswers, validAnswersV4 } from './fixtures';
 
 /** Minimal RFC 4180 parser for the tests (quoted cells, "" escapes, CRLF). */
 function parseCsv(text: string, sep: string): string[][] {
@@ -53,7 +53,7 @@ function source(over: Partial<ExportSource> = {}): ExportSource {
     submittedAt: new Date('2027-01-05T16:30:00Z'), // 23.30 WIB
     durationSec: 609,
     pageTimes,
-    answers: validAnswers(),
+    answers: validAnswersV4(),
     excluded: false,
     excludedReason: null,
     dupFingerprint: 'fp',
@@ -61,12 +61,12 @@ function source(over: Partial<ExportSource> = {}): ExportSource {
   };
 }
 
-describe('export row from the fixture (PRD §7.2)', () => {
-  const t = exportTable([source()], { mode: 'official', excluded: 'exclude' }, 300);
+describe('export row, V4 archive fixture (PRD §7.2)', () => {
+  const t = exportTable([source()], { mode: 'official', excluded: 'exclude', version: 'V4' }, 300);
   const rec = Object.fromEntries(t.columns.map((c, i) => [c, t.rows[0][i]]));
 
   it('header = exportColumns, no IP/UA anywhere', () => {
-    expect(t.columns).toEqual(exportColumns({ includePilot: false }));
+    expect(t.columns).toEqual(exportColumns({ includePilot: false, version: 'V4' }));
     expect(t.columns.join(',')).not.toMatch(/ip|user.?agent|\bUA\b|fingerprint/i);
     expect(JSON.stringify(t.rows)).not.toContain('fp');
   });
@@ -110,7 +110,7 @@ describe('export row from the fixture (PRD §7.2)', () => {
       EXCLUDED: 0,
       EXCLUDED_REASON: '',
     });
-    const odd = { ...validAnswers() };
+    const odd = { ...validAnswersV4() };
     [40, 25, 10, 50, 30, 0].forEach((v, i) => {
       odd[`OCAI_${i + 1}A_CUR`] = v;
       odd[`OCAI_${i + 1}B_CUR`] = 100 - v - 20;
@@ -119,7 +119,7 @@ describe('export row from the fixture (PRD §7.2)', () => {
     });
     const t2 = exportTable(
       [source({ answers: odd })],
-      { mode: 'official', excluded: 'exclude' },
+      { mode: 'official', excluded: 'exclude', version: 'V4' },
       300,
     );
     const clan = t2.rows[0][t2.columns.indexOf('Clan_CUR')];
@@ -131,14 +131,13 @@ describe('export row from the fixture (PRD §7.2)', () => {
       source({ id: 'a', dupFingerprint: 'same' }),
       source({ id: 'b', dupFingerprint: 'same', submittedAt: new Date('2027-01-05T18:00:00Z') }),
       source({ id: 'c', excluded: true, excludedReason: 'Uji', durationSec: 100 }),
-      source({ id: 'd', mode: 'PILOT', answers: validAnswers('PILOT') }),
+      source({ id: 'd', mode: 'PILOT', answers: validAnswersV4('PILOT') }),
     ];
     const ids = (t: ReturnType<typeof exportTable>) => t.rows.map((r) => r[0]);
-    expect(ids(exportTable(rows, { mode: 'official', excluded: 'exclude' }, 300))).toEqual([
-      'a',
-      'b',
-    ]);
-    const inc = exportTable(rows, { mode: 'official', excluded: 'include' }, 300);
+    expect(
+      ids(exportTable(rows, { mode: 'official', excluded: 'exclude', version: 'V4' }, 300)),
+    ).toEqual(['a', 'b']);
+    const inc = exportTable(rows, { mode: 'official', excluded: 'include', version: 'V4' }, 300);
     expect(ids(inc)).toEqual(['a', 'c', 'b']);
     const c = inc.rows[1];
     expect([c[inc.columns.indexOf('EXCLUDED')], c[inc.columns.indexOf('EXCLUDED_REASON')]]).toEqual(
@@ -146,10 +145,10 @@ describe('export row from the fixture (PRD §7.2)', () => {
     );
     expect(c[inc.columns.indexOf('FLAG_SPEED')]).toBe(1);
     expect(inc.rows[0][inc.columns.indexOf('FLAG_DUP')]).toBe(1);
-    const pilot = exportTable(rows, { mode: 'pilot', excluded: 'exclude' }, 300);
+    const pilot = exportTable(rows, { mode: 'pilot', excluded: 'exclude', version: 'V4' }, 300);
     expect(pilot.columns.slice(-4)).toEqual(['FV1', 'FV2', 'FV3', 'FV_NOTE']);
     expect(ids(pilot)).toEqual(['d']);
-    const all = exportTable(rows, { mode: 'all', excluded: 'exclude' }, 300);
+    const all = exportTable(rows, { mode: 'all', excluded: 'exclude', version: 'V4' }, 300);
     expect(all.rows[0][all.columns.indexOf('FV_NOTE')]).toBeNull(); // official row: not applicable
   });
 });
@@ -212,15 +211,15 @@ describe('CSV', () => {
 describe('XLSX', () => {
   it('sheets data + codebook; numbers stay numbers; formula-like text stays text', async () => {
     const t = exportTable(
-      [source({ answers: { ...validAnswers(), A8_OTHER: '=1+1' } })],
-      { mode: 'official', excluded: 'exclude' },
+      [source({ answers: { ...validAnswersV4(), A8_OTHER: '=1+1' } })],
+      { mode: 'official', excluded: 'exclude', version: 'V4' },
       300,
     );
     const buf = await toXlsx(
       t.columns,
       t.rows,
       t.columns.map(columnKind),
-      codebookRows({ includePilot: false }),
+      codebookRows({ includePilot: false, version: 'V4' }),
     );
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buf as unknown as ArrayBuffer);
@@ -249,17 +248,88 @@ describe('XLSX', () => {
 
 describe('codebook', () => {
   it('covers every export column, in order, and documents the decimal dot', () => {
-    for (const includePilot of [false, true]) {
-      const rows = codebookRows({ includePilot });
-      const vars = [...new Set(rows.map((r) => r[0]).filter((v) => v !== '(catatan)'))];
-      expect(vars).toEqual(exportColumns({ includePilot }));
+    for (const version of ['V5', 'V4'] as const) {
+      for (const includePilot of [false, true]) {
+        const rows = codebookRows({ includePilot, version });
+        const vars = [...new Set(rows.map((r) => r[0]).filter((v) => !v.startsWith('(catatan')))];
+        expect(vars).toEqual(exportColumns({ includePilot, version }));
+      }
     }
-    const rows = codebookRows({ includePilot: false });
+    const rows = codebookRows({ includePilot: false, version: 'V4' });
     expect(rows[0][1]).toContain('Pemisah desimal selalu titik');
     expect(rows.find((r) => r[0] === 'Clan_GAP')![3]).toContain('pemisah desimal TITIK');
     expect(rows.filter((r) => r[0] === 'D9')).toHaveLength(33);
     expect(rows.find((r) => r[0] === 'A8_OPT_1')![1]).toMatch(/^A8 — /);
     expect(JSON.stringify(rows)).not.toMatch(/user.?agent|ip_address/i);
+  });
+
+  it('V5: required note, 1–10 value range, relative score labels', () => {
+    const rows = codebookRows({ includePilot: false, version: 'V5' });
+    expect(rows.find((r) => r[0] === '(catatan OCAI)')![1]).toBe(
+      'Skor independen 1–10; profil relatif adalah normalisasi deskriptif, bukan skor ipsatif OCAI standar.',
+    );
+    const eks = rows.find((r) => r[0] === 'OCAI_1A_EKS')!;
+    expect(eks[1]).toContain('Kondisi Eksisting');
+    expect(eks[2]).toBe('1–10');
+    expect(rows.find((r) => r[0] === 'Clan_EKS_REL')![1]).toMatch(/relatif/);
+    expect(rows.find((r) => r[0] === 'FLAG_STRAIGHT')![1]).toContain('48 nilai OCAI');
+    expect(JSON.stringify(rows)).not.toMatch(/berjumlah 100/);
+  });
+});
+
+describe('export V5 (independent 1–10)', () => {
+  const v5 = (over: Partial<ExportSource> = {}) =>
+    source({ instrumentVersion: 'V5', answers: validAnswers(), ...over });
+  const t = exportTable([v5()], { mode: 'official', excluded: 'exclude', version: 'V5' }, 300);
+  const rec = Object.fromEntries(t.columns.map((c, i) => [c, t.rows[0][i]]));
+
+  it('header = V5 columns; raw ratings and scores (4 decimals, numbers)', () => {
+    expect(t.columns).toEqual(exportColumns({ includePilot: false, version: 'V5' }));
+    expect(rec).toMatchObject({
+      VERSION: 'V5',
+      OCAI_1A_EKS: 7,
+      OCAI_1A_EXP: 8,
+      OCAI_6D_EXP: 8,
+      Clan_EKS: 6.5, // 39/6
+      Clan_EXP: 8.1667, // 49/6
+      Clan_GAP: 1.6667,
+      Hierarchy_GAP: -0.1667,
+      Clan_EKS_REL: 25.359, // 25.358974… rounded at export only
+      OCAI_SAME: 0,
+    });
+    for (const c of t.columns.filter((x) => /_REL$|_EKS$|_EXP$|_GAP$/.test(x))) {
+      expect(typeof rec[c]).toBe('number');
+    }
+    const rel = ['Clan', 'Adhocracy', 'Market', 'Hierarchy'].map(
+      (x) => rec[`${x}_EKS_REL`] as number,
+    );
+    expect(rel.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 3);
+  });
+
+  it('V4 and V5 are never mixed in one file', () => {
+    const mixed = [source({ id: 'old' }), v5({ id: 'new' })];
+    const ids = (x: ReturnType<typeof exportTable>) => x.rows.map((r) => r[0]);
+    expect(
+      ids(exportTable(mixed, { mode: 'all', excluded: 'include', version: 'V5' }, 300)),
+    ).toEqual(['new']);
+    expect(
+      ids(exportTable(mixed, { mode: 'all', excluded: 'include', version: 'V4' }, 300)),
+    ).toEqual(['old']);
+  });
+
+  it('FLAG_STRAIGHT when all 48 OCAI ratings are equal', () => {
+    const a = validAnswers();
+    for (const k of Object.keys(a)) if (k.startsWith('OCAI_')) a[k] = 5;
+    a.A1_1 = 1;
+    a.A2_1 = 1;
+    a.A3_1 = 1; // only 3 straight matrices
+    const x = exportTable(
+      [v5({ answers: a })],
+      { mode: 'official', excluded: 'exclude', version: 'V5' },
+      300,
+    );
+    expect(x.rows[0][x.columns.indexOf('FLAG_STRAIGHT')]).toBe(1);
+    expect(x.rows[0][x.columns.indexOf('OCAI_SAME')]).toBe(6);
   });
 });
 
@@ -270,6 +340,7 @@ describe('export request', () => {
       mode: 'official',
       excluded: 'exclude',
       sep: 'semicolon',
+      version: 'V5',
     });
     expect(
       parseExportQuery(new URL('http://x/?format=csv&mode=all&excluded=include&sep=comma')),
@@ -278,13 +349,16 @@ describe('export request', () => {
       mode: 'all',
       excluded: 'include',
       sep: 'comma',
+      version: 'V5',
     });
+    expect(parseExportQuery(new URL('http://x/?version=V4')).version).toBe('V4');
+    expect(parseExportQuery(new URL('http://x/?version=V9')).version).toBe('V5');
   });
 
   it('file name carries the WIB time', () => {
     const q = parseExportQuery(new URL('http://x/?format=csv'));
     expect(exportFileName(q, new Date('2027-01-05T16:30:00Z'), 'csv')).toBe(
-      'survei-kementrans_official_20270105-2330.csv',
+      'survei-kementrans_V5_official_20270105-2330.csv',
     );
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import instrument from '../../content/kuesioner_v4.json';
+import instrumentV5 from '../../content/kuesioner_v5.json';
 import ui from '../../content/ui_strings.json';
 import { format } from '@/lib/instrument/ui';
 
@@ -15,7 +16,7 @@ function strings(v: unknown): string[] {
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
-const v4 = strings(instrument).map(norm);
+const v4 = [...strings(instrument), ...strings(instrumentV5)].map(norm);
 const isV4Text = (s: string) => {
   const n = norm(s);
   return v4.some((x) => x.includes(n) || (x.length >= 25 && n.includes(x)));
@@ -40,6 +41,7 @@ describe('ui_strings.json holds interface text only', () => {
   });
 
   it('format replaces placeholders', () => {
-    expect(format(ui.ocaiTotal.under, { total: 85, sisa: 15 })).toBe('85 / 100 — kurang 15');
+    expect(format(ui.ocai.valueText, { value: 7 })).toBe('7 dari 10');
+    expect(format(ui.ocai.aspectCount, { filled: 3 })).toBe('3/8 terisi');
   });
 });

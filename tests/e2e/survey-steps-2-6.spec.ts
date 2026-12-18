@@ -13,15 +13,15 @@ import {
   next,
   trackApiCalls,
   ui,
-  v4,
+  q,
   openSurvey,
 } from './helpers';
 
 const EXCLUSIVE_MARK = '(pilihan tunggal)';
 const multi = (key: 'A8' | 'A9' | 'A10') => {
-  const options = v4.qs[key].options;
+  const options = q.qs[key].options;
   return {
-    title: v4.qs[key].title,
+    title: q.qs[key].title,
     options,
     exclusive: options.find((o) => o.endsWith(EXCLUSIVE_MARK))!,
     other: options.find((o) => o === 'Lainnya:')!,
@@ -51,10 +51,10 @@ test('steps 2–6 show V4 text, pass axe, and need no network', async ({ page })
   ];
   for (const items of pages) {
     await expectSection(page, 2);
-    await expect(page.getByText(v4.diagIntro, { exact: true })).toBeVisible();
+    await expect(page.getByText(q.diagIntro, { exact: true })).toBeVisible();
     for (const key of items) {
-      if (key in v4.matrices) {
-        const m = v4.matrices[key as keyof typeof v4.matrices];
+      if (key in q.matrices) {
+        const m = q.matrices[key as keyof typeof q.matrices];
         await expect(form(page).getByRole('heading', { level: 3, name: m.title })).toBeVisible();
         await expect(page.getByText(m.prompt, { exact: true })).toBeVisible();
         // Scale key "1 = …; 2 = …" built from the V4 labels.
@@ -64,12 +64,12 @@ test('steps 2–6 show V4 text, pass axe, and need no network', async ({ page })
           await expect(group(page, row).getByRole('radio')).toHaveCount(m.options.length);
         }
       } else {
-        const q = v4.qs[key as 'A7' | 'A8' | 'A9' | 'A10'];
-        await expect(group(page, q.title)).toBeVisible();
-        await expect(page.getByText(q.prompt, { exact: true })).toBeVisible();
-        if ('instruction' in q) {
+        const item = q.qs[key as 'A7' | 'A8' | 'A9' | 'A10'];
+        await expect(group(page, item.title)).toBeVisible();
+        await expect(page.getByText(item.prompt, { exact: true })).toBeVisible();
+        if ('instruction' in item) {
           await expect(
-            group(page, q.title).getByText(q.instruction as string, { exact: true }),
+            group(page, item.title).getByText(item.instruction as string, { exact: true }),
           ).toBeVisible();
         }
       }
@@ -88,7 +88,7 @@ test('matrix: table on desktop, cards with full labels on phone; touch ≥ 44 px
   page,
 }) => {
   await gotoDiagnosis(page);
-  const m = v4.matrices.A1;
+  const m = q.matrices.A1;
   const row = group(page, m.rows[0]);
   const isPhone = page.viewportSize()!.width < 640;
   const head = form(page).locator('.matrix-head').first();
@@ -116,7 +116,7 @@ test('matrix: table on desktop, cards with full labels on phone; touch ≥ 44 px
 
 test('matrix: unanswered rows are reported per statement and focused', async ({ page }) => {
   await gotoDiagnosis(page);
-  const m = v4.matrices.A1;
+  const m = q.matrices.A1;
   await group(page, m.rows[0]).getByRole('radio').first().check();
   await next(page);
   const alert = form(page).getByRole('alert');
@@ -130,7 +130,7 @@ test('matrix: unanswered rows are reported per statement and focused', async ({ 
 test('A8: max three, exclusive option, "Lainnya" text (R-08)', async ({ page }) => {
   await gotoDiagnosis(page);
   await advanceTo(page, 5);
-  await expect(group(page, v4.qs.A7.title)).toBeVisible();
+  await expect(group(page, q.qs.A7.title)).toBeVisible();
   const a8 = multi('A8');
 
   // Max three: the 4th choice is refused with a message.
@@ -152,7 +152,7 @@ test('A8: max three, exclusive option, "Lainnya" text (R-08)', async ({ page }) 
   await box(page, a8.title, a8.other).check();
   const text = page.getByRole('textbox', { name: ui.other.label });
   await expect(text).toBeVisible();
-  await group(page, v4.qs.A7.title).getByRole('radio').first().check();
+  await group(page, q.qs.A7.title).getByRole('radio').first().check();
   await next(page);
   await expect(form(page).getByRole('alert')).toContainText(a8.title);
   await expect(page.locator('#field-A8_OTHER')).toContainText(ui.errors.otherRequired);
@@ -202,7 +202,7 @@ test('Bagian IV chunk fails offline → message + "Coba lagi", answers kept', as
 }) => {
   await openSurvey(page);
   await context.setOffline(true); // signal lost before Bagian III starts the prefetch
-  await page.getByRole('radio', { name: v4.consentOptions[0] }).check();
+  await page.getByRole('radio', { name: q.consentOptions[0] }).check();
   await next(page);
   await fillDemo(page);
   await next(page);

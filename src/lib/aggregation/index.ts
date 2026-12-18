@@ -8,7 +8,11 @@ import { computeResults } from './results';
 export async function loadResults(filter: ResultsFilter) {
   const [rows, settings] = await Promise.all([
     prisma.response.findMany({
-      where: { excluded: false, ...(filter.mode === 'ALL' ? {} : { mode: filter.mode }) },
+      where: {
+        excluded: false,
+        instrumentVersion: filter.version,
+        ...(filter.mode === 'ALL' ? {} : { mode: filter.mode }),
+      },
       select: { answers: true },
     }),
     prisma.surveySettings.findUnique({ where: { id: 1 }, select: { smallCellThreshold: true } }),
@@ -17,5 +21,5 @@ export async function loadResults(filter: ResultsFilter) {
     rows.map((r) => (r.answers ?? {}) as Answers),
     filter.demo,
   );
-  return computeResults(answers, settings?.smallCellThreshold ?? 10);
+  return computeResults(answers, settings?.smallCellThreshold ?? 10, filter.version);
 }

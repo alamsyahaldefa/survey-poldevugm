@@ -1,6 +1,7 @@
 // POST /api/responses (R-12, arch §5.1, §7, §10). Dependencies are injected so the handler
-// is tested without a database. Order: rate limit → honeypot → Zod → survey status → insert.
-import { TIME_PAGE_COUNT } from '@/lib/instrument';
+// is tested without a database. Order: rate limit → honeypot → instrument version → Zod →
+// survey status → insert.
+import { INSTRUMENT_VERSION, TIME_PAGE_COUNT } from '@/lib/instrument';
 import { surveyStatus, type StatusSettings } from '@/lib/settings/status';
 import { responseSchema, type ResponsePayload } from '@/lib/validation';
 import { clientIp, dupFingerprint } from './fingerprint';
@@ -57,6 +58,15 @@ export async function handleSubmit(request: Request, deps: SubmitDeps): Promise<
   if (body && typeof body === 'object' && 'website' in body) {
     const w = (body as { website: unknown }).website;
     if (typeof w === 'string' && w !== '') return json(201, { status: 'created' });
+  }
+
+  // A payload for another instrument version (e.g. a V4 tab left open after V5 went live) is
+  // a conflict, not a malformed body: 409 so the client can say the questionnaire changed.
+  if (body && typeof body === 'object' && 'instrumentVersion' in body) {
+    const v = (body as { instrumentVersion: unknown }).instrumentVersion;
+    if (typeof v === 'string' && v !== INSTRUMENT_VERSION) {
+      return json(409, { error: 'version_mismatch', expected: INSTRUMENT_VERSION });
+    }
   }
 
   const parsed = responseSchema.safeParse(body);

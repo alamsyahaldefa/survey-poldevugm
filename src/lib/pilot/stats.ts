@@ -1,7 +1,8 @@
 // Pilot evaluation (todo "Pilot", R-16): face validity FV1–FV3, FV_NOTE notes, duration
 // quartiles, consent declines vs responses, and the anchoring check (number of OCAI aspects
 // whose Aktual column equals the Harapan column, 0–6, per respondent). Pure: no DB.
-import { fvItems } from '@/lib/instrument';
+import { buildSteps, fvItems } from '@/lib/instrument';
+import type { InstrumentVersion } from '@/lib/instrument/versions';
 import { ocaiSame } from '@/lib/scoring/flags';
 import type { Answers } from '@/lib/scoring/ocai';
 
@@ -9,7 +10,31 @@ export interface PilotRow {
   id: string;
   submittedAt: Date;
   durationSec: number;
+  /** TIME_PAGE_n seconds; optional so callers without page times still work. */
+  pageTimes?: Record<string, unknown>;
   answers: Answers;
+}
+
+/** TIME_PAGE indexes of Bagian IV (OCAI intro + aspects 1–6). */
+export const OCAI_TIME_PAGES: readonly number[] = [
+  ...new Set(
+    buildSteps('PILOT')
+      .filter((s) => s.kind === 'ocaiIntro' || s.kind === 'ocai')
+      .map((s) => s.timePage)
+      .filter((p): p is number => p !== null),
+  ),
+];
+
+/** Seconds spent on Bagian IV; null when page times are missing. */
+export function ocaiSeconds(row: PilotRow): number | null {
+  if (!row.pageTimes) return null;
+  let sum = 0;
+  for (const p of OCAI_TIME_PAGES) {
+    const v = row.pageTimes[String(p)];
+    if (typeof v !== 'number') return null;
+    sum += v;
+  }
+  return sum;
 }
 
 export interface Share {
@@ -22,6 +47,9 @@ export interface Share {
 export interface PilotStats {
   n: number;
   threshold: number;
+  version: InstrumentVersion;
+  /** Bagian IV duration (TIME_PAGE of the OCAI intro + aspects 1–6), for V4 vs V5. */
+  ocaiDuration: { n: number; p25: number | null; median: number | null; p75: number | null };
   fv: { key: string; title: string; n: number; dist: Share[] }[];
   notes: { submittedAt: Date; text: string }[];
   duration: {
@@ -68,7 +96,12 @@ export interface PilotCounts {
   completed: number;
 }
 
-export function computePilot(rows: PilotRow[], counts: PilotCounts, threshold: number): PilotStats {
+export function computePilot(
+  rows: PilotRow[],
+  counts: PilotCounts,
+  threshold: number,
+  version: InstrumentVersion = 'V5',
+): PilotStats {
   const { declines } = counts;
   const n = rows.length;
   const fv = fvItems.map((item) => {
@@ -97,12 +130,23 @@ export function computePilot(rows: PilotRow[], counts: PilotCounts, threshold: n
   const secs = rows.map((r) => r.durationSec).sort((a, b) => a - b);
   const inTarget = secs.filter((s) => s >= TARGET_MIN_SEC && s <= TARGET_MAX_SEC).length;
 
-  const same = rows.map((r) => ocaiSame(r.answers));
+  const same = rows.map((r) => ocaiSame(r.answers, version));
   const sameTotal = same.reduce((a, b) => a + b, 0);
+  const ocaiSecs = rows
+    .map(ocaiSeconds)
+    .filter((v): v is number => v !== null)
+    .sort((a, b) => a - b);
 
   return {
     n,
     threshold,
+    version,
+    ocaiDuration: {
+      n: ocaiSecs.length,
+      p25: quantile(ocaiSecs, 0.25),
+      median: quantile(ocaiSecs, 0.5),
+      p75: quantile(ocaiSecs, 0.75),
+    },
     fv,
     notes,
     duration: {
@@ -148,6 +192,7 @@ export const PILOT_CSV_HEADER = [
 export function pilotCsvRows(
   rows: PilotRow[],
   wibIso: (d: Date) => string,
+  version: InstrumentVersion = 'V5',
 ): (string | number | null)[][] {
   return rows.map((r) => {
     const fvCode = (k: string) =>
@@ -161,7 +206,7 @@ export function pilotCsvRows(
       fvCode('FV2'),
       fvCode('FV3'),
       typeof note === 'string' && note !== '' ? note : null,
-      ocaiSame(r.answers),
+      ocaiSame(r.answers, version),
     ];
   });
 }

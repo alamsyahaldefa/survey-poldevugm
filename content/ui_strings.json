@@ -65,19 +65,12 @@
     "otherNotAllowed": "Isian Lainnya hanya diisi jika pilihan Lainnya dipilih.",
     "otherRequired": "Tuliskan jawaban untuk pilihan Lainnya.",
     "otherTooLong": "Jawaban Lainnya maksimal {max} karakter.",
-    "ocaiEmpty": "Isi semua kotak. Gunakan 0 jika pernyataan sama sekali tidak menggambarkan kondisi.",
-    "ocaiInteger": "Masukkan bilangan bulat 0–100.",
-    "ocaiSum": "Jumlah kolom ini harus tepat 100.",
+    "ocaiEmpty": "Pernyataan ini belum dinilai. Geser atau ketuk slider untuk memberi nilai.",
+    "ocaiInteger": "Nilai harus bilangan bulat 1–10.",
     "network": "Jawaban belum terkirim karena koneksi bermasalah. Jawaban Bapak/Ibu tetap tersimpan; silakan coba lagi.",
     "server": "Jawaban belum dapat diterima. Silakan periksa kembali lalu coba lagi.",
     "closedOnSubmit": "Survei sudah ditutup sehingga jawaban tidak dapat dikirim.",
     "rateLimited": "Terlalu banyak pengiriman dari jaringan ini dalam waktu singkat. Jawaban Bapak/Ibu tetap tersimpan; silakan coba lagi beberapa saat lagi."
-  },
-  "ocaiTotal": {
-    "label": "Total",
-    "ok": "{total} / 100 — sudah tepat",
-    "under": "{total} / 100 — kurang {sisa}",
-    "over": "{total} / 100 — lebih {lebih}"
   },
   "other": {
     "label": "Tuliskan jawaban Lainnya",
@@ -240,5 +233,11 @@
   },
   "matrix": {
     "statementHead": "Pernyataan"
+  },
+  "ocai": {
+    "unrated": "Belum dinilai",
+    "valueText": "{value} dari 10",
+    "aspectCount": "{filled}/8 terisi",
+    "totalCount": "{filled} dari 48 penilaian"
   }
 }

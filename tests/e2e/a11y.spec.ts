@@ -9,12 +9,16 @@ import {
   audit,
   fillCurrentStep,
   fillDemo,
+  EKS,
   fillOcaiAspect,
   form,
+  rateWithKeys,
+  SAMPLE_EKS,
+  SAMPLE_EXP,
   next,
   openSurvey,
   ui,
-  v4,
+  q,
 } from './helpers';
 
 // Viewports are set per test, so one project is enough.
@@ -59,12 +63,10 @@ for (const vp of VIEWPORTS) {
 
     await audit(page, 'OCAI opening screen');
     await next(page);
-    // Aspect 1: empty, with errors, partially filled (totals ≠ 100), complete.
+    // Aspect 1: empty, with errors, partially rated, complete.
     await audit(page, 'OCAI aspect 1');
     await auditErrors(page, 'OCAI aspect 1');
-    await form(page)
-      .getByRole('textbox', { name: `1A ${v4.ocaiColumns.CUR}`, exact: true })
-      .fill('60');
+    await rateWithKeys(page, '1A', EKS, 6);
     await audit(page, 'OCAI aspect 1 partial');
     await fillOcaiAspect(page, 1);
     await next(page);
@@ -75,7 +77,7 @@ for (const vp of VIEWPORTS) {
       await next(page);
     }
 
-    await expect(page.getByText(v4.closing, { exact: true })).toBeVisible();
+    await expect(page.getByText(q.closing, { exact: true })).toBeVisible();
     await audit(page, 'review');
     await page.getByRole('button', { name: ui.nav.stopAndDelete }).click();
     await audit(page, 'stop confirmation');
@@ -146,8 +148,6 @@ async function focused(page: Page): Promise<Focused | null> {
   });
 }
 
-const OCAI_CUR = ['40', '10', '20', '30'];
-const OCAI_PREF = ['25', '25', '30', '20'];
 
 /**
  * Tabs through the current step from the top, answering every group with Space / typing,
@@ -179,11 +179,14 @@ async function keyboardStep(page: Page, nextName: string) {
     }
     if ((f.type === 'radio' || f.type === 'checkbox') && !f.groupChecked) {
       await page.keyboard.press('Space');
-    } else if (f.type === 'text') {
-      const m = f.label.match(/^(\d)([A-D]) (.+)$/);
+    } else if (f.type === 'range') {
+      // OCAI slider "1A, Kondisi Eksisting": Home = 1, then ArrowRight to the sample value.
+      const m = f.label.match(/^(\d)([A-D]), (.+)$/);
       if (m) {
         const idx = 'ABCD'.indexOf(m[2]);
-        await page.keyboard.type(m[3] === v4.ocaiColumns.CUR ? OCAI_CUR[idx] : OCAI_PREF[idx]);
+        const v = (m[3] === EKS ? SAMPLE_EKS : SAMPLE_EXP)[Number(m[1]) - 1][idx];
+        await page.keyboard.press('Home');
+        for (let k = 1; k < v; k++) await page.keyboard.press('ArrowRight');
       }
     }
   }
@@ -201,7 +204,7 @@ test('keyboard only: whole survey from consent to submit', async ({ page }) => {
 
   // 1 consent + 1 demographics + 5 diagnosis + OCAI opening + 6 aspects = 14 steps.
   for (let s = 0; s < 14; s++) await keyboardStep(page, ui.nav.next);
-  await expect(page.getByText(v4.closing, { exact: true })).toBeVisible();
+  await expect(page.getByText(q.closing, { exact: true })).toBeVisible();
   await keyboardStep(page, ui.nav.submit);
   await expect(page.getByRole('heading', { name: ui.done.title })).toBeVisible();
 });

@@ -1,7 +1,8 @@
 // Instrument loader (arch §4). The single entry point to questionnaire content and the
-// codes derived from it. Option codes are 1-based positions in kuesioner_v4.json, never
-// display positions (arch §6.2, ADR 9).
-import raw from '../../../content/kuesioner_v4.json';
+// codes derived from it. Option codes are 1-based positions in the questionnaire JSON, never
+// display positions (arch §6.2, ADR 9). Active instrument: V5 (parts I–III identical to V4;
+// OCAI rated 1–10 per statement). V4 OCAI definitions for older data: ./versions.ts.
+import raw from '../../../content/kuesioner_v5.json';
 
 export const INSTRUMENT_VERSION = raw.version;
 
@@ -134,7 +135,8 @@ export const OTHER_MAX_LENGTH = 300;
 // ---------- Bagian IV: OCAI ----------
 
 export const OCAI_LETTERS = ['A', 'B', 'C', 'D'] as const;
-export const OCAI_COLUMNS = ['CUR', 'PREF'] as const;
+/** V5 columns: EKS = Kondisi Eksisting, EXP = Ekspektasi. */
+export const OCAI_COLUMNS = ['EKS', 'EXP'] as const;
 export type OcaiColumn = (typeof OCAI_COLUMNS)[number];
 
 export interface OcaiAspect {
@@ -157,20 +159,27 @@ export const ocaiAspects: OcaiAspect[] = raw.dims.map((dim, i) => {
   };
 });
 
-export function ocaiKey(aspect: number, letter: string, column: OcaiColumn): string {
+/** e.g. OCAI_1A_EKS. `column` is a version suffix (V5 EKS/EXP, V4 CUR/PREF). */
+export function ocaiKey(aspect: number, letter: string, column: string): string {
   return `OCAI_${aspect}${letter}_${column}`;
 }
 
-/** All 48 OCAI answer keys, aspect-major, then A–D, then CUR/PREF (PRD §7.2). */
+/** All 48 OCAI answer keys of the active version, aspect-major, then A–D, then EKS/EXP. */
 export const ocaiKeys: readonly string[] = ocaiAspects.flatMap((a) =>
   OCAI_LETTERS.flatMap((l) => OCAI_COLUMNS.map((c) => ocaiKey(a.number, l, c))),
 );
 
-/** Column labels shown to respondents (default "Aktual", PRD §13 #10). */
+/** Column texts shown to respondents: label, note in brackets, guiding question. */
+export const ocaiColumnText: Record<OcaiColumn, { label: string; note: string; question: string }> =
+  raw.ocaiColumns;
+
 export const ocaiColumnLabels: Record<OcaiColumn, string> = {
-  CUR: raw.ocaiColumns.CUR,
-  PREF: raw.ocaiColumns.PREF,
+  EKS: raw.ocaiColumns.EKS.label,
+  EXP: raw.ocaiColumns.EXP.label,
 };
+
+/** Rating scale 1–10; nothing is pre-selected. */
+export const ocaiScale = raw.ocaiScale;
 
 // ---------- Pilot ----------
 

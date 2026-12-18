@@ -10,7 +10,7 @@ import {
   type SubmitDeps,
 } from '@/lib/responses/submit';
 import type { StatusSettings } from '@/lib/settings/status';
-import { validPayload } from './fixtures';
+import { validAnswersV4, validPayload } from './fixtures';
 
 const OPEN: StatusSettings = { isOpen: true, openAt: null, closeAt: null, pilotEnabled: false };
 const IP = '203.0.113.7';
@@ -94,22 +94,34 @@ describe('POST /api/responses', () => {
   it.each([
     ['malformed JSON', '{"submissionId":'],
     [
-      'OCAI column not 100',
-      { ...validPayload(), answers: { ...(validPayload().answers as object), OCAI_1A_CUR: 41 } },
+      'OCAI rating outside 1–10',
+      { ...validPayload(), answers: { ...(validPayload().answers as object), OCAI_1A_EKS: 11 } },
     ],
     [
-      'empty OCAI box',
-      { ...validPayload(), answers: { ...(validPayload().answers as object), OCAI_1A_CUR: '' } },
+      'unrated OCAI slider',
+      { ...validPayload(), answers: { ...(validPayload().answers as object), OCAI_1A_EKS: '' } },
     ],
     ['client-sent durationSec', { ...validPayload(), durationSec: 1 }],
     [
       'identity field',
       { ...validPayload(), answers: { ...(validPayload().answers as object), NIP: '1985' } },
     ],
-    ['old instrument version', { ...validPayload(), instrumentVersion: 'V3' }],
     ['submissionId not a UUID', { ...validPayload(), submissionId: 'abc' }],
   ])('422 for %s, nothing stored', async (_label, body) => {
     const res = await handleSubmit(req(body), deps());
+    expect(res.status).toBe(422);
+    expect(rows.size).toBe(0);
+  });
+
+  it.each(['V4', 'V3'])('409 version_mismatch for a %s payload, nothing stored', async (v) => {
+    const res = await handleSubmit(req({ ...validPayload(), instrumentVersion: v }), deps());
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: 'version_mismatch', expected: 'V5' });
+    expect(rows.size).toBe(0);
+  });
+
+  it('a V4 answer set under the V5 version label is 422', async () => {
+    const res = await handleSubmit(req({ ...validPayload(), answers: validAnswersV4() }), deps());
     expect(res.status).toBe(422);
     expect(rows.size).toBe(0);
   });

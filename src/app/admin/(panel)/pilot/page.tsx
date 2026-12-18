@@ -1,6 +1,8 @@
 // Pilot evaluation (mode = PILOT only; excluded responses left out): FV1–FV3, FV_NOTE notes,
-// duration quartiles, consent declines vs responses, and the anchoring check (aspects with
-// Aktual = Harapan per respondent). Every block shows n and the small-cell warning.
+// duration quartiles (whole survey and Bagian IV), consent declines vs responses, and the
+// anchoring check (aspects with identical columns per respondent). One instrument version at
+// a time (default V5), so pilot V4 and pilot V5 can be compared side by side. Every block
+// shows n and the small-cell warning.
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
@@ -23,7 +25,9 @@ import { EmptyState } from '@/components/admin/EmptyState';
 import { KpiCard } from '@/components/admin/KpiCard';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { PageSkeleton } from '@/components/admin/PageSkeleton';
-import { SelectField } from '@/components/admin/FilterBar';
+import { GetForm, SelectField } from '@/components/admin/FilterBar';
+import { FilterPanel } from '@/components/admin/FilterPanel';
+import { VersionField } from '@/components/admin/VersionField';
 import { NBadge, SmallCellAlert } from '@/components/admin/SmallCellNote';
 import { TableToggle } from '@/components/admin/TableToggle';
 import { Button } from '@/components/ui/button';
@@ -45,6 +49,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { currentAdmin } from '@/lib/auth/session';
+import { OCAI_VERSIONS, parseVersion } from '@/lib/instrument/versions';
 import { formatDuration, formatInt, formatRate } from '@/lib/monitoring/format';
 import { loadPilot } from '@/lib/pilot';
 import { computePilot } from '@/lib/pilot/stats';
@@ -53,19 +58,23 @@ import { formatWib } from '@/lib/time/wib';
 // Distinct titles: Next's route announcer reads the title on navigation.
 export const metadata: Metadata = { title: 'Pilot — Panel admin' };
 
-export default function PilotPage() {
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+export default function PilotPage({ searchParams }: { searchParams: Search }) {
   return (
     <Suspense fallback={<PageSkeleton kpis={4} blocks={3} />}>
-      <PilotView />
+      <PilotView searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function PilotView() {
+async function PilotView({ searchParams }: { searchParams: Search }) {
   await connection();
   if (!(await currentAdmin())) redirect('/admin/login?next=/admin/pilot');
-  const { rows, counts, threshold } = await loadPilot();
-  const s = computePilot(rows, counts, threshold);
+  const version = parseVersion((await searchParams).version);
+  const labels = OCAI_VERSIONS[version].labels;
+  const { rows, counts, threshold } = await loadPilot(version);
+  const s = computePilot(rows, counts, threshold, version);
 
   return (
     <>
@@ -74,6 +83,14 @@ async function PilotView() {
         description="Data: mode pilot saja, tanpa respons yang dikecualikan. Data pilot tidak masuk ke pemantauan, hasil, dan ekspor resmi."
         actions={<NBadge n={s.n} />}
       />
+      <FilterPanel summary={`Data: instrumen ${version}`}>
+        <GetForm action="/admin/pilot" className="flex flex-wrap items-end gap-4">
+          <div className="min-w-56">
+            <VersionField id="p-version" defaultValue={version} />
+          </div>
+          <Button type="submit">Terapkan</Button>
+        </GetForm>
+      </FilterPanel>
       <SmallCellAlert n={s.n} threshold={s.threshold} />
 
       <section aria-labelledby="pilot-sum" className="flex flex-col gap-4">
@@ -110,6 +127,7 @@ async function PilotView() {
             action="/api/admin/pilot/export"
             className="grid items-end gap-4 sm:grid-cols-[minmax(0,20rem)_auto]"
           >
+            <input type="hidden" name="version" value={version} />
             <SelectField
               id="p-sep"
               label="Pemisah kolom"
@@ -185,16 +203,34 @@ async function PilotView() {
               value={formatRate(s.duration.inTarget)}
             />
           </div>
+          <p className="text-sm font-bold">
+            Bagian IV (OCAI {version}), n = {formatInt(s.ocaiDuration.n)}
+          </p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <KpiCard
+              icon={TimerReset}
+              label="OCAI P25"
+              value={formatDuration(s.ocaiDuration.p25)}
+            />
+            <KpiCard
+              icon={Clock}
+              label="OCAI median"
+              value={formatDuration(s.ocaiDuration.median)}
+            />
+            <KpiCard icon={TimerOff} label="OCAI P75" value={formatDuration(s.ocaiDuration.p75)} />
+          </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle id="pilot-anchor">Evaluasi anchoring (Aktual = Harapan)</CardTitle>
+          <CardTitle id="pilot-anchor">
+            Evaluasi anchoring ({labels.CUR} = {labels.PREF})
+          </CardTitle>
           <CardDescription>
-            Jumlah aspek OCAI (0–6) yang kolom Aktual dan Harapannya identik, per responden. Nilai
-            identik sah dan tidak pernah diberi peringatan kepada responden; angka ini hanya untuk
-            menilai kemungkinan anchoring.
+            Jumlah aspek OCAI (0–6) yang nilai {labels.CUR} dan {labels.PREF}-nya identik pada
+            keempat pernyataan, per responden. Nilai identik sah dan tidak pernah diberi peringatan
+            kepada responden; angka ini hanya untuk menilai kemungkinan anchoring.
           </CardDescription>
           <CardAction>
             <NBadge n={s.anchoring.n} />
@@ -253,7 +289,9 @@ async function PilotView() {
             mulai. Angka ini perkiraan: responden yang mulai lagi di browser atau perangkat lain,
             atau yang drafnya terhapus, terhitung mulai lebih dari sekali, sehingga angka putus bisa
             sedikit lebih tinggi dari kenyataan. Draf yang dilanjutkan di browser yang sama tidak
-            dihitung ulang. Penghitung ini baru berjalan sejak 14 Desember 2026.
+            dihitung ulang. Penghitung ini baru berjalan sejak 14 Desember 2026. Penghitung mulai
+            dan penolakan tidak menyimpan versi instrumen, sehingga mencakup semua versi; angka
+            selesai hanya versi {version}.
           </p>
         </CardContent>
       </Card>

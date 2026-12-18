@@ -18,12 +18,12 @@ function row(i: number, durationSec: number, patch: Record<string, unknown> = {}
   };
 }
 
-/** Make the first k aspects identical (PREF := CUR). */
+/** Make the first k aspects identical (EXP := EKS). */
 function sameAspects(k: number): Record<string, unknown> {
   const a = validAnswers('PILOT');
   const out: Record<string, unknown> = {};
   for (let n = 1; n <= k; n++)
-    for (const l of 'ABCD') out[`OCAI_${n}${l}_PREF`] = a[`OCAI_${n}${l}_CUR`];
+    for (const l of 'ABCD') out[`OCAI_${n}${l}_EXP`] = a[`OCAI_${n}${l}_EKS`];
   return out;
 }
 

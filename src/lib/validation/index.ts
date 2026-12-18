@@ -35,8 +35,7 @@ export type ErrorCode =
   | 'otherNotAllowed'
   | 'otherTooLong'
   | 'ocaiEmpty'
-  | 'ocaiInteger'
-  | 'ocaiSum';
+  | 'ocaiInteger';
 
 export type Mode = 'OFFICIAL' | 'PILOT';
 
@@ -122,39 +121,22 @@ function refineMulti(item: MultiItem): Refine {
   };
 }
 
-/** OCAI cell: integer 0–100. '' / missing → 'ocaiEmpty'. Never coerced (0 is valid, empty is not). */
+/**
+ * OCAI V5 rating: integer 1–10 (R-09). Missing → 'ocaiEmpty' ("belum dinilai"). Never
+ * coerced and never defaulted: an unrated slider has no answer at all. No sum rule; the two
+ * columns may be equal.
+ */
 const ocaiCell = z
   .number(err('ocaiEmpty'))
   .int(err('ocaiInteger'))
-  .min(0, err('ocaiInteger'))
-  .max(100, err('ocaiInteger'));
+  .min(1, err('ocaiInteger'))
+  .max(10, err('ocaiInteger'));
 
 function ocaiShape(aspect: number): Shape {
   const shape: Shape = {};
   for (const l of OCAI_LETTERS)
     for (const c of OCAI_COLUMNS) shape[ocaiKey(aspect, l, c)] = ocaiCell;
   return shape;
-}
-
-function refineOcai(aspect: number): Refine {
-  return (v, ctx) => {
-    // CUR and PREF are checked separately; identical columns are valid (no warning).
-    for (const c of OCAI_COLUMNS) {
-      const keys = OCAI_LETTERS.map((l) => ocaiKey(aspect, l, c));
-      const values = keys.map((k) => v[k]);
-      if (!values.every((x) => typeof x === 'number')) continue;
-      const sum = (values as number[]).reduce((a, b) => a + b, 0);
-      if (sum !== 100) {
-        // Attach to the column's last cell; UI shows it at the column total.
-        ctx.addIssue({
-          code: 'custom',
-          message: 'ocaiSum',
-          path: [keys[keys.length - 1]],
-          params: { column: c, aspect, sum },
-        });
-      }
-    }
-  };
 }
 
 function fvShape(): Shape {
@@ -191,7 +173,7 @@ function stepPart(step: Step): Part {
       return part;
     }
     case 'ocai':
-      return { shape: ocaiShape(step.aspect!), refines: [refineOcai(step.aspect!)] };
+      return { shape: ocaiShape(step.aspect!), refines: [] };
     case 'fv':
       return { shape: fvShape(), refines: [] };
     default:

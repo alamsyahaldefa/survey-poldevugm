@@ -10,7 +10,7 @@ import {
   openSurvey,
   trackApiCalls,
   ui,
-  v4,
+  q,
 } from './helpers';
 
 const KEY = 'kementrans_survey_v4:OFFICIAL';
@@ -46,7 +46,7 @@ test('fill to step 5, reload, continue: answers are still there', async ({ page 
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: ui.nav.back }).click();
   await expectSection(page, 1);
   await expect(
-    page.getByRole('group', { name: v4.qs.D1.title }).getByRole('radio').first(),
+    page.getByRole('group', { name: q.qs.D1.title }).getByRole('radio').first(),
   ).toBeChecked();
   // No answers left the browser.
   // The anonymous start counter (mode only) is the one allowed call before submit.
@@ -112,7 +112,7 @@ test('without localStorage the survey still runs with a notice', async ({ page }
   });
   await openSurvey(page);
   await expect(page.getByText(ui.storage.unavailable)).toBeVisible();
-  await page.getByRole('radio', { name: v4.consentOptions[0] }).check();
+  await page.getByRole('radio', { name: q.consentOptions[0] }).check();
   await next(page);
   await expectSection(page, 1);
 });

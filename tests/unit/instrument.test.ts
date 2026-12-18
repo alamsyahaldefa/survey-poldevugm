@@ -14,9 +14,48 @@ import {
   ocaiAspects,
   ocaiKeys,
 } from '@/lib/instrument';
+import v4 from '../../content/kuesioner_v4.json';
+import v5 from '../../content/kuesioner_v5.json';
 
-describe('instrument counts match V4', () => {
-  it('version', () => expect(INSTRUMENT_VERSION).toBe('V4'));
+describe('V5 content = V4 except Bagian IV instructions (decision 2026-12-18)', () => {
+  const OCAI_CHANGED = [
+    'closing', // V4 asked to check that every column sums to 100
+    'version',
+    'ocaiIntro',
+    'ocaiExample',
+    'ocaiPageInstruction',
+    'ocaiColumns',
+    'ocaiScale',
+  ];
+  it('every other key is identical to V4, parts I–III included', () => {
+    const keys = new Set([...Object.keys(v4), ...Object.keys(v5)]);
+    for (const k of keys) {
+      if (OCAI_CHANGED.includes(k)) continue;
+      expect((v5 as Record<string, unknown>)[k], k).toEqual((v4 as Record<string, unknown>)[k]);
+    }
+  });
+  it('the 24 OCAI statements and 6 aspect titles are V4 wording', () => {
+    expect(v5.dims).toEqual(v4.dims);
+    expect(v5.dims.flatMap((d) => d.items)).toHaveLength(24);
+  });
+  it('no 100-point instruction or example table in V5', () => {
+    expect('ocaiExample' in v5).toBe(false);
+    expect(JSON.stringify([v5.ocaiIntro, v5.ocaiPageInstruction, v5.closing])).not.toMatch(/100/);
+  });
+  it('column texts and scale ends from the prototype', () => {
+    expect(v5.ocaiColumns.EKS.label).toBe('Kondisi Eksisting');
+    expect(v5.ocaiColumns.EXP.label).toBe('Ekspektasi');
+    expect(v5.ocaiScale).toMatchObject({
+      min: 1,
+      max: 10,
+      minLabel: '1 · Sangat rendah',
+      maxLabel: '10 · Sangat tinggi',
+    });
+  });
+});
+
+describe('instrument counts (V5; parts I–III as V4)', () => {
+  it('version', () => expect(INSTRUMENT_VERSION).toBe('V5'));
 
   it('D1–D8 option counts', () => {
     expect(demoItems.map((d) => [d.key, d.options.length])).toEqual([
@@ -55,12 +94,12 @@ describe('instrument counts match V4', () => {
     expect(ocaiAspects).toHaveLength(6);
     expect(ocaiKeys).toHaveLength(48);
     expect(ocaiKeys.slice(0, 4)).toEqual([
-      'OCAI_1A_CUR',
-      'OCAI_1A_PREF',
-      'OCAI_1B_CUR',
-      'OCAI_1B_PREF',
+      'OCAI_1A_EKS',
+      'OCAI_1A_EXP',
+      'OCAI_1B_EKS',
+      'OCAI_1B_EXP',
     ]);
-    expect(ocaiKeys.at(-1)).toBe('OCAI_6D_PREF');
+    expect(ocaiKeys.at(-1)).toBe('OCAI_6D_EXP');
   });
 
   it('FV1–FV3 each have 5 options (pilot only)', () => {

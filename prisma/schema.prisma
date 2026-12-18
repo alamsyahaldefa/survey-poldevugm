@@ -24,7 +24,7 @@ model SurveySettings {
   smallCellThreshold Int       @default(10)
   speedFlagSeconds   Int       @default(300)
   totalPopulation    Int       @default(746)
-  instrumentVersion  String    @default("V4")
+  instrumentVersion  String    @default("V5")
   updatedAt          DateTime  @updatedAt @db.Timestamptz
 
   @@map("survey_settings")

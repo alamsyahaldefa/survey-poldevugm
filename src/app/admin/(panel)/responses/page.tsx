@@ -8,6 +8,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { EmptyState } from '@/components/admin/EmptyState';
 import { GetForm, SelectField } from '@/components/admin/FilterBar';
+import { VersionField } from '@/components/admin/VersionField';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { PageSkeleton } from '@/components/admin/PageSkeleton';
 import { ResponsesTable, type ResponseRow } from '@/components/admin/ResponsesTable';
@@ -60,7 +61,12 @@ const SHOW_LABEL: Record<ListShow, string> = {
 const MODE_LABEL = { OFFICIAL: 'Resmi', PILOT: 'Pilot' } as const;
 
 function href(f: ListFilter, page: number) {
-  const q = new URLSearchParams({ mode: f.mode, show: f.show, page: String(page) });
+  const q = new URLSearchParams({
+    version: f.version,
+    mode: f.mode,
+    show: f.show,
+    page: String(page),
+  });
   return `/admin/responses?${q}`;
 }
 
@@ -97,8 +103,9 @@ async function List({ searchParams }: { searchParams: Search }) {
         <CardContent className="flex flex-col gap-5">
           <GetForm
             action="/admin/responses"
-            className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]"
+            className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_1fr_auto]"
           >
+            <VersionField id="l-version" defaultValue={filter.version} />
             <SelectField
               id="l-mode"
               label="Mode"

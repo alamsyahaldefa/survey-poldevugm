@@ -2,6 +2,7 @@
 // Every block carries its own n and belowThreshold (project rules "Pelaporan").
 import 'server-only';
 import { a7Item, matrices, multiItems } from '@/lib/instrument';
+import type { InstrumentVersion } from '@/lib/instrument/versions';
 import { meanAspectScores, meanScores, type Answers, type OcaiScores } from '@/lib/scoring/ocai';
 import { A7_SUMMARY, MATRIX_SUMMARY, NEGATIVE_ROWS, type SummaryGroup } from './rules';
 
@@ -30,6 +31,7 @@ export interface DistRow {
 }
 export interface Results extends Block {
   threshold: number;
+  version: InstrumentVersion;
   ocai: Block & {
     overall: OcaiScores | null;
     aspects: { aspect: number; title: string; scores: OcaiScores | null }[];
@@ -67,7 +69,11 @@ function distRow(
   };
 }
 
-export function computeResults(answersList: Answers[], threshold: number): Results {
+export function computeResults(
+  answersList: Answers[],
+  threshold: number,
+  version: InstrumentVersion = 'V5',
+): Results {
   const block = (n: number): Block => ({ n, belowThreshold: n < threshold });
   const n = answersList.length;
 
@@ -109,10 +115,11 @@ export function computeResults(answersList: Answers[], threshold: number): Resul
   return {
     ...block(n),
     threshold,
+    version,
     ocai: {
       ...block(ocaiList.length),
-      overall: meanScores(ocaiList),
-      aspects: meanAspectScores(ocaiList),
+      overall: meanScores(ocaiList, version),
+      aspects: meanAspectScores(ocaiList, version),
     },
     matrices: mats,
     a7: { ...block(a7Row.n), title: a7Item.title, row: a7Row },

@@ -43,23 +43,27 @@ function Swatch({ hatched }: { hatched: boolean }) {
 export function OcaiBars({
   data,
   labels,
+  max: scaleMax = 100,
 }: {
   data: OcaiBarDatum[];
   labels: { CUR: string; PREF: string };
+  /** Scale ceiling: 100 (V4, V5 relative profile) or 10 (V5 absolute 1–10). */
+  max?: number;
 }) {
   const config: ChartConfig = {
     CUR: { label: labels.CUR, color: 'var(--chart-1)' },
     PREF: { label: labels.PREF, color: 'var(--chart-3)' },
   };
-  const max = Math.max(10, ...data.flatMap((d) => [d.CUR, d.PREF]));
-  const top = Math.min(100, Math.ceil((max + 5) / 10) * 10);
+  const max = Math.max(scaleMax / 10, ...data.flatMap((d) => [d.CUR, d.PREF]));
+  const step = scaleMax / 10;
+  const top = Math.min(scaleMax, Math.ceil((max + step / 2) / step) * step);
   return (
     <ChartContainer config={config} className="h-80">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data}
           title="Skor OCAI per tipe budaya"
-          desc="Batang berkelompok: penekanan relatif Aktual dan Harapan per tipe budaya. Nilai yang sama ada di tabel di bawah."
+          desc={`Batang berkelompok: ${labels.CUR} dan ${labels.PREF} per tipe budaya. Nilai yang sama ada di tabel di bawah.`}
           margin={{ top: 20, right: 8, bottom: 0, left: -8 }}
           barGap={4}
         >

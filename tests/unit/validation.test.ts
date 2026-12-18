@@ -1,59 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import ui from '../../content/ui_strings.json';
-import { buildSteps, matrixRowKeys, ocaiKeys } from '@/lib/instrument';
-import {
-  answersSchema,
-  responseSchema,
-  stepSchemas,
-  type ErrorCode,
-  type Mode,
-} from '@/lib/validation';
+import { buildSteps, ocaiKeys } from '@/lib/instrument';
+import { answersSchema, responseSchema, stepSchemas, type ErrorCode } from '@/lib/validation';
+import { validAnswers, validPayload } from './fixtures';
 
 // ---------- fixtures ----------
 
-const EXAMPLE_CUR = { A: 40, B: 10, C: 20, D: 30 };
-const EXAMPLE_PREF = { A: 25, B: 25, C: 30, D: 20 };
-
-function validAnswers(mode: Mode = 'OFFICIAL'): Record<string, unknown> {
-  const a: Record<string, unknown> = {
-    D1: 2,
-    D2: 3,
-    D3: 3,
-    D4: 1,
-    D5: 6,
-    D6: 1,
-    D7: 4,
-    D8: 1,
-    D9: 105,
-    A7: 4,
-    A8: [1, 4, 12],
-    A8_OTHER: 'Rapat koordinasi mingguan',
-    A9: [13],
-    A10: [2, 5, 9],
-  };
-  for (const k of matrixRowKeys) a[k] = 3;
-  for (let n = 1; n <= 6; n++) {
-    for (const l of ['A', 'B', 'C', 'D'] as const) {
-      a[`OCAI_${n}${l}_CUR`] = EXAMPLE_CUR[l];
-      a[`OCAI_${n}${l}_PREF`] = EXAMPLE_PREF[l];
-    }
-  }
-  if (mode === 'PILOT') Object.assign(a, { FV1: 4, FV2: 3, FV3: 3, FV_NOTE: '' });
-  return a;
-}
-
-function validPayload(mode: Mode = 'OFFICIAL') {
-  return {
-    submissionId: '3f1c2a8e-9b7d-4c1e-8f2a-6d5e4c3b2a10',
-    mode,
-    instrumentVersion: 'V4',
-    answers: validAnswers(mode),
-    pageTimes: Object.fromEntries(Array.from({ length: 14 }, (_, i) => [String(i), 30])),
-    optionOrder: null,
-    website: '',
-  };
-}
-
+// Shared V5 fixtures: OCAI = prototype sample data (independent 1–10 ratings).
 function issues(
   schema: {
     safeParse: (v: unknown) => {
@@ -190,52 +143,53 @@ describe('A8–A10 multiple choice', () => {
   });
 });
 
-describe('OCAI', () => {
-  it('0 is valid', () => {
-    const a = withAnswers({ OCAI_1A_CUR: 0, OCAI_1B_CUR: 50, OCAI_1C_CUR: 20, OCAI_1D_CUR: 30 });
+describe('OCAI V5 (independent 1–10)', () => {
+  it('48 keys OCAI_{1..6}{A..D}_{EKS,EXP}', () => {
+    expect(ocaiKeys).toHaveLength(48);
+    expect(ocaiKeys.slice(0, 2)).toEqual(['OCAI_1A_EKS', 'OCAI_1A_EXP']);
+    expect(ocaiKeys.at(-1)).toBe('OCAI_6D_EXP');
+  });
+  it('1 and 10 are valid; no sum rule', () => {
+    const a = withAnswers({ OCAI_1A_EKS: 1, OCAI_1B_EKS: 10, OCAI_1C_EKS: 10, OCAI_1D_EKS: 10 });
     expect(issues(full, a)).toEqual([]);
   });
-  it('empty string is NOT 0 → ocaiEmpty', () => {
-    expect(issues(full, withAnswers({ OCAI_2C_PREF: '' }))).toContainEqual({
-      path: 'OCAI_2C_PREF',
+  it('empty string is not a rating → ocaiEmpty', () => {
+    expect(issues(full, withAnswers({ OCAI_2C_EXP: '' }))).toContainEqual({
+      path: 'OCAI_2C_EXP',
       message: 'ocaiEmpty',
     });
   });
-  it('missing cell → ocaiEmpty', () => {
-    expect(issues(full, without('OCAI_6D_CUR'))).toContainEqual({
-      path: 'OCAI_6D_CUR',
-      message: 'ocaiEmpty',
-    });
+  it('missing (unrated) → ocaiEmpty, never defaulted to 5', () => {
+    expect(issues(full, without('OCAI_6D_EKS'))).toEqual([
+      { path: 'OCAI_6D_EKS', message: 'ocaiEmpty' },
+    ]);
   });
   it('numeric strings are not coerced', () => {
-    expect(issues(full, withAnswers({ OCAI_1A_CUR: '40' }))).toContainEqual({
-      path: 'OCAI_1A_CUR',
+    expect(issues(full, withAnswers({ OCAI_1A_EKS: '7' }))).toContainEqual({
+      path: 'OCAI_1A_EKS',
       message: 'ocaiEmpty',
     });
   });
   it.each([
-    ['decimal', 40.5],
+    ['0', 0],
+    ['decimal', 1.5],
     ['negative', -1],
-    ['over 100', 101],
+    ['over 10', 11],
   ])('%s → ocaiInteger', (_label, v) => {
-    expect(issues(full, withAnswers({ OCAI_3B_CUR: v }))).toContainEqual({
-      path: 'OCAI_3B_CUR',
+    expect(issues(full, withAnswers({ OCAI_3B_EKS: v }))).toContainEqual({
+      path: 'OCAI_3B_EKS',
       message: 'ocaiInteger',
     });
   });
-  it('Σ CUR ≠ 100 is rejected even when PREF is fine', () => {
-    const r = issues(full, withAnswers({ OCAI_4A_CUR: 41 }));
-    expect(r).toEqual([{ path: 'OCAI_4D_CUR', message: 'ocaiSum' }]);
-  });
-  it('Σ PREF ≠ 100 is rejected separately', () => {
-    const r = issues(full, withAnswers({ OCAI_5B_PREF: 24 }));
-    expect(r).toEqual([{ path: 'OCAI_5D_PREF', message: 'ocaiSum' }]);
-  });
-  it('CUR identical to PREF is valid with no issue', () => {
+  it('EKS identical to EXP is valid with no issue', () => {
     const a = validAnswers();
-    for (const k of ocaiKeys.filter((k) => k.endsWith('_PREF')))
-      a[k] = a[k.replace('_PREF', '_CUR')];
+    for (const k of ocaiKeys.filter((k) => k.endsWith('_EXP'))) a[k] = a[k.replace('_EXP', '_EKS')];
     expect(issues(full, a)).toEqual([]);
+  });
+  it('V4 keys (_CUR/_PREF) are rejected by the V5 schema', () => {
+    const a = validAnswers();
+    a.OCAI_1A_CUR = 40;
+    expect(full.safeParse(a).success).toBe(false); // strict: unknown key
   });
 });
 
@@ -247,14 +201,14 @@ describe('step schemas (client)', () => {
 
   it('a step only checks its own keys (whole draft can be passed)', () => {
     const demo = schemas[steps.findIndex((s) => s.kind === 'demo')];
-    const draft = { ...validAnswers(), OCAI_1A_CUR: '' };
+    const draft = { ...validAnswers(), OCAI_1A_EKS: '' };
     expect(issues(demo, draft)).toEqual([]);
   });
 
   it('the OCAI step for aspect 2 rejects an empty aspect-2 cell only', () => {
     const idx = steps.findIndex((s) => s.kind === 'ocai' && s.aspect === 2);
-    expect(issues(schemas[idx], withAnswers({ OCAI_2A_CUR: '', OCAI_3A_CUR: '' }))).toEqual([
-      { path: 'OCAI_2A_CUR', message: 'ocaiEmpty' },
+    expect(issues(schemas[idx], withAnswers({ OCAI_2A_EKS: '', OCAI_3A_EKS: '' }))).toEqual([
+      { path: 'OCAI_2A_EKS', message: 'ocaiEmpty' },
     ]);
   });
 
@@ -279,7 +233,7 @@ describe('payload envelope', () => {
   });
   it('rejects wrong instrument version, bad uuid, unknown mode and extra fields', () => {
     expect(
-      issues(responseSchema, { ...validPayload(), instrumentVersion: 'V3' }).length,
+      issues(responseSchema, { ...validPayload(), instrumentVersion: 'V4' }).length,
     ).toBeGreaterThan(0);
     expect(
       issues(responseSchema, { ...validPayload(), submissionId: 'abc' }).length,
@@ -294,7 +248,7 @@ describe('payload envelope', () => {
     expect(
       issues(responseSchema, {
         ...validPayload(),
-        pageTimes: { ...validPayload().pageTimes, '3': -1 },
+        pageTimes: { ...(validPayload().pageTimes as Record<string, number>), '3': -1 },
       }).length,
     ).toBeGreaterThan(0);
   });
@@ -335,7 +289,6 @@ describe('error codes map to UI text', () => {
     'otherTooLong',
     'ocaiEmpty',
     'ocaiInteger',
-    'ocaiSum',
   ];
   it.each(codes)('%s exists in ui_strings.errors', (c) => {
     expect((ui.errors as Record<string, string>)[c]).toBeTruthy();

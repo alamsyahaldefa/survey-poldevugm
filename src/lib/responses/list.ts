@@ -2,6 +2,7 @@
 // thresholds can change without a migration. The loader is in ./loadList.ts.
 import 'server-only';
 import { dupFlags, flagSpeed, flagStraight } from '@/lib/scoring/flags';
+import { parseVersion, type InstrumentVersion } from '@/lib/instrument/versions';
 import type { Answers } from '@/lib/scoring/ocai';
 
 export const PAGE_SIZE = 25;
@@ -12,6 +13,7 @@ export type ListShow = 'all' | 'flagged' | 'excluded' | FlagKey;
 
 export interface ListFilter {
   mode: ListMode;
+  version: InstrumentVersion;
   show: ListShow;
   page: number;
 }
@@ -19,6 +21,7 @@ export interface ListFilter {
 export interface SourceRow {
   id: string;
   mode: 'OFFICIAL' | 'PILOT';
+  instrumentVersion: string;
   submittedAt: Date;
   durationSec: number;
   excluded: boolean;
@@ -56,6 +59,7 @@ export function parseListFilter(params: Params): ListFilter {
   const p = Number(one(params.page));
   return {
     mode: m === 'OFFICIAL' || m === 'PILOT' ? m : 'ALL',
+    version: parseVersion(params.version),
     show: s && SHOWS.includes(s) ? s : 'all',
     page: Number.isInteger(p) && p >= 1 ? p : 1,
   };
@@ -63,7 +67,8 @@ export function parseListFilter(params: Params): ListFilter {
 
 /**
  * Pure: flags for every row, then mode/show filter, newest first, one page.
- * DUP is computed over all rows given (all modes), since a duplicate may cross filters.
+ * DUP is computed over all rows given (all modes and versions), since a duplicate may cross
+ * filters. Only rows of the chosen instrument version are listed.
  */
 export function buildResponseList(
   source: SourceRow[],
@@ -72,21 +77,23 @@ export function buildResponseList(
   pageSize = PAGE_SIZE,
 ): ResponseList {
   const dup = dupFlags(source);
-  const all: ListRow[] = source.map((r) => {
-    const flags: FlagKey[] = [];
-    if (dup.has(r.id)) flags.push('DUP');
-    if (flagSpeed(r.durationSec, speedFlagSeconds)) flags.push('SPEED');
-    if (flagStraight(r.answers)) flags.push('STRAIGHT');
-    return {
-      id: r.id,
-      mode: r.mode,
-      submittedAt: r.submittedAt,
-      durationSec: r.durationSec,
-      excluded: r.excluded,
-      excludedReason: r.excludedReason,
-      flags,
-    };
-  });
+  const all: ListRow[] = source
+    .filter((r) => r.instrumentVersion === filter.version)
+    .map((r) => {
+      const flags: FlagKey[] = [];
+      if (dup.has(r.id)) flags.push('DUP');
+      if (flagSpeed(r.durationSec, speedFlagSeconds)) flags.push('SPEED');
+      if (flagStraight(r.answers, filter.version)) flags.push('STRAIGHT');
+      return {
+        id: r.id,
+        mode: r.mode,
+        submittedAt: r.submittedAt,
+        durationSec: r.durationSec,
+        excluded: r.excluded,
+        excludedReason: r.excludedReason,
+        flags,
+      };
+    });
   const inMode = all.filter((r) => filter.mode === 'ALL' || r.mode === filter.mode);
   const counts = {
     all: inMode.length,

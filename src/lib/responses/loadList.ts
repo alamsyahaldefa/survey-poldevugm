@@ -11,6 +11,7 @@ export async function loadResponseList(filter: ListFilter): Promise<ResponseList
       select: {
         id: true,
         mode: true,
+        instrumentVersion: true,
         submittedAt: true,
         durationSec: true,
         excluded: true,

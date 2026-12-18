@@ -8,17 +8,30 @@ const person = (over: Record<string, unknown> = {}) => ({ ...validAnswers(), ...
 
 describe('parseResultsFilter (one code per D, validated against the instrument)', () => {
   it('defaults to official, no demographic filter', () => {
-    expect(parseResultsFilter({})).toEqual({ mode: 'OFFICIAL', demo: {}, d9Ignored: false });
+    expect(parseResultsFilter({})).toEqual({
+      mode: 'OFFICIAL',
+      version: 'V5',
+      demo: {},
+      d9Ignored: false,
+    });
+    expect(parseResultsFilter({ version: 'V4' }).version).toBe('V4');
+    expect(parseResultsFilter({ version: 'V9' }).version).toBe('V5');
   });
 
   it('keeps valid codes, drops unknown or malformed ones', () => {
     const f = parseResultsFilter({ mode: 'PILOT', D1: '2', D3: '99', D4: 'x', D8: '1', D9: '105' });
-    expect(f).toEqual({ mode: 'PILOT', demo: { D1: 2, D8: 1, D9: 105 }, d9Ignored: false });
+    expect(f).toEqual({
+      mode: 'PILOT',
+      version: 'V5',
+      demo: { D1: 2, D8: 1, D9: 105 },
+      d9Ignored: false,
+    });
   });
 
   it('D9 not belonging to D8 is ignored and reported', () => {
     expect(parseResultsFilter({ D8: '2', D9: '105' })).toEqual({
       mode: 'OFFICIAL',
+      version: 'V5',
       demo: { D8: 2 },
       d9Ignored: true,
     });
@@ -103,7 +116,9 @@ describe('computeResults (R-23, V4 analysis notes)', () => {
   });
 
   it('OCAI block uses the scoring module', () => {
-    expect(r.ocai.overall!.CUR.Clan).toBe(40);
+    expect(r.ocai.overall!.CUR.Clan).toBeCloseTo(39 / 6, 12); // V5 sample data
+    expect(r.ocai.overall!.rel).toBeDefined();
+    expect(r.version).toBe('V5');
     expect(r.ocai.aspects).toHaveLength(6);
   });
 

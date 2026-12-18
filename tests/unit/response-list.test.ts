@@ -12,6 +12,7 @@ function row(over: Partial<SourceRow> & { min?: number } = {}): SourceRow {
   return {
     id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
     mode: 'OFFICIAL',
+    instrumentVersion: 'V5',
     submittedAt: new Date(t0 + min * 60_000),
     durationSec: 900,
     excluded: false,
@@ -24,14 +25,16 @@ function row(over: Partial<SourceRow> & { min?: number } = {}): SourceRow {
 
 describe('parseListFilter', () => {
   it('defaults and junk', () => {
-    expect(parseListFilter({})).toEqual({ mode: 'ALL', show: 'all', page: 1 });
-    expect(parseListFilter({ mode: 'PILOT', show: 'SPEED', page: '3' })).toEqual({
+    expect(parseListFilter({})).toEqual({ mode: 'ALL', version: 'V5', show: 'all', page: 1 });
+    expect(parseListFilter({ mode: 'PILOT', version: 'V5', show: 'SPEED', page: '3' })).toEqual({
       mode: 'PILOT',
+      version: 'V5',
       show: 'SPEED',
       page: 3,
     });
     expect(parseListFilter({ mode: 'x', show: 'ip', page: '-2' })).toEqual({
       mode: 'ALL',
+      version: 'V5',
       show: 'all',
       page: 1,
     });
@@ -47,10 +50,10 @@ describe('buildResponseList (R-24)', () => {
   const pilot = row({ mode: 'PILOT' });
   const src = [a, b, speedy, straight, excluded, pilot];
   const list = (f = {}) =>
-    buildResponseList(src, { mode: 'ALL', show: 'all', page: 1, ...f }, 300, 2);
+    buildResponseList(src, { mode: 'ALL', version: 'V5', show: 'all', page: 1, ...f }, 300, 2);
 
   it('flags are computed when read', () => {
-    const all = buildResponseList(src, { mode: 'ALL', show: 'all', page: 1 }, 300, 100).rows;
+    const all = buildResponseList(src, { mode: 'ALL', version: 'V5', show: 'all', page: 1 }, 300, 100).rows;
     const flags = Object.fromEntries(all.map((r) => [r.id, r.flags]));
     expect(flags[a.id]).toEqual(['DUP']);
     expect(flags[b.id]).toEqual(['DUP']);
@@ -58,7 +61,7 @@ describe('buildResponseList (R-24)', () => {
     expect(flags[straight.id]).toEqual(['STRAIGHT']);
     expect(flags[pilot.id]).toEqual([]);
     // Threshold from settings: raising it flags more.
-    const strict = buildResponseList(src, { mode: 'ALL', show: 'SPEED', page: 1 }, 901, 100);
+    const strict = buildResponseList(src, { mode: 'ALL', version: 'V5', show: 'SPEED', page: 1 }, 901, 100);
     expect(strict.total).toBe(6);
   });
 

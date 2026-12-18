@@ -10,7 +10,7 @@ import {
   expectNoSeriousAxe,
   trackApiCalls,
   ui,
-  v4,
+  q,
   openSurvey,
 } from './helpers';
 
@@ -30,10 +30,10 @@ async function countDeclines(): Promise<number> {
 test.describe('step 0 — intro and consent', () => {
   test('shows V4 text verbatim and passes axe', async ({ page }) => {
     await openSurvey(page);
-    await expect(page.getByRole('heading', { level: 2, name: v4.sections[0] })).toBeVisible();
-    for (const p of v4.intro) await expect(page.getByText(p, { exact: true })).toBeVisible();
-    await expect(page.getByText(v4.consentAfter, { exact: true })).toBeVisible();
-    await expect(page.getByRole('group', { name: v4.consent })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: q.sections[0] })).toBeVisible();
+    for (const p of q.intro) await expect(page.getByText(p, { exact: true })).toBeVisible();
+    await expect(page.getByText(q.consentAfter, { exact: true })).toBeVisible();
+    await expect(page.getByRole('group', { name: q.consent })).toBeVisible();
     await expect(page.getByRole('button', { name: ui.nav.back })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
     await expectNoSeriousAxe(page);
@@ -81,7 +81,7 @@ test.describe('step 0 — intro and consent', () => {
     // Back to the intro and forward again: still one call in this page load.
     await page.getByRole('button', { name: ui.nav.back }).click();
     await page.getByRole('button', { name: ui.nav.next }).click();
-    await expect(page.getByRole('group', { name: v4.qs.D1.title, exact: true })).toBeVisible();
+    await expect(page.getByRole('group', { name: q.qs.D1.title, exact: true })).toBeVisible();
     expect(calls.filter((u) => u.endsWith('/api/survey-start'))).toHaveLength(1);
     expect(calls.every((u) => u.endsWith('/api/survey-start'))).toBe(true);
     // Table holds only id, mode and time (project rules "Privasi").
@@ -102,7 +102,7 @@ test.describe('step 1 — profile D1–D9', () => {
   test('validates per item, focuses the first error, passes axe', async ({ page }) => {
     await openSurvey(page);
     await acceptConsent(page);
-    await expect(page.getByText(v4.demoIntro, { exact: true })).toBeVisible();
+    await expect(page.getByText(q.demoIntro, { exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await expectNoSeriousAxe(page);
 
@@ -110,11 +110,11 @@ test.describe('step 1 — profile D1–D9', () => {
     const alert = page.locator('form').getByRole('alert');
     await expect(alert).toBeVisible();
     for (const key of ['D1', 'D8']) {
-      await expect(alert).toContainText(v4.qs[key as 'D1' | 'D8'].title);
+      await expect(alert).toContainText(q.qs[key as 'D1' | 'D8'].title);
       await expect(page.locator(`#field-${key}`)).toContainText(ui.errors.required);
     }
     await expect(
-      page.getByRole('group', { name: v4.qs.D1.title }).getByRole('radio').first(),
+      page.getByRole('group', { name: q.qs.D1.title }).getByRole('radio').first(),
     ).toBeFocused();
     await expectNoSeriousAxe(page);
   });
@@ -124,35 +124,35 @@ test.describe('step 1 — profile D1–D9', () => {
     await openSurvey(page);
     await acceptConsent(page);
 
-    const d9 = page.getByRole('group', { name: v4.d9Instruction });
+    const d9 = page.getByRole('group', { name: q.d9Instruction });
     await expect(d9).toHaveCount(0); // hidden until D8 is chosen
 
-    const d8 = page.getByRole('group', { name: v4.qs.D8.title });
-    await d8.getByRole('radio', { name: v4.qs.D8.options[0] }).check();
+    const d8 = page.getByRole('group', { name: q.qs.D8.title });
+    await d8.getByRole('radio', { name: q.qs.D8.options[0] }).check();
     await expect(d9.getByRole('radio')).toHaveCount(15);
-    await d9.getByRole('radio', { name: v4.org[0][4], exact: true }).check();
+    await d9.getByRole('radio', { name: q.org[0][4], exact: true }).check();
 
-    await d8.getByRole('radio', { name: v4.qs.D8.options[1] }).check();
+    await d8.getByRole('radio', { name: q.qs.D8.options[1] }).check();
     await expect(d9.getByRole('radio')).toHaveCount(7);
     for (const r of await d9.getByRole('radio').all()) await expect(r).not.toBeChecked();
 
     // Everything except D9 answered → only D9 is reported.
     for (const key of ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7'] as const) {
-      await page.getByRole('group', { name: v4.qs[key].title }).getByRole('radio').first().check();
+      await page.getByRole('group', { name: q.qs[key].title }).getByRole('radio').first().check();
     }
     await page.getByRole('button', { name: ui.nav.next }).click();
     await expect(page.locator('#field-D9')).toContainText(ui.errors.required);
     await expect(d9.getByRole('radio').first()).toBeFocused();
 
-    await d9.getByRole('radio', { name: v4.org[1][2], exact: true }).check();
+    await d9.getByRole('radio', { name: q.org[1][2], exact: true }).check();
     await expect(page.locator('form').getByRole('alert')).toHaveCount(0);
     await page.getByRole('button', { name: ui.nav.next }).click();
-    await expect(page.getByRole('heading', { level: 2, name: v4.sections[2] })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: q.sections[2] })).toBeVisible();
 
     // Back keeps answers (R-03).
     await page.getByRole('button', { name: ui.nav.back }).click();
-    await expect(d9.getByRole('radio', { name: v4.org[1][2], exact: true })).toBeChecked();
-    await expect(d8.getByRole('radio', { name: v4.qs.D8.options[1] })).toBeChecked();
+    await expect(d9.getByRole('radio', { name: q.org[1][2], exact: true })).toBeChecked();
+    await expect(d8.getByRole('radio', { name: q.qs.D8.options[1] })).toBeChecked();
 
     // The anonymous start counter (mode only) is the one allowed call before submit.
     expect(calls.filter((u) => !u.endsWith('/api/survey-start'))).toEqual([]); // no network on step changes

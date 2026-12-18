@@ -10,22 +10,30 @@ import {
   matrices,
   multiItems,
   ocaiAspects,
-  ocaiColumnLabels,
-  OCAI_COLUMNS,
   ocaiKey,
   TIME_PAGE_COUNT,
 } from '@/lib/instrument';
-import { OCAI_TYPES, TYPE_BY_LETTER } from '@/lib/scoring/types';
-import { exportColumns } from './columns';
+import {
+  OCAI_ROLES,
+  OCAI_VERSIONS,
+  V5_SCORE_NOTE,
+  type InstrumentVersion,
+} from '@/lib/instrument/versions';
+import { TYPE_BY_LETTER } from '@/lib/scoring/types';
+import { exportColumns, scoreColumns } from './columns';
 
 export const CODEBOOK_HEADER = ['VARIABEL', 'LABEL', 'NILAI', 'LABEL_NILAI'];
 export type CodebookRow = [string, string, string | number, string];
 
-const SCORE_PART = { CUR: ocaiColumnLabels.CUR, PREF: ocaiColumnLabels.PREF, GAP: 'Gap' } as const;
 const NOTE_DECIMAL =
   'Bilangan desimal, 4 angka di belakang koma, pemisah desimal TITIK (.) di CSV maupun di sel angka XLSX';
 
-export function codebookRows(options: { includePilot: boolean }): CodebookRow[] {
+export function codebookRows(options: {
+  includePilot: boolean;
+  version: InstrumentVersion;
+}): CodebookRow[] {
+  const def = OCAI_VERSIONS[options.version];
+  const L = def.labels;
   const rows: CodebookRow[] = [
     [
       '(catatan)',
@@ -33,6 +41,16 @@ export function codebookRows(options: { includePilot: boolean }): CodebookRow[] 
       '',
       '',
     ],
+    ...(def.relative
+      ? [['(catatan OCAI)', V5_SCORE_NOTE, '', ''] as CodebookRow]
+      : [
+          [
+            '(catatan OCAI)',
+            'Instrumen V4 (arsip): 100 poin dibagi ke 4 pernyataan per aspek dan per kolom.',
+            '',
+            '',
+          ] as CodebookRow,
+        ]),
   ];
   const add = (v: string, label: string, values: [string | number, string][] = [['', '']]) => {
     for (const [value, valueLabel] of values) rows.push([v, label, value, valueLabel]);
@@ -72,14 +90,20 @@ export function codebookRows(options: { includePilot: boolean }): CodebookRow[] 
         [1, 'Ya'],
       ]),
     FLAG_STRAIGHT: () =>
-      add('FLAG_STRAIGHT', 'Jawaban sama di semua baris pada ≥ 4 dari 6 matriks A1–A6', [
-        [0, 'Tidak'],
-        [1, 'Ya'],
-      ]),
+      add(
+        'FLAG_STRAIGHT',
+        def.relative
+          ? 'Jawaban sama di semua baris pada ≥ 4 dari 6 matriks A1–A6, atau 48 nilai OCAI semuanya sama'
+          : 'Jawaban sama di semua baris pada ≥ 4 dari 6 matriks A1–A6',
+        [
+          [0, 'Tidak'],
+          [1, 'Ya'],
+        ],
+      ),
     OCAI_SAME: () =>
       add(
         'OCAI_SAME',
-        'Jumlah aspek OCAI (0–6) dengan nilai Aktual dan Harapan identik (analisis anchoring)',
+        `Jumlah aspek OCAI (0–6) dengan nilai ${L.CUR} dan ${L.PREF} identik pada keempat pernyataan (analisis anchoring)`,
       ),
     EXCLUDED: () =>
       add('EXCLUDED', 'Dikecualikan dari analisis oleh admin', [
@@ -107,32 +131,41 @@ export function codebookRows(options: { includePilot: boolean }): CodebookRow[] 
     }
     byColumn[`${m.key}_OTHER`] = () => add(`${m.key}_OTHER`, `${m.key} — isian "Lainnya"`);
   }
+  const valueNote: [string, string] = def.relative
+    ? [
+        `${def.min}–${def.max}`,
+        'Nilai bilangan bulat; 1 = sangat rendah, 10 = sangat tinggi; dinilai independen',
+      ]
+    : [`${def.min}–${def.max}`, 'Poin bilangan bulat; 4 pernyataan satu aspek berjumlah 100'];
   for (const a of ocaiAspects) {
     for (const s of a.statements) {
-      for (const c of OCAI_COLUMNS) {
-        const key = ocaiKey(a.number, s.letter, c);
+      for (const r of OCAI_ROLES) {
+        const key = ocaiKey(a.number, s.letter, def.suffix[r]);
         byColumn[key] = () =>
           add(
             key,
-            `OCAI aspek ${a.number} (${a.title}) ${s.code} [${TYPE_BY_LETTER[s.letter]}] — ${ocaiColumnLabels[c]}: ${s.text}`,
-            [['0–100', 'Poin bilangan bulat; 4 pernyataan satu aspek berjumlah 100']],
+            `OCAI aspek ${a.number} (${a.title}) ${s.code} [${TYPE_BY_LETTER[s.letter]}] — ${L[r]}: ${s.text}`,
+            [valueNote],
           );
       }
     }
   }
-  for (const t of OCAI_TYPES) {
-    for (const part of ['CUR', 'PREF', 'GAP'] as const) {
-      const what =
-        part === 'GAP'
-          ? `${SCORE_PART.PREF} − ${SCORE_PART.CUR}`
-          : `rata-rata 6 aspek ${SCORE_PART[part]}`;
-      byColumn[`${t}_${part}`] = () =>
-        add(
-          `${t}_${part}`,
-          `Skor ${t} ${SCORE_PART[part]} (${what}); penekanan relatif, bukan persentase pegawai`,
-          [['', NOTE_DECIMAL]],
-        );
-    }
+  for (const c of scoreColumns(options.version)) {
+    const part = c.part === 'GAP' ? 'Gap' : L[c.part];
+    const what = c.rel
+      ? c.part === 'GAP'
+        ? `profil relatif ${L.PREF} − ${L.CUR}, poin persentase`
+        : `profil relatif 0–100: per aspek skor tipe ÷ jumlah 4 skor ${L[c.part]} × 100, lalu rata-rata 6 aspek`
+      : c.part === 'GAP'
+        ? `${L.PREF} − ${L.CUR}`
+        : `rata-rata 6 aspek ${L[c.part]}`;
+    const tail = def.relative
+      ? 'normalisasi deskriptif, bukan skor ipsatif OCAI standar'
+      : 'penekanan relatif, bukan persentase pegawai';
+    byColumn[c.column] = () =>
+      add(c.column, `Skor ${c.type} ${part}${c.rel ? ' (relatif)' : ''} (${what}); ${tail}`, [
+        ['', NOTE_DECIMAL],
+      ]);
   }
   for (let i = 0; i < TIME_PAGE_COUNT; i++) {
     byColumn[`TIME_PAGE_${i}`] = () => add(`TIME_PAGE_${i}`, `Detik pada langkah ${i}`);

@@ -12,7 +12,7 @@ function same(k: number) {
   const a = validAnswers('PILOT');
   const out: Record<string, unknown> = {};
   for (let n = 1; n <= k; n++)
-    for (const l of 'ABCD') out[`OCAI_${n}${l}_PREF`] = a[`OCAI_${n}${l}_CUR`];
+    for (const l of 'ABCD') out[`OCAI_${n}${l}_EXP`] = a[`OCAI_${n}${l}_EKS`];
   return out;
 }
 
@@ -33,7 +33,7 @@ test.beforeAll(() =>
       await db.query(
         `INSERT INTO responses (id, mode, "instrumentVersion", "submittedAt", "durationSec",
            "pageTimes", answers, excluded, "dupFingerprint")
-         VALUES ($1, $2, 'V4', $3, $4, '{}', $5, $6, 'e2e')`,
+         VALUES ($1, $2, 'V5', $3, $4, '{}', $5, $6, 'e2e')`,
         [
           randomUUID(),
           r.mode,

@@ -1,12 +1,12 @@
 // One export row per response (R-25, PRD §7.2). Pure apart from server-only imports.
 // IP and user agent are not part of the input type, so they cannot reach a column.
 import 'server-only';
-import { DEMO_KEYS, matrixRowKeys, multiItems, ocaiKeys, TIME_PAGE_COUNT } from '@/lib/instrument';
+import { DEMO_KEYS, matrixRowKeys, multiItems, TIME_PAGE_COUNT } from '@/lib/instrument';
+import { OCAI_VERSIONS, type InstrumentVersion } from '@/lib/instrument/versions';
 import { dupFlags, flagSpeed, flagStraight, ocaiSame } from '@/lib/scoring/flags';
 import { responseScores, type Answers } from '@/lib/scoring/ocai';
-import { OCAI_TYPES } from '@/lib/scoring/types';
 import { wibIso } from '@/lib/time/wib';
-import { exportColumns } from './columns';
+import { exportColumns, scoreColumns } from './columns';
 
 export type Cell = string | number | null;
 export type ExportMode = 'official' | 'pilot' | 'all';
@@ -37,14 +37,18 @@ const text = (v: unknown): Cell => (typeof v === 'string' ? v : null);
 
 export function exportTable(
   source: ExportSource[],
-  filter: { mode: ExportMode; excluded: ExportExcluded },
+  filter: { mode: ExportMode; excluded: ExportExcluded; version: InstrumentVersion },
   speedFlagSeconds: number,
 ): ExportTable {
   const includePilot = filter.mode !== 'official';
-  const columns = exportColumns({ includePilot });
+  const { version } = filter;
+  const columns = exportColumns({ includePilot, version });
+  const scoreCols = scoreColumns(version);
   // DUP looks at every stored response (a duplicate may sit outside the filter).
   const dup = dupFlags(source);
+  // One instrument version per file: V4 and V5 are never mixed (decision 2026-12-18).
   const picked = source
+    .filter((r) => r.instrumentVersion === version)
     .filter((r) => filter.mode === 'all' || r.mode === filter.mode.toUpperCase())
     .filter((r) => filter.excluded === 'include' || !r.excluded)
     .sort((a, b) => a.submittedAt.getTime() - b.submittedAt.getTime() || a.id.localeCompare(b.id));
@@ -58,24 +62,25 @@ export function exportTable(
       WAKTU: wibIso(r.submittedAt),
       DURASI_DETIK: r.durationSec,
     };
-    for (const k of [...DEMO_KEYS, 'D9', ...matrixRowKeys, 'A7', ...ocaiKeys]) rec[k] = int(a[k]);
+    for (const k of [...DEMO_KEYS, 'D9', ...matrixRowKeys, 'A7', ...OCAI_VERSIONS[version].keys]) {
+      rec[k] = int(a[k]);
+    }
     for (const m of multiItems) {
       const sel = Array.isArray(a[m.key]) ? [...(a[m.key] as number[])].sort((x, y) => x - y) : [];
       rec[m.key] = sel.join('|');
       for (const o of m.options) rec[`${m.key}_OPT_${o.code}`] = sel.includes(o.code) ? 1 : 0;
       rec[`${m.key}_OTHER`] = text(a[`${m.key}_OTHER`]) ?? '';
     }
-    const scores = responseScores(a);
-    for (const t of OCAI_TYPES) {
-      rec[`${t}_CUR`] = round4(scores.CUR[t]);
-      rec[`${t}_PREF`] = round4(scores.PREF[t]);
-      rec[`${t}_GAP`] = round4(scores.GAP[t]);
+    const scores = responseScores(a, version);
+    for (const c of scoreCols) {
+      const set = c.rel ? scores.rel! : scores;
+      rec[c.column] = round4(set[c.part][c.type]);
     }
     for (let i = 0; i < TIME_PAGE_COUNT; i++) rec[`TIME_PAGE_${i}`] = int(r.pageTimes[String(i)]);
     rec.FLAG_DUP = dup.has(r.id) ? 1 : 0;
     rec.FLAG_SPEED = flagSpeed(r.durationSec, speedFlagSeconds) ? 1 : 0;
-    rec.FLAG_STRAIGHT = flagStraight(a) ? 1 : 0;
-    rec.OCAI_SAME = ocaiSame(a);
+    rec.FLAG_STRAIGHT = flagStraight(a, version) ? 1 : 0;
+    rec.OCAI_SAME = ocaiSame(a, version);
     rec.EXCLUDED = r.excluded ? 1 : 0;
     rec.EXCLUDED_REASON = r.excludedReason ?? '';
     if (includePilot) {

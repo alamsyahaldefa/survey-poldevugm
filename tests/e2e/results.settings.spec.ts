@@ -3,37 +3,34 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { a7Item, demoItems, matrices, multiItems } from '../../src/lib/instrument';
-import { validAnswers } from '../unit/fixtures';
+import { setOcai, validAnswers, validAnswersV4 } from '../unit/fixtures';
 import { expectNoHorizontalScroll, expectNoSeriousAxe, withDb } from './helpers';
 import { loginAsAdmin, pickSelect } from './admin';
 
 test.describe.configure({ mode: 'serial' });
 
-// Same fixture as tests/unit/scoring.test.ts: CUR per aspect varies, PREF 25 everywhere.
-const R1_CUR = [
-  [40, 30, 20, 10],
-  [25, 25, 25, 25],
-  [10, 20, 30, 40],
-  [50, 0, 25, 25],
-  [30, 30, 30, 10],
-  [0, 100, 0, 0],
+// V5 fixture r1: EKS varies per aspect, EXP 5 everywhere. Hand-computed with the prototype
+// sample (r2 = validAnswers): Clan EKS (28/6 + 39/6)/2 = 5,58; EXP (5 + 49/6)/2 = 6,58.
+const R1_EKS: [number, number, number, number][] = [
+  [10, 1, 5, 4],
+  [5, 5, 5, 5],
+  [1, 2, 3, 4],
+  [8, 2, 6, 4],
+  [3, 3, 3, 1],
+  [1, 10, 1, 1],
 ];
+const FIVES = Array.from({ length: 6 }, () => [5, 5, 5, 5] as [number, number, number, number]);
 function r1() {
-  const a = validAnswers();
-  R1_CUR.forEach((row, i) =>
-    row.forEach((v, j) => {
-      a[`OCAI_${i + 1}${'ABCD'[j]}_CUR`] = v;
-      a[`OCAI_${i + 1}${'ABCD'[j]}_PREF`] = 25;
-    }),
-  );
-  return { ...a, D1: 1 };
+  return { ...setOcai(validAnswers(), R1_EKS, FIVES), D1: 1 };
 }
 
 const ROWS = [
-  { mode: 'OFFICIAL', answers: r1(), excluded: false },
-  { mode: 'OFFICIAL', answers: { ...validAnswers(), D1: 2 }, excluded: false },
-  { mode: 'OFFICIAL', answers: { ...validAnswers(), D1: 2 }, excluded: true },
-  { mode: 'PILOT', answers: validAnswers('PILOT'), excluded: false },
+  { mode: 'OFFICIAL', version: 'V5', answers: r1(), excluded: false },
+  { mode: 'OFFICIAL', version: 'V5', answers: { ...validAnswers(), D1: 2 }, excluded: false },
+  { mode: 'OFFICIAL', version: 'V5', answers: { ...validAnswers(), D1: 2 }, excluded: true },
+  { mode: 'PILOT', version: 'V5', answers: validAnswers('PILOT'), excluded: false },
+  // A stored V4 response: never part of a V5 aggregate.
+  { mode: 'OFFICIAL', version: 'V4', answers: { ...validAnswersV4(), D1: 1 }, excluded: false },
 ];
 
 test.beforeAll(() =>
@@ -43,8 +40,8 @@ test.beforeAll(() =>
       await db.query(
         `INSERT INTO responses (id, mode, "instrumentVersion", "durationSec", "pageTimes",
            answers, excluded, "dupFingerprint")
-         VALUES ($1, $2, 'V4', 900, '{}', $3, $4, 'e2e')`,
-        [randomUUID(), r.mode, JSON.stringify(r.answers), r.excluded],
+         VALUES ($1, $2, $5, 900, '{}', $3, $4, 'e2e')`,
+        [randomUUID(), r.mode, JSON.stringify(r.answers), r.excluded, r.version],
       );
     }
   }),
@@ -56,20 +53,26 @@ test.afterAll(() =>
 const overall = (page: import('@playwright/test').Page) =>
   page.getByRole('region', { name: 'Rata-rata seluruh aspek (1–6)' });
 
-test('OCAI: hand-computed means, 2 decimals, relative-emphasis label; n on every card', async ({
+const V5_TITLE = 'Skor OCAI V5 — Skor absolut 1–10';
+
+test('OCAI V5: hand-computed means, 2 decimals, required note; n on every card', async ({
   page,
 }) => {
   await loginAsAdmin(page, '/admin/results');
-  await expect(page.getByRole('heading', { name: 'Skor OCAI — penekanan relatif' })).toBeVisible();
-  await expect(page.getByText('bukan persentase pegawai').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: V5_TITLE })).toBeVisible();
+  await expect(
+    page.getByText(
+      'Skor independen 1–10; profil relatif adalah normalisasi deskriptif, bukan skor ipsatif OCAI standar.',
+    ),
+  ).toBeVisible();
 
-  // Official, not excluded: r1 + one validAnswers. Clan CUR = (155/6 + 40)/2 = 32,92.
+  // Official V5, not excluded: r1 + one sample. The V4 row is not counted (n = 2).
   const clan = overall(page).getByRole('row', { name: /^Clan/ }).locator('td');
-  await expect(clan).toHaveText(['32,92', '25,00', '↓ −7,92']);
+  await expect(clan).toHaveText(['5,58', '6,58', '↑ +1,00']);
   const adhocracy = overall(page)
     .getByRole('row', { name: /^Adhocracy/ })
     .locator('td');
-  await expect(adhocracy).toHaveText(['22,08', '25,00', '↑ +2,92']);
+  await expect(adhocracy).toHaveText(['4,33', '6,67', '↑ +2,33']);
 
   // Every card: n = 2 and the small-cell warning (n < 10). Cards sit in tabs: OCAI, A1–A6,
   // A7, A8–A10 (inactive panels are not rendered).
@@ -94,7 +97,7 @@ test('OCAI: hand-computed means, 2 decimals, relative-emphasis label; n on every
     await expectNoSeriousAxe(page);
   }
   expect(titles).toEqual([
-    'Skor OCAI — penekanan relatif',
+    V5_TITLE,
     ...matrices.map((m) => m.title),
     a7Item.title,
     ...multiItems.map((m) => m.title),
@@ -117,7 +120,7 @@ test('filters: D1 narrows n; pilot mode; D9 outside D8 is ignored', async ({ pag
   await expect(page).toHaveURL(/D1=2/);
   await expect(page.getByRole('main').getByText('n = 1', { exact: true }).first()).toBeVisible();
   await expect(overall(page).getByRole('row', { name: /^Clan/ }).locator('td').first()).toHaveText(
-    '40,00',
+    '6,50',
   );
 
   await page.goto('/admin/results?mode=PILOT');
@@ -125,4 +128,30 @@ test('filters: D1 narrows n; pilot mode; D9 outside D8 is ignored', async ({ pag
 
   await page.goto('/admin/results?D8=2&D9=105');
   await expect(page.getByText('filter D9 diabaikan')).toBeVisible();
+});
+
+test('V5 relative profile view and V4 kept apart', async ({ page }) => {
+  await loginAsAdmin(page, '/admin/results');
+  await page.getByRole('link', { name: 'Profil relatif 0–100' }).click();
+  await expect(page).toHaveURL(/view=rel/);
+  await expect(page.getByRole('heading', { name: 'Skor OCAI V5 — Profil relatif 0–100' })).toBeVisible();
+  // Clan EKS_REL: r1 27,1154…, sample 25,3590… → mean 26,24.
+  await expect(overall(page).getByRole('row', { name: /^Clan/ }).locator('td').first()).toHaveText(
+    '26,24',
+  );
+  await expect(page.getByRole('link', { name: 'Profil relatif 0–100' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await expectNoSeriousAxe(page);
+
+  await page.goto('/admin/results?version=V4');
+  await expect(page.getByRole('heading', { name: 'Skor OCAI V4 — penekanan relatif' })).toBeVisible();
+  await expect(page.getByRole('main').getByText('n = 1', { exact: true }).first()).toBeVisible();
+  await expect(overall(page).getByRole('row', { name: /^Clan/ }).locator('td')).toHaveText([
+    '40,00',
+    '25,00',
+    '↓ −15,00',
+  ]);
+  await expect(page.getByRole('link', { name: 'Profil relatif 0–100' })).toHaveCount(0);
 });

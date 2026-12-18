@@ -2,12 +2,18 @@
 // so IP and user agent cannot be exported.
 import 'server-only';
 import { prisma } from '@/lib/db';
+import type { InstrumentVersion } from '@/lib/instrument/versions';
 import type { Answers } from '@/lib/scoring/ocai';
 import { exportTable, type ExportExcluded, type ExportMode } from './records';
 
-export async function loadExportTable(filter: { mode: ExportMode; excluded: ExportExcluded }) {
+export async function loadExportTable(filter: {
+  mode: ExportMode;
+  excluded: ExportExcluded;
+  version: InstrumentVersion;
+}) {
   const [rows, settings] = await Promise.all([
     prisma.response.findMany({
+      where: { instrumentVersion: filter.version },
       select: {
         id: true,
         mode: true,

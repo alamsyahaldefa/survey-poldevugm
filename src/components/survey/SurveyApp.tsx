@@ -28,7 +28,7 @@ import {
   reducer,
   type SurveyState,
 } from '@/lib/survey/machine';
-import { ocaiErrors, ocaiSumKey } from '@/lib/survey/ocai';
+import { ocaiErrors } from '@/lib/survey/ocai';
 import { readDone, writeDone } from '@/lib/survey/marker';
 import { makeOptionOrder } from '@/lib/survey/optionOrder';
 import { FvStep } from './steps/FvStep';
@@ -68,23 +68,15 @@ const itemLabels: Record<string, string> = {
   FV_NOTE: content.pilot.noteLabel,
   ...Object.fromEntries(multiItems.map((m) => [m.key, m.title])),
   ...Object.fromEntries(multiItems.map((m) => [`${m.key}_OTHER`, `${m.title} — ${t.other.label}`])),
-  // OCAI: "1A Aktual" per box, "Total Aktual" per column sum (no culture type names).
+  // OCAI: "1A, Kondisi Eksisting" per slider (no culture type names).
   ...Object.fromEntries(
     ocaiAspects.flatMap((a) =>
       a.statements.flatMap((s) =>
         OCAI_COLUMNS.map((c) => [
           ocaiKey(a.number, s.letter, c),
-          `${s.code} ${ocaiColumnLabels[c]}`,
+          `${s.code}, ${ocaiColumnLabels[c]}`,
         ]),
       ),
-    ),
-  ),
-  ...Object.fromEntries(
-    ocaiAspects.flatMap((a) =>
-      OCAI_COLUMNS.map((c) => [
-        ocaiSumKey(a.number, c),
-        `${a.number}. ${t.ocaiTotal.label} ${ocaiColumnLabels[c]}`,
-      ]),
     ),
   ),
 };
@@ -355,14 +347,21 @@ export function SurveyApp({
         setSend({ status: 'idle' });
         return;
       }
-      message =
+      // 409 version_mismatch: the questionnaire changed while this tab was open.
+      const errorCode =
         res.status === 409
-          ? t.errors.closedOnSubmit
-          : res.status === 429
-            ? t.errors.rateLimited
-            : res.status === 422
-              ? t.errors.server
-              : t.errors.network;
+          ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error
+          : undefined;
+      message =
+        errorCode === 'version_mismatch'
+          ? t.resume.versionChanged
+          : res.status === 409
+            ? t.errors.closedOnSubmit
+            : res.status === 429
+              ? t.errors.rateLimited
+              : res.status === 422
+                ? t.errors.server
+                : t.errors.network;
     } catch {
       message = t.errors.network; // offline / connection lost: answers stay, same id on retry
     }

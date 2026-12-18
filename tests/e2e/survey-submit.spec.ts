@@ -3,13 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 import pg from 'pg';
 import { e2eDatabaseUrl } from '../../scripts/e2e-db-url.mjs';
 import {
+  EKS,
+  slider,
   expectNoHorizontalScroll,
   expectNoSeriousAxe,
   form,
   gotoReview,
   next,
   ui,
-  v4,
+  q,
   openSurvey,
 } from './helpers';
 
@@ -54,13 +56,13 @@ test('summary shows every part complete, "ubah" jumps back, closing text, axe', 
   await expect(form(page).getByRole('heading', { level: 3, name: ui.review.title })).toBeVisible();
   for (const sec of [1, 2, 3]) {
     await expect(
-      form(page).getByRole('heading', { level: 4, name: v4.sections[sec] }),
+      form(page).getByRole('heading', { level: 4, name: q.sections[sec] }),
     ).toBeVisible();
   }
   // Profile + 5 diagnosis pages + 6 OCAI aspects.
   await expect(form(page).locator('.review-row')).toHaveCount(12);
   await expect(form(page).locator('.review-row[data-complete="true"]')).toHaveCount(12);
-  await expect(form(page).getByText(`6. ${v4.dims[5].title}`)).toBeVisible();
+  await expect(form(page).getByText(`6. ${q.dims[5].title}`)).toBeVisible();
   await expect(submitButton(page)).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectNoSeriousAxe(page);
@@ -68,13 +70,11 @@ test('summary shows every part complete, "ubah" jumps back, closing text, axe', 
   // "ubah" on aspect 6 → back on that aspect with answers kept → Lanjutkan → summary again.
   await form(page).getByRole('button', { name: ui.nav.edit }).last().click();
   await expect(
-    form(page).getByRole('heading', { level: 3, name: `6. ${v4.dims[5].title}` }),
+    form(page).getByRole('heading', { level: 3, name: `6. ${q.dims[5].title}` }),
   ).toBeVisible();
-  await expect(form(page).getByRole('textbox', { name: `6A ${v4.ocaiColumns.CUR}` })).toHaveValue(
-    '40',
-  );
+  await expect(slider(page, '6A', EKS)).toHaveAttribute('aria-valuetext', '6 dari 10');
   await next(page);
-  await expect(page.getByText(v4.closing, { exact: true })).toBeVisible();
+  await expect(page.getByText(q.closing, { exact: true })).toBeVisible();
 });
 
 test('clicking Kirim twice stores exactly one response', async ({ page }) => {
@@ -127,7 +127,7 @@ test('honeypot stays empty and out of reach', async ({ page }) => {
 test('GET /api/config and /api/health', async ({ request }) => {
   const config = await request.get('/api/config');
   expect(config.status()).toBe(200);
-  expect(await config.json()).toMatchObject({ status: 'open', instrumentVersion: 'V4' });
+  expect(await config.json()).toMatchObject({ status: 'open', instrumentVersion: 'V5' });
   const health = await request.get('/api/health');
   expect(health.status()).toBe(200);
   expect(await health.json()).toEqual({ ok: true });

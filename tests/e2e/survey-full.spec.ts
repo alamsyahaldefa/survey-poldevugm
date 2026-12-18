@@ -3,6 +3,8 @@
 // and never a culture type name. Plus: declining consent stores no response.
 import { expect, test, type Page } from '@playwright/test';
 import {
+  SAMPLE_EKS,
+  SAMPLE_EXP,
   acceptConsent,
   consentNo,
   expectSection,
@@ -14,7 +16,7 @@ import {
   openSurvey,
   trackApiCalls,
   ui,
-  v4,
+  q,
   withDb,
 } from './helpers';
 
@@ -23,11 +25,11 @@ const OTHER_TEXT = 'Rapat koordinasi rutin';
 
 /** Answer keys a complete official response must have (PRD §7.2, export-only columns excluded). */
 function expectedKeys() {
-  const matrixKeys = Object.entries(v4.matrices).flatMap(([key, m]) =>
+  const matrixKeys = Object.entries(q.matrices).flatMap(([key, m]) =>
     m.rows.map((_, i) => `${key}_${i + 1}`),
   );
-  const ocai = v4.dims.flatMap((_, a) =>
-    ['A', 'B', 'C', 'D'].flatMap((l) => [`OCAI_${a + 1}${l}_CUR`, `OCAI_${a + 1}${l}_PREF`]),
+  const ocai = q.dims.flatMap((_, a) =>
+    ['A', 'B', 'C', 'D'].flatMap((l) => [`OCAI_${a + 1}${l}_EKS`, `OCAI_${a + 1}${l}_EXP`]),
   );
   return [
     ...['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9'],
@@ -42,7 +44,7 @@ function expectedKeys() {
 }
 
 const multiGroup = (page: Page, key: 'A8' | 'A9' | 'A10') =>
-  form(page).getByRole('group', { name: v4.qs[key].title, exact: true });
+  form(page).getByRole('group', { name: q.qs[key].title, exact: true });
 
 test('complete survey → thank-you page → one row with PRD §7.2 codes', async ({ page }) => {
   const posts: string[] = [];
@@ -72,7 +74,7 @@ test('complete survey → thank-you page → one row with PRD §7.2 codes', asyn
     await fillOcaiAspect(page, a);
     await next(page);
   }
-  await expect(page.getByText(v4.closing, { exact: true })).toBeVisible();
+  await expect(page.getByText(q.closing, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: ui.nav.submit }).click();
   await expect(page.getByRole('heading', { level: 2, name: ui.done.title })).toBeVisible({
     timeout: 30_000,
@@ -85,7 +87,7 @@ test('complete survey → thank-you page → one row with PRD §7.2 codes', asyn
   expect(rows).toHaveLength(1);
   const row = rows[0];
   expect(row.mode).toBe('OFFICIAL');
-  expect(row.instrumentVersion).toBe(v4.version);
+  expect(row.instrumentVersion).toBe(q.version);
   expect(row.excluded).toBe(false);
 
   const answers = row.answers as Record<string, unknown>;
@@ -100,12 +102,16 @@ test('complete survey → thank-you page → one row with PRD §7.2 codes', asyn
   expect(answers.A8_OTHER).toBe(OTHER_TEXT);
   expect(answers.A9).toEqual([1]);
   expect(answers.A10).toEqual([1]);
-  // OCAI: V4 example values, 0–100 integers, Σ = 100 per column.
+  // OCAI V5: 48 independent ratings, whole numbers 1–10 (the sample data entered by keyboard).
+  expect(row.instrumentVersion).toBe('V5');
+  const ocai = Object.entries(answers).filter(([k]) => k.startsWith('OCAI_'));
+  expect(ocai).toHaveLength(48);
+  for (const [k, v] of ocai) {
+    expect(Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 10, k).toBe(true);
+  }
   for (let a = 1; a <= 6; a++) {
-    expect(['A', 'B', 'C', 'D'].map((l) => answers[`OCAI_${a}${l}_CUR`])).toEqual([40, 10, 20, 30]);
-    expect(['A', 'B', 'C', 'D'].map((l) => answers[`OCAI_${a}${l}_PREF`])).toEqual([
-      25, 25, 30, 20,
-    ]);
+    expect(['A', 'B', 'C', 'D'].map((l) => answers[`OCAI_${a}${l}_EKS`])).toEqual(SAMPLE_EKS[a - 1]);
+    expect(['A', 'B', 'C', 'D'].map((l) => answers[`OCAI_${a}${l}_EXP`])).toEqual(SAMPLE_EXP[a - 1]);
   }
   // Timing: TIME_PAGE_0..13, duration = their sum (computed on the server).
   expect(Object.keys(row.pageTimes).sort((x, y) => +x - +y)).toEqual(

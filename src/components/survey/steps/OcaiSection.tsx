@@ -1,25 +1,31 @@
 'use client';
-// Bagian IV (steps 7–12 + intro, R-09). Loaded with a dynamic import only when the respondent
-// reaches Bagian III/IV, so it stays out of the initial survey bundle (PRD §8, 250 KB budget).
-// All text comes from kuesioner_v4.json / ui_strings.json. Culture type names never appear.
-import { useId, useState } from 'react';
+// Bagian IV, OCAI V5 (steps 7–12 + intro, R-09): every statement rated 1–10 twice (Kondisi
+// Eksisting, Ekspektasi) with sliders. Loaded with a dynamic import only when the respondent
+// reaches Bagian III/IV, so it stays out of the initial survey bundle (PRD §8).
+// All text comes from kuesioner_v5.json / ui_strings.json. Culture type names never appear,
+// and the respondent never sees scores or a profile.
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   content,
   OCAI_COLUMNS,
   ocaiAspects,
   ocaiColumnLabels,
+  ocaiColumnText,
   ocaiKey,
+  ocaiScale,
   type OcaiColumn,
   type Step,
 } from '@/lib/instrument';
 import { format, t } from '@/lib/instrument/ui';
 import type { Answers } from '@/lib/survey/machine';
 import {
-  columnTotal,
-  ocaiSumKey,
-  parseOcaiInput,
-  stepOcaiValue,
-  totalStatus,
+  aspectFilled,
+  isRatingGesture,
+  isRated,
+  sliderKey,
+  TAP_SLOP,
+  totalFilled,
+  valueAt,
 } from '@/lib/survey/ocai';
 import { fieldId } from '../ChoiceGroup';
 import { ErrorText } from '../ErrorText';
@@ -43,80 +49,64 @@ export default function OcaiSection(props: OcaiSectionProps) {
 
 /** Opening screen of Bagian IV; also reopened from aspects 2–6 via "Lihat petunjuk". */
 function OcaiGuide() {
-  const ex = content.ocaiExample;
   return (
     <div className="ocai-guide [&>p]:mt-0 [&>p]:mb-4 [&>p]:max-w-[68ch]">
       <p>{content.ocaiPurpose}</p>
-      <ol className="ocai-rules mt-0 mb-6 grid gap-2 pl-6 marker:font-bold marker:text-brand">
+      <ol className="ocai-rules mt-0 mb-5 grid gap-2 pl-6 marker:font-bold marker:text-brand">
         {content.ocaiIntro.map((line) => (
           <li key={line} className="pl-1">
             {line}
           </li>
         ))}
       </ol>
-      <table className="ocai-example mb-5 w-full border-collapse overflow-hidden rounded-xl text-[0.8rem] ring-1 ring-line sm:text-[0.95rem] [&_td]:border [&_td]:border-line [&_td]:px-1.5 [&_td]:py-1.5 [&_td]:align-top [&_td]:[overflow-wrap:anywhere] sm:[&_td]:px-3 sm:[&_td]:py-2 [&_th]:border [&_th]:border-line [&_th]:px-1.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:align-top sm:[&_th]:px-3 sm:[&_th]:py-2 [&_thead_th]:bg-brand-tint [&_tfoot>tr>*]:bg-brand-tint [&_tfoot>tr>*]:font-bold">
-        <caption className="mb-2 text-left font-bold">{ex.heading}</caption>
-        <thead>
-          <tr>
-            {ex.columns.map((c) => (
-              <th key={c} scope="col">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {ex.rows.map(([code, text, cur, pref]) => (
-            <tr key={code}>
-              <th scope="row">{code}</th>
-              <td>{text}</td>
-              <td className="num text-right!">{cur}</td>
-              <td className="num text-right!">{pref}</td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row" colSpan={2}>
-              {t.ocaiTotal.label}
-            </th>
-            <td className="num text-right!">{ex.total[0]}</td>
-            <td className="num text-right!">{ex.total[1]}</td>
-          </tr>
-        </tfoot>
-      </table>
-      <p>{ex.explanation}</p>
+      <ColumnLegend />
+      <p className="ocai-scale-ends text-sm text-muted">
+        {ocaiScale.minLabel} — {ocaiScale.maxLabel}
+      </p>
       <p className={ui.notice}>{content.ocaiHelp}</p>
     </div>
   );
 }
 
-function OcaiAspectStep({ step, answers, errorText, onAnswer, onUnset }: OcaiSectionProps) {
+/** The two columns explained: label, note and guiding question (text, not colour alone). */
+function ColumnLegend() {
+  return (
+    <div className="ocai-legend mb-4 grid gap-3 sm:grid-cols-2">
+      {OCAI_COLUMNS.map((col) => (
+        <div key={col} className="ocai-legend-item" data-col={col}>
+          <p className="m-0 font-bold text-ink">
+            {ocaiColumnText[col].label}{' '}
+            <span className="font-normal text-muted">{ocaiColumnText[col].note}</span>
+          </p>
+          <p className="m-0 mt-1 text-sm">{ocaiColumnText[col].question}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function OcaiAspectStep({ step, answers, errorText, onAnswer }: OcaiSectionProps) {
   const aspect = ocaiAspects[step.aspect! - 1];
   const [guideOpen, setGuideOpen] = useState(false);
   const guideId = useId();
   const titleId = `ocai-${aspect.number}-title`;
-
-  function change(key: string, raw: string) {
-    const v = parseOcaiInput(raw);
-    if (v === undefined) onUnset(key);
-    else onAnswer(key, v);
-  }
-
-  // Text box (not type="number"): the mouse wheel never changes a value, and "e", "+", ","
-  // stay visible as typed so the schema rejects them. Arrow keys still step by 1.
-  function keyDown(key: string, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    e.preventDefault();
-    const v = stepOcaiValue(answers[key], e.key === 'ArrowUp' ? 1 : -1);
-    if (v !== undefined) onAnswer(key, v);
-  }
+  const filled = aspectFilled(answers, aspect.number);
+  const total = totalFilled(answers);
 
   return (
     <section className="ocai" aria-labelledby={titleId}>
-      <h3 id={titleId} className="m-0 mb-2 text-xl leading-snug font-bold text-ink">
-        {aspect.number}. {aspect.title}
-      </h3>
+      <div className="ocai-head mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 id={titleId} className="m-0 text-xl leading-snug font-bold text-ink">
+          {aspect.number}. {aspect.title}
+        </h3>
+        <p className="ocai-count m-0 text-sm font-bold text-brand-dark" aria-live="polite">
+          {format(t.ocai.aspectCount, { filled })}
+          <span className="sr-only">, </span>
+          <span className="ocai-total ml-2 font-normal text-muted">
+            {format(t.ocai.totalCount, { filled: total })}
+          </span>
+        </p>
+      </div>
       <p className={ui.desc}>{content.ocaiPageInstruction}</p>
       {aspect.number > 1 && (
         <div className="ocai-guide-toggle mb-4">
@@ -138,119 +128,211 @@ function OcaiAspectStep({ step, answers, errorText, onAnswer, onUnset }: OcaiSec
           </div>
         </div>
       )}
+      {aspect.number === 1 && <ColumnLegend />}
 
-      <div
-        className="ocai-head hidden grid-cols-[1fr_6rem_6rem] gap-3 pb-2 text-center text-sm font-bold text-muted sm:grid"
-        aria-hidden="true"
-      >
-        <span />
-        <span>{ocaiColumnLabels.CUR}</span>
-        <span>{ocaiColumnLabels.PREF}</span>
-      </div>
       {aspect.statements.map((s) => {
         const stmtId = `ocai-${s.code}-stmt`;
         return (
           <div
             key={s.code}
-            className="ocai-row mb-3 rounded-xl border border-line p-3.5 sm:mb-0 sm:grid sm:grid-cols-[1fr_12.75rem] sm:items-center sm:gap-3 sm:rounded-none sm:border-0 sm:border-t sm:px-0 sm:py-3"
+            className="ocai-row border-t border-line py-4 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-start md:gap-5"
             role="group"
             aria-labelledby={stmtId}
           >
-            <p id={stmtId} className="ocai-stmt mt-0 mb-3 sm:mb-0">
+            <p id={stmtId} className="ocai-stmt mt-0 mb-3 md:mb-0">
               <span className="ocai-code mr-1 font-bold text-brand-dark">{s.code}</span> {s.text}
             </p>
-            <div className="ocai-cells grid grid-cols-2 gap-3">
+            <div className="ocai-cells grid gap-3">
               {OCAI_COLUMNS.map((col) => {
                 const key = ocaiKey(aspect.number, s.letter, col);
-                const id = fieldId(key);
-                const cellError = errorText(key);
-                const invalid = Boolean(cellError || errorText(ocaiSumKey(aspect.number, col)));
-                const errId = cellError ? `${id}-error` : undefined;
-                const v = answers[key];
                 return (
-                  <div
+                  <OcaiSlider
                     key={col}
-                    className="ocai-cell group"
-                    data-invalid={invalid ? 'true' : undefined}
-                  >
-                    <label htmlFor={id} className="block text-sm">
-                      <span className="ocai-cell-code sr-only">{s.code} </span>
-                      <span className="ocai-cell-col max-sm:mb-1 max-sm:block max-sm:font-bold sm:sr-only">
-                        {ocaiColumnLabels[col]}
-                      </span>
-                    </label>
-                    <input
-                      id={id}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      maxLength={3}
-                      value={v === undefined || v === null ? '' : String(v)}
-                      onChange={(e) => change(key, e.target.value)}
-                      onKeyDown={(e) => keyDown(key, e)}
-                      aria-describedby={errId}
-                      className="min-h-12 w-full rounded-lg border border-brand-light bg-white text-center text-lg text-ink font-sans text-base group-data-invalid:border-2 group-data-invalid:border-error"
-                    />
-                    <ErrorText id={errId} message={cellError} className="mt-1 text-sm" />
-                  </div>
+                    id={fieldId(key)}
+                    code={s.code}
+                    column={col}
+                    value={answers[key]}
+                    error={errorText(key)}
+                    onChange={(v) => onAnswer(key, v)}
+                  />
                 );
               })}
             </div>
           </div>
         );
       })}
-
-      <OcaiTotals aspect={aspect.number} answers={answers} errorText={errorText} />
     </section>
   );
 }
 
-const ICONS = { ok: '✓', under: '↑', over: '↓' } as const;
+// Last page scroll, so a tap that lands while the page is still moving (momentum scroll) is
+// not taken as a rating.
+let lastScrollAt = 0;
+const SCROLL_QUIET_MS = 150;
+function useScrollClock() {
+  useEffect(() => {
+    const onScroll = () => {
+      lastScrollAt = performance.now();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    return () => window.removeEventListener('scroll', onScroll, { capture: true });
+  }, []);
+}
 
-/** Running totals, sticky at the bottom of the screen; text + icon, never colour alone. */
-function OcaiTotals({
-  aspect,
-  answers,
-  errorText,
+/**
+ * One 1–10 slider. A native <input type=range> gives the keyboard and screen-reader model;
+ * pointer input goes through a transparent layer on top so that:
+ * - a page scroll (vertical move, wheel, momentum) never changes the value,
+ * - a tap or a horizontal drag sets the value,
+ * - an unrated slider stays unrated ("—", aria-valuetext "Belum dinilai") until then.
+ */
+function OcaiSlider({
+  id,
+  code,
+  column,
+  value,
+  error,
+  onChange,
 }: {
-  aspect: number;
-  answers: Answers;
-  errorText: (key: string) => string | undefined;
+  id: string;
+  code: string;
+  column: OcaiColumn;
+  value: unknown;
+  error?: string;
+  onChange: (v: number) => void;
 }) {
+  useScrollClock();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const gesture = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    touch: boolean;
+    state: 'pending' | 'drag' | 'cancel';
+  } | null>(null);
+
+  const rated = isRated(value);
+  const errId = error ? `${id}-error` : undefined;
+  const label = ocaiColumnLabels[column];
+
+  function capture(pointerId: number) {
+    try {
+      layerRef.current?.setPointerCapture(pointerId);
+    } catch {
+      // Pointer no longer active (e.g. already released): dragging just stops at the edge.
+    }
+  }
+
+  function setFrom(clientX: number) {
+    const r = layerRef.current!.getBoundingClientRect();
+    const v = valueAt(clientX, r.left, r.width);
+    if (v !== value) onChange(v);
+  }
+
+  function down(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0) return;
+    inputRef.current?.focus({ preventScroll: true });
+    const touch = e.pointerType !== 'mouse';
+    if (touch && performance.now() - lastScrollAt < SCROLL_QUIET_MS) {
+      gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, touch, state: 'cancel' };
+      return;
+    }
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, touch, state: 'pending' };
+    if (!touch) {
+      // Mouse: no scroll gesture to tell apart; set at once and allow dragging.
+      gesture.current.state = 'drag';
+      capture(e.pointerId);
+      setFrom(e.clientX);
+    }
+  }
+
+  function move(e: React.PointerEvent<HTMLDivElement>) {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId || g.state === 'cancel') return;
+    if (g.state === 'drag') return setFrom(e.clientX);
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (Math.abs(dx) < TAP_SLOP && Math.abs(dy) < TAP_SLOP) return;
+    if (isRatingGesture(dx, dy)) {
+      g.state = 'drag';
+      capture(e.pointerId);
+      setFrom(e.clientX);
+    } else {
+      g.state = 'cancel'; // vertical: the page scrolls (touch-action: pan-y)
+    }
+  }
+
+  function up(e: React.PointerEvent<HTMLDivElement>) {
+    const g = gesture.current;
+    gesture.current = null;
+    if (!g || g.id !== e.pointerId) return;
+    if (g.state === 'pending' && performance.now() - lastScrollAt >= SCROLL_QUIET_MS) {
+      setFrom(e.clientX); // a tap
+    }
+  }
+
+  function cancel() {
+    gesture.current = null; // the browser took the gesture over (scroll)
+  }
+
+  function keyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    const v = sliderKey(value, e.key);
+    if (v === undefined) return;
+    e.preventDefault();
+    if (v !== value) onChange(v);
+  }
+
   return (
     <div
-      className="ocai-totals sticky bottom-0 z-10 -mx-5 mt-4 grid gap-1 border-t-2 border-brand bg-white px-5 py-3 shadow-[0_-6px_16px_-8px_rgba(26,36,51,.25)] sm:mx-0 sm:grid-cols-2 sm:gap-4 sm:rounded-b-xl sm:px-4"
-      aria-live="polite"
+      className="ocai-slider group"
+      data-col={column}
+      data-empty={rated ? undefined : 'true'}
+      data-invalid={error ? 'true' : undefined}
     >
-      {OCAI_COLUMNS.map((col: OcaiColumn) => {
-        const { total } = columnTotal(answers, aspect, col);
-        const { state, diff } = totalStatus(total);
-        const text = format(t.ocaiTotal[state], { total, sisa: diff, lebih: diff });
-        const sumKey = ocaiSumKey(aspect, col);
-        const sumError = errorText(sumKey);
-        return (
-          <p
-            key={col}
-            id={fieldId(sumKey)}
-            className={`ocai-total m-0 font-bold ${state === 'ok' ? 'text-valid' : 'text-error'}`}
-            data-state={state}
-          >
-            <span className="ocai-total-col text-ink">
-              {t.ocaiTotal.label} {ocaiColumnLabels[col]}:
-            </span>{' '}
-            <span
-              className="ocai-total-icon inline-block min-w-[1.2em] text-center"
-              aria-hidden="true"
-            >
-              {ICONS[state]}
-            </span>{' '}
-            <span>{text}</span>
-            {sumError && state !== 'ok' && (
-              <span className="field-error ocai-total-error block"> {sumError}</span>
-            )}
-          </p>
-        );
-      })}
+      <div className="ocai-slider-head flex items-center justify-between gap-3">
+        <label htmlFor={id} className="ocai-slider-label text-sm font-bold text-ink">
+          <span className="sr-only">{code}, </span>
+          {label}
+        </label>
+        <span className="ocai-slider-value" aria-hidden="true">
+          {rated ? value : '—'}
+        </span>
+      </div>
+      <div className="ocai-slider-track relative">
+        <input
+          ref={inputRef}
+          id={id}
+          type="range"
+          min={ocaiScale.min}
+          max={ocaiScale.max}
+          step={1}
+          value={rated ? value : ocaiScale.min}
+          aria-valuetext={rated ? format(t.ocai.valueText, { value }) : t.ocai.unrated}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errId}
+          onKeyDown={keyDown}
+          // Screen-reader increment/decrement (swipe up/down) arrives as a change event.
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            if (isRated(v) && v !== value) onChange(v);
+          }}
+        />
+        <div
+          ref={layerRef}
+          className="ocai-slider-layer"
+          aria-hidden="true"
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={cancel}
+        />
+      </div>
+      <div className="ocai-slider-ends flex justify-between text-xs text-muted" aria-hidden="true">
+        <span>{ocaiScale.minLabel}</span>
+        <span>{ocaiScale.maxLabel}</span>
+      </div>
+      <ErrorText id={errId} message={error} className="mt-1 text-sm" />
     </div>
   );
 }

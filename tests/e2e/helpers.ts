@@ -1,12 +1,13 @@
 // Shared e2e helpers. Text comes from the content files, never retyped.
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import v4 from '../../content/kuesioner_v4.json';
+// Active questionnaire (V5). Parts I–III are identical to V4.
+import q from '../../content/kuesioner_v5.json';
 import ui from '../../content/ui_strings.json';
 import pg from 'pg';
 import { e2eDatabaseUrl } from '../../scripts/e2e-db-url.mjs';
 
-export { v4, ui };
+export { q, ui };
 
 export async function expectNoSeriousAxe(page: Page) {
   const { violations } = await new AxeBuilder({ page })
@@ -32,8 +33,8 @@ export function trackApiCalls(page: Page) {
   return calls;
 }
 
-export const consentYes = v4.consentOptions[0];
-export const consentNo = v4.consentOptions[1];
+export const consentYes = q.consentOptions[0];
+export const consentNo = q.consentOptions[1];
 
 export const form = (page: Page) => page.locator('form');
 
@@ -49,7 +50,7 @@ export const next = (page: Page) => page.getByRole('button', { name: ui.nav.next
 export const back = (page: Page) => page.getByRole('button', { name: ui.nav.back }).click();
 
 export async function expectSection(page: Page, section: number) {
-  await expect(page.getByRole('heading', { level: 2, name: v4.sections[section] })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: q.sections[section] })).toBeVisible();
 }
 
 export async function acceptConsent(page: Page) {
@@ -78,22 +79,50 @@ export async function gotoDiagnosis(page: Page, path = SURVEY) {
 
 export async function fillDemo(page: Page) {
   for (const key of ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'] as const) {
-    await page.getByRole('group', { name: v4.qs[key].title }).getByRole('radio').first().check();
+    await page.getByRole('group', { name: q.qs[key].title }).getByRole('radio').first().check();
   }
-  await page.getByRole('group', { name: v4.d9Instruction }).getByRole('radio').first().check();
+  await page.getByRole('group', { name: q.d9Instruction }).getByRole('radio').first().check();
 }
 
-/** Fills one OCAI aspect with the V4 example values (40/10/20/30 and 25/25/30/20). */
+/** OCAI V5 sample data (prototype "Isi data contoh"), per aspect A–D. */
+export const SAMPLE_EKS = [
+  [7, 5, 6, 8],
+  [6, 5, 7, 8],
+  [7, 5, 6, 7],
+  [7, 4, 6, 8],
+  [6, 5, 7, 8],
+  [6, 5, 7, 8],
+];
+export const SAMPLE_EXP = [
+  [8, 8, 8, 7],
+  [8, 8, 8, 8],
+  [9, 8, 8, 8],
+  [8, 8, 8, 7],
+  [8, 9, 9, 8],
+  [8, 9, 9, 8],
+];
+
+export const EKS = q.ocaiColumns.EKS.label;
+export const EXP = q.ocaiColumns.EXP.label;
+
+/** The slider for e.g. "1A, Kondisi Eksisting". */
+export const slider = (page: Page, code: string, col: string) =>
+  form(page).getByRole('slider', { name: `${code}, ${col}`, exact: true });
+
+/** Sets a slider with the keyboard only: Home = 1, then ArrowRight (v − 1) times. */
+export async function rateWithKeys(page: Page, code: string, col: string, v: number) {
+  const s = slider(page, code, col);
+  await s.focus();
+  await page.keyboard.press('Home');
+  for (let i = 1; i < v; i++) await page.keyboard.press('ArrowRight');
+  await expect(s).toHaveAttribute('aria-valuetext', `${v} dari 10`);
+}
+
+/** Fills one OCAI aspect (8 sliders) with the sample data, by keyboard. */
 export async function fillOcaiAspect(page: Page, aspect: number) {
-  const cur = ['40', '10', '20', '30'];
-  const pref = ['25', '25', '30', '20'];
   for (const [i, l] of ['A', 'B', 'C', 'D'].entries()) {
-    await form(page)
-      .getByRole('textbox', { name: `${aspect}${l} ${v4.ocaiColumns.CUR}`, exact: true })
-      .fill(cur[i]);
-    await form(page)
-      .getByRole('textbox', { name: `${aspect}${l} ${v4.ocaiColumns.PREF}`, exact: true })
-      .fill(pref[i]);
+    await rateWithKeys(page, `${aspect}${l}`, EKS, SAMPLE_EKS[aspect - 1][i]);
+    await rateWithKeys(page, `${aspect}${l}`, EXP, SAMPLE_EXP[aspect - 1][i]);
   }
 }
 
@@ -115,7 +144,7 @@ export async function fillThroughOcai(page: Page, path = SURVEY) {
 /** From a fresh page to step 13 (summary), every step answered. */
 export async function gotoReview(page: Page) {
   await fillThroughOcai(page);
-  await expect(page.getByText(v4.closing, { exact: true })).toBeVisible();
+  await expect(page.getByText(q.closing, { exact: true })).toBeVisible();
 }
 
 /** Direct access to the e2e database (never the dev DB). */

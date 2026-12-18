@@ -2,7 +2,7 @@
 // in-page navigation, FAQ without JS, axe, reflow. The e2e server opens the survey, so the
 // "open" state is checked here; other states in portal.settings.spec.ts.
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalScroll, expectNoSeriousAxe, ui, v4 } from './helpers';
+import { expectNoHorizontalScroll, expectNoSeriousAxe, ui, q } from './helpers';
 
 const p = ui.portal;
 
@@ -11,8 +11,8 @@ test('landing shows V4 purpose and scope verbatim, logo, status and start', asyn
   await expect(page.getByRole('heading', { level: 1, name: p.surveyTitle })).toBeVisible();
   await expect(page.getByRole('img', { name: p.logoAlt })).toBeVisible();
   await expect(page.getByRole('banner').getByRole('link', { name: p.homeLinkLabel })).toBeVisible();
-  expect(await page.locator('[data-v4="intro-1"]').textContent()).toBe(v4.intro[1]);
-  expect(await page.locator('[data-v4="intro-4"]').textContent()).toBe(v4.intro[4]);
+  expect(await page.locator('[data-v4="intro-1"]').textContent()).toBe(q.intro[1]);
+  expect(await page.locator('[data-v4="intro-4"]').textContent()).toBe(q.intro[4]);
   await expect(page.locator('[data-survey-status]')).toHaveAttribute('data-survey-status', 'open');
   await expect(page.locator('[data-survey-status]')).toHaveText(p.statusLine.open);
   const starts = page.getByRole('link', { name: p.start });
@@ -71,6 +71,6 @@ test('"Mulai survei" leads to step 0 (Bagian I, consent) of the survey', async (
   await page.getByRole('main').getByRole('link', { name: p.start }).first().click();
   await expect(page).toHaveURL(/\/budayakementrans$/);
   await page.locator('form[data-ready]').waitFor();
-  await expect(page.getByRole('heading', { level: 2, name: v4.sections[0] })).toBeVisible();
-  await expect(page.getByRole('radio', { name: v4.consentOptions[0] })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: q.sections[0] })).toBeVisible();
+  await expect(page.getByRole('radio', { name: q.consentOptions[0] })).toBeVisible();
 });
