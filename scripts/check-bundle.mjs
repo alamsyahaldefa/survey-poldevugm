@@ -23,7 +23,7 @@ const ADMIN_MARKERS = {
 const ADMIN = Object.values(ADMIN_MARKERS);
 const PAGES = [
   { page: 'budayakementrans', budget: 250, forbid: [OCAI_MARKER, ...ADMIN] },
-  { page: 'budayakementrans/pilot', budget: 250, forbid: [OCAI_MARKER, ...ADMIN] },
+  { page: 'budayakementrans/pilotv5', budget: 250, forbid: [OCAI_MARKER, ...ADMIN] },
   // Portal homepage: Server Components only, measured separately, must not load the survey.
   // ~180 KB is the React/Next runtime alone; the budget guards against survey code creeping in.
   { page: 'index', budget: 200, forbid: [OCAI_MARKER, SURVEY_MARKER, ...ADMIN] },

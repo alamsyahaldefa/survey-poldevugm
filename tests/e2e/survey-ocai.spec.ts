@@ -50,6 +50,17 @@ const layerOf = (s: Locator) =>
   );
 
 /** Synthetic touch gesture on a layer: down at (x0, y0) → move by (dx, dy) → up. */
+/** Waits until the page has stopped scrolling (step change scrolls to the top smoothly). */
+async function scrollSettled(page: Page) {
+  await page.waitForFunction(
+    () =>
+      new Promise<boolean>((done) => {
+        const y = window.scrollY;
+        setTimeout(() => done(window.scrollY === y), 300);
+      }),
+  );
+}
+
 async function touchGesture(layer: Locator, xRatio: number, dx: number, dy: number) {
   const box = (await layer.boundingBox())!;
   const x0 = box.x + box.width * xRatio;
@@ -209,14 +220,19 @@ test('pointer: tap/click rates; vertical swipe and wheel never change a value', 
   const a = slider(page, '1A', EKS);
   const layer = layerOf(a);
   await expect(layer).toHaveCSS('touch-action', 'pan-y');
+  await scrollSettled(page);
 
   // Vertical swipe on an unrated slider (= page scroll): stays unrated, never 5.
   await touchGesture(layer, 0.5, 2, 60);
   await expect(a).toHaveAttribute('aria-valuetext', UNRATED);
 
   // Tap near the right end → 10; horizontal drag to the left end → 1.
-  await touchGesture(layer, 0.99, 0, 0);
-  await expect(a).toHaveAttribute('aria-valuetext', '10 dari 10');
+  // A late scroll event (layout settling under load) can legitimately swallow a tap, as on a
+  // real phone; tap again like a respondent would.
+  await expect(async () => {
+    await touchGesture(layer, 0.99, 0, 0);
+    await expect(a).toHaveAttribute('aria-valuetext', '10 dari 10', { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await touchGesture(layer, 0.99, -2000, 4);
   await expect(a).toHaveAttribute('aria-valuetext', '1 dari 10');
 

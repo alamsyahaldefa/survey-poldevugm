@@ -40,7 +40,7 @@ export const form = (page: Page) => page.locator('form');
 
 /** Opens the survey and waits until React has hydrated the streamed form. */
 export const SURVEY = '/budayakementrans';
-export const PILOT = '/budayakementrans/pilot';
+export const PILOT = '/budayakementrans/pilotv5';
 
 export async function openSurvey(page: Page, path = SURVEY) {
   await page.goto(path);

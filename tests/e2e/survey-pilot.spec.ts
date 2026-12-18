@@ -25,7 +25,7 @@ test('pilot: FV page before summary, sent once as mode PILOT', async ({ page }) 
       ids.push(JSON.parse(r.postData() ?? '{}').submissionId);
     }
   });
-  await fillThroughOcai(page, '/budayakementrans/pilot');
+  await fillThroughOcai(page, '/budayakementrans/pilotv5');
   await expect(fvHeading(page)).toBeVisible();
   await expect(page.getByText(q.pilot.noteHint)).toBeVisible();
   await expectNoSeriousAxe(page);
@@ -63,7 +63,7 @@ test('pilot: FV page before summary, sent once as mode PILOT', async ({ page }) 
 });
 
 test('pilot and official drafts do not mix', async ({ page }) => {
-  await gotoDiagnosis(page, '/budayakementrans/pilot');
+  await gotoDiagnosis(page, '/budayakementrans/pilotv5');
   await fillCurrentStep(page);
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('kementrans_survey_v4:PILOT')))
@@ -73,7 +73,7 @@ test('pilot and official drafts do not mix', async ({ page }) => {
   ).toBeNull();
   await openSurvey(page, '/budayakementrans');
   await expect(page.getByRole('heading', { level: 2, name: ui.resume.title })).toHaveCount(0);
-  await page.goto('/budayakementrans/pilot');
+  await page.goto('/budayakementrans/pilotv5');
   await expect(page.getByRole('heading', { level: 2, name: ui.resume.title })).toBeVisible();
 });
 

@@ -34,7 +34,7 @@ for (const vp of VIEWPORTS) {
     await audit(page, 'portal (survey closed)');
 
     await setSettings(`"isOpen" = true, "openAt" = NULL, "pilotEnabled" = false`);
-    await page.goto('/budayakementrans/pilot');
+    await page.goto('/budayakementrans/pilotv5');
     await expect(page.getByRole('heading', { name: ui.status.pilotOffTitle })).toBeVisible();
     await audit(page, 'pilot off');
     if (process.env.SCREENSHOTS) {
@@ -48,7 +48,7 @@ for (const vp of VIEWPORTS) {
   test(`pilot FV step — ${vp.name}`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await fillThroughOcai(page, '/budayakementrans/pilot');
+    await fillThroughOcai(page, '/budayakementrans/pilotv5');
     await audit(page, 'FV step');
     await next(page);
     await expect(form(page).getByRole('alert').first()).toBeVisible();

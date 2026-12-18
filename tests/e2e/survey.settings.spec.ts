@@ -23,11 +23,11 @@ test.afterAll(async () => {
   await setSettings('"pilotEnabled" = true, "randomizeA8A10" = false');
 });
 
-test('R-18: /pilot shows "Mode pilot tidak aktif" when switched off; official unaffected', async ({
+test('R-18: /pilotv5 shows "Mode pilot tidak aktif" when switched off; official unaffected', async ({
   page,
 }) => {
   await setSettings('"pilotEnabled" = false');
-  await page.goto('/budayakementrans/pilot');
+  await page.goto('/budayakementrans/pilotv5');
   await expect(
     page.getByRole('heading', { level: 2, name: ui.status.pilotOffTitle }),
   ).toBeVisible();
@@ -35,7 +35,7 @@ test('R-18: /pilot shows "Mode pilot tidak aktif" when switched off; official un
   await expectNoSeriousAxe(page);
   await openSurvey(page, '/budayakementrans');
   await setSettings('"pilotEnabled" = true');
-  await openSurvey(page, '/budayakementrans/pilot');
+  await openSurvey(page, '/budayakementrans/pilotv5');
 });
 
 /** Labels of A8 options as displayed. */

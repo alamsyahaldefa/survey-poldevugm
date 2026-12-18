@@ -111,7 +111,7 @@ Urutan halaman (14 langkah, sama dengan V3 minus halaman uji keterbacaan):
 
 ### 5.2 Mode pilot (P1)
 
-**Maksudnya:** catatan internal V4 mensyaratkan pilot sebelum distribusi (uji durasi, keterpahaman, dan *anchoring bias*). Mode pilot adalah **tautan terpisah** (`/budayakementrans/pilot`; `/pilot` lama dialihkan permanen 308) dari aplikasi yang sama, dipakai oleh sekelompok kecil pegawai sebelum peluncuran resmi.
+**Maksudnya:** catatan internal V4 mensyaratkan pilot sebelum distribusi (uji durasi, keterpahaman, dan *anchoring bias*). Mode pilot adalah **tautan terpisah** (`/budayakementrans/pilotv5` untuk uji ulang OCAI V5, dibuka toggle pilot; `/budayakementrans/pilot` = pilot V4 yang sudah selesai dan hanya menampilkan halaman "pilot selesai"; `/pilot` dan `/pilotv5` dialihkan permanen 308) dari aplikasi yang sama, dipakai oleh sekelompok kecil pegawai sebelum peluncuran resmi.
 
 - **R-16** Alur sama dengan survei resmi, ditambah satu halaman "Review pengalaman pengisian" (FV1–FV3 dan catatan bebas, teks sama seperti V3) setelah aspek OCAI 6 dan **sebelum** ringkasan, sehingga jawaban FV ikut dalam satu pengiriman bersama jawaban lain (keputusan 2026-12-08).
 - **R-17** Respons pilot ditandai `mode = PILOT` dan **dikecualikan** dari dashboard dan ekspor resmi secara default. Admin bisa memfilter dan mengekspornya terpisah.
@@ -308,7 +308,7 @@ Catatan: V3 menyimpan label teks untuk pilihan tunggal. V4 web memakai **kode an
 
 | Area | Kebutuhan |
 |---|---|
-| Kinerja | JS awal halaman survei ≤ 250 KB gzip (keputusan 2026-12-10; framework Next/React sendiri ±173 KB), dengan langkah OCAI (Bagian IV) dimuat terpisah lewat *dynamic import* dan di-*prefetch* di latar belakang sejak Bagian III; dicek otomatis oleh `npm run check:bundle` setelah build untuk `/budayakementrans` dan `/budayakementrans/pilot`; homepage `/` diukur terpisah (≤ 200 KB, hanya runtime framework, tanpa kode survei); tampil < 3 detik di 3G lambat; seluruh langkah dirender di klien sehingga perpindahan halaman tidak butuh jaringan |
+| Kinerja | JS awal halaman survei ≤ 250 KB gzip (keputusan 2026-12-10; framework Next/React sendiri ±173 KB), dengan langkah OCAI (Bagian IV) dimuat terpisah lewat *dynamic import* dan di-*prefetch* di latar belakang sejak Bagian III; dicek otomatis oleh `npm run check:bundle` setelah build untuk `/budayakementrans` dan `/budayakementrans/pilotv5`; homepage `/` diukur terpisah (≤ 200 KB, hanya runtime framework, tanpa kode survei); tampil < 3 detik di 3G lambat; seluruh langkah dirender di klien sehingga perpindahan halaman tidak butuh jaringan |
 | Ketersediaan | Uptime ≥ 99% selama periode survei; pemantauan uptime eksternal dengan notifikasi ke developer |
 | Kapasitas | Ratusan pengisian serentak (mis. saat tautan dibagikan di grup WhatsApp). Cukup VPS 2 vCPU / 4 GB RAM |
 | Peramban | Chrome/Edge/Firefox/Safari 2 versi terakhir, Android 9+, iOS 15+ |
