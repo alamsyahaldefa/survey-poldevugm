@@ -190,7 +190,7 @@ Tampilan dan alur responden **melanjutkan prototipe V3** (`Simulasi Survei OCAI 
 
 Panel admin tidak punya acuan di V3. Gunakan gaya warna yang sama dengan komponen tabel dan grafik sederhana.
 
-**Palet Poldev UGM** (2026-12-13; dari logo Institute for Policy Development, menggantikan warna V3 di homepage, survei, dan admin; token CSS di `src/app/globals.css`). Tidak ada warna aksen lain.
+**Palet Poldev UGM** (2026-12-13; dari logo Institute for Policy Development, menggantikan warna V3 di homepage, survei, dan admin; token CSS di `src/app/globals.css`). Tidak ada warna aksen lain, kecuali **hijau OCAI Ekspektasi `#0f766e`** (token `--ocai-exp`, keputusan 2026-12-18): seri Ekspektasi pada slider survei dan grafik hasil admin; Kondisi Eksisting tetap `#2F4E9D`. Seri selalu disertai label teks.
 
 | Token | Nilai | Pemakaian | Kontras |
 |---|---|---|---|
