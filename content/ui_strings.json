@@ -103,8 +103,19 @@
     "closedBody": "Terima kasih atas perhatian Bapak/Ibu.",
     "alreadyTitle": "Terima kasih",
     "alreadyBody": "Anda sudah mengisi survei ini. Terima kasih.",
-    "pilotOffTitle": "Mode pilot tidak aktif",
-    "pilotOffBody": "Tautan uji coba ini sudah tidak digunakan."
+    "pilotOffTitle": "Uji Pilot Survei Telah Selesai",
+    "pilotOffTitleLead": "Uji Pilot Survei",
+    "pilotOffTitleEmph": "Telah Selesai",
+    "pilotOffThanks": "Terima kasih atas partisipasi dan masukan Bapak/Ibu.",
+    "pilotOffBody": "Masukan Bapak/Ibu terhadap rancangan instrumen survei sangat berarti bagi kami. Tim kajian akan menindaklanjuti hasil uji pilot untuk menyempurnakan instrumen dan meningkatkan kenyamanan pengisian survei.",
+    "pilotOffNext": "Kami akan kembali dengan survei utama setelah proses penyempurnaan selesai.",
+    "pilotOffStepsTitle": "Tahapan kegiatan",
+    "pilotOffSteps": [
+      { "title": "Uji pilot survei", "note": "Telah selesai", "state": "done" },
+      { "title": "Penyempurnaan instrumen", "note": "Tindak lanjut atas masukan peserta", "state": "current" },
+      { "title": "Pelaksanaan survei utama", "note": "Akan diinformasikan kembali", "state": "upcoming" }
+    ],
+    "pilotOffFooter": "Tim Kajian Budaya Organisasi Kementerian Transmigrasi"
   },
   "lazy": {
     "loading": "Memuat bagian berikutnya…",

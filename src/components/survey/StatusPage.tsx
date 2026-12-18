@@ -3,13 +3,12 @@ import Link from 'next/link';
 import { t } from '@/lib/instrument/ui';
 import { btnSecondary, panel, panelTitle } from './ui';
 
-export type StatusKind = 'notOpen' | 'closed' | 'already' | 'pilotOff';
+export type StatusKind = 'notOpen' | 'closed' | 'already';
 
 const TEXT: Record<StatusKind, { title: string; body: string }> = {
   notOpen: { title: t.status.notOpenTitle, body: t.status.notOpenBody },
   closed: { title: t.status.closedTitle, body: t.status.closedBody },
   already: { title: t.status.alreadyTitle, body: t.status.alreadyBody },
-  pilotOff: { title: t.status.pilotOffTitle, body: t.status.pilotOffBody },
 };
 
 export function StatusPage({ kind }: { kind: StatusKind }) {

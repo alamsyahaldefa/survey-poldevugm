@@ -37,6 +37,9 @@ for (const vp of VIEWPORTS) {
     await page.goto('/budayakementrans/pilot');
     await expect(page.getByRole('heading', { name: ui.status.pilotOffTitle })).toBeVisible();
     await audit(page, 'pilot off');
+    if (process.env.SCREENSHOTS) {
+      await page.screenshot({ path: `screenshots/pilot-off/${vp.name}.png`, fullPage: true });
+    }
     await page.goto('/');
     await audit(page, 'portal (survey open)');
     await setSettings(`"pilotEnabled" = true`);

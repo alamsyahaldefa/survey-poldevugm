@@ -1,7 +1,7 @@
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { SurveyApp } from '@/components/survey/SurveyApp';
-import { StatusPage } from '@/components/survey/StatusPage';
+import { PilotFinished } from '@/components/survey/PilotFinished';
 import { getSettings } from '@/lib/settings';
 import { surveyStatus } from '@/lib/settings/status';
 
@@ -27,6 +27,6 @@ async function PilotGate() {
   return surveyStatus(settings, 'PILOT', new Date()) === 'open' ? (
     <SurveyApp mode="PILOT" randomizeA8A10={settings.randomizeA8A10} />
   ) : (
-    <StatusPage kind="pilotOff" />
+    <PilotFinished />
   );
 }
