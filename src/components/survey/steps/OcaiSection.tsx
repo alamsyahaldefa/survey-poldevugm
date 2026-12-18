@@ -4,7 +4,7 @@
 // reaches Bagian III/IV, so it stays out of the initial survey bundle (PRD §8).
 // All text comes from kuesioner_v5.json / ui_strings.json. Culture type names never appear,
 // and the respondent never sees scores or a profile.
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import {
   content,
   OCAI_COLUMNS,
@@ -299,7 +299,16 @@ function OcaiSlider({
           {rated ? value : '—'}
         </span>
       </div>
-      <div className="ocai-slider-track relative">
+      <div
+        className="ocai-slider-track relative"
+        style={
+          {
+            '--pct': rated
+              ? `${((value - ocaiScale.min) / (ocaiScale.max - ocaiScale.min)) * 100}%`
+              : '0%',
+          } as CSSProperties
+        }
+      >
         <input
           ref={inputRef}
           id={id}

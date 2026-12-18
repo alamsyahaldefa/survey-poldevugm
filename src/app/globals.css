@@ -189,7 +189,6 @@ button:disabled {
   background: #fff;
 }
 .ocai-slider[data-col='EXP'] {
-  --slider: var(--brand-primary-light);
   background: var(--brand-tint);
 }
 .ocai-slider[data-invalid] {
@@ -229,13 +228,13 @@ button:disabled {
 .ocai-slider input[type='range']::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 999px;
-  background: #fff;
+  background: linear-gradient(to right, var(--slider) var(--pct, 0%), #fff var(--pct, 0%));
   border: 1px solid #6b7385; /* ≥ 3:1 against both white and tint */
 }
 .ocai-slider input[type='range']::-moz-range-track {
   height: 8px;
   border-radius: 999px;
-  background: #fff;
+  background: linear-gradient(to right, var(--slider) var(--pct, 0%), #fff var(--pct, 0%));
   border: 1px solid #6b7385;
 }
 .ocai-slider input[type='range']::-webkit-slider-thumb {
@@ -256,7 +255,22 @@ button:disabled {
   border: 3px solid #fff;
   box-shadow: 0 0 0 1px var(--brand-primary-dark);
 }
-/* Unrated: no thumb at all, so no position suggests a value. */
+/* Unrated: the native thumb is hidden and a grey placeholder thumb sits at
+   the exact middle of the track (the value shows "—"), so respondents see
+   which slider still has to be moved. Nothing is stored until they do. */
+.ocai-slider[data-empty] .ocai-slider-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  border: 2px dashed #6b7385;
+  pointer-events: none;
+}
 .ocai-slider[data-empty] input[type='range']::-webkit-slider-thumb {
   opacity: 0;
 }
